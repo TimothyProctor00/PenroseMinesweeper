@@ -1,0 +1,110 @@
+package com.game.penrose;
+
+import com.badlogic.gdx.ApplicationListener;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Pixmap.Format;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.PolygonSpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Polygon;
+import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.utils.viewport.FitViewport;
+
+import space.earlygrey.shapedrawer.ShapeDrawer;
+
+/**
+ * {@link com.badlogic.gdx.ApplicationListener} implementation shared by all
+ * platforms.
+ */
+public class Main implements ApplicationListener {
+
+    ShapeDrawer sd;
+    //Batch batch;
+    
+    private Texture texture;
+    private FitViewport viewport;
+
+    private PolygonSpriteBatch batch;
+    Polygon poly;
+
+    @Override
+    public void create() {
+        batch = new PolygonSpriteBatch();
+        Pixmap pixmap = new Pixmap(1, 1, Format.RGBA8888);
+        pixmap.setColor(Color.WHITE);
+        pixmap.drawPixel(0, 0);
+        texture = new Texture(pixmap); // remember to dispose of later
+        pixmap.dispose();
+        TextureRegion region = new TextureRegion(texture, 0, 0, 1, 1);
+        sd = new ShapeDrawer(batch, region);
+
+        viewport = new FitViewport(1000, 1000);
+
+        float[] vertices = { 100f, 100f, 200f, 200f, 100f, 200f };
+        poly = new Polygon(vertices);
+
+    }
+
+    @Override
+    public void resize(int width, int height) {
+        // If the window is minimized on a desktop (LWJGL3) platform, width and height
+        // are 0, which causes problems.
+        // In that case, we don't resize anything, and wait for the window to be a
+        // normal size before updating.
+        if (width <= 0 || height <= 0)
+            return;
+
+        // Resize your application here. The parameters represent the new window size.
+        viewport.update(width, height, true);
+    }
+
+    @Override
+    public void render() {
+        // Draw your application here.
+        input();
+        logic();
+        draw();
+    }
+
+    public void input(){}
+
+    public void logic(){}
+
+    public void draw(){
+        ScreenUtils.clear(Color.GRAY);
+
+        // Gdx.gl.glBlendEquation( GL20.GL_FUNC_ADD );
+        // Gdx.gl.glBlendFunc( GL20.GL_SRC_ALPHA, GL20.GL_ONE );
+
+        viewport.apply();
+        batch.setProjectionMatrix(viewport.getCamera().combined);
+        batch.begin();
+        sd.setColor(Color.WHITE);
+        //batch.enableBlending();
+        //batch.setBlendFunction(GL20.GL_BLEND_SRC_ALPHA, GL20.GL_BLEND_DST_ALPHA);
+        
+        sd.polygon(poly,5);
+        
+        //sd.filledCircle(5, 5, 2);
+        
+        batch.end();
+    }
+
+    @Override
+    public void pause() {
+        // Invoked when your application is paused.
+    }
+
+    @Override
+    public void resume() {
+        // Invoked when your application is resumed after pause.
+    }
+
+    @Override
+    public void dispose() {
+        // Destroy application's resources here.
+        texture.dispose();
+        batch.dispose();
+    }
+}
