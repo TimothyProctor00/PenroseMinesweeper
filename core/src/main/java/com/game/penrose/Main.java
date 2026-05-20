@@ -10,6 +10,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.game.penrose.mesh.Tile;
 
 import space.earlygrey.shapedrawer.ShapeDrawer;
 
@@ -27,6 +28,7 @@ public class Main implements ApplicationListener {
 
     private PolygonSpriteBatch batch;
     Polygon poly;
+    Tile tile;
 
     @Override
     public void create() {
@@ -34,15 +36,19 @@ public class Main implements ApplicationListener {
         Pixmap pixmap = new Pixmap(1, 1, Format.RGBA8888);
         pixmap.setColor(Color.WHITE);
         pixmap.drawPixel(0, 0);
-        texture = new Texture(pixmap); // remember to dispose of later
+        texture = new Texture(pixmap); 
         pixmap.dispose();
         TextureRegion region = new TextureRegion(texture, 0, 0, 1, 1);
         sd = new ShapeDrawer(batch, region);
 
         viewport = new FitViewport(1000, 1000);
+        
 
         float[] vertices = { 100f, 100f, 200f, 200f, 100f, 200f };
         poly = new Polygon(vertices);
+        //tile = new Tile(vertices);
+
+        
 
     }
 
@@ -69,7 +75,9 @@ public class Main implements ApplicationListener {
 
     public void input(){}
 
-    public void logic(){}
+    public void logic(){
+        
+    }
 
     public void draw(){
         ScreenUtils.clear(Color.GRAY);
@@ -83,7 +91,8 @@ public class Main implements ApplicationListener {
         sd.setColor(Color.WHITE);
         //batch.enableBlending();
         //batch.setBlendFunction(GL20.GL_BLEND_SRC_ALPHA, GL20.GL_BLEND_DST_ALPHA);
-        
+        //batch.setBlendFunction(GL20.GL_DST_COLOR, GL20.GL_SRC_ALPHA);
+
         sd.polygon(poly,5);
         
         //sd.filledCircle(5, 5, 2);
