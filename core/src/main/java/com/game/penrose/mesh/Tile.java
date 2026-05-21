@@ -8,7 +8,8 @@ import com.badlogic.gdx.math.Vector2;
 
 public class Tile extends Polygon{
     private Color color;
-    private boolean mined;
+    private boolean mined = false;
+    private boolean active = true;
     private ArrayList<Tile> neighbors;
     private ArrayList<Tile> adjacent;
     private Vector2 position;
