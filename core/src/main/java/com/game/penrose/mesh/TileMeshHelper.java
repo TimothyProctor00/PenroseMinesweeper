@@ -32,4 +32,12 @@ public abstract class TileMeshHelper {
 
         return null;
     }
+
+    public static void displayStringArray(String[] strings){
+        String out = "";
+        for (int i = 0; i < strings.length; i++) {
+            out = out + "|" + strings[i] + "| ";
+        }
+        System.out.println(out);
+    }
 }

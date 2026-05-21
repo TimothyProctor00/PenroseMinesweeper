@@ -1,6 +1,12 @@
 package com.game.penrose;
 
+import java.io.File;
+import java.util.ArrayList;
+
 import com.badlogic.gdx.ApplicationListener;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.InputAdapter;
+import com.badlogic.gdx.graphics.Camera;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Pixmap.Format;
@@ -10,8 +16,10 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.game.penrose.mesh.MeshLoader;
 import com.game.penrose.mesh.Tile;
 
+import space.earlygrey.shapedrawer.JoinType;
 import space.earlygrey.shapedrawer.ShapeDrawer;
 
 /**
@@ -21,8 +29,8 @@ import space.earlygrey.shapedrawer.ShapeDrawer;
 public class Main implements ApplicationListener {
 
     ShapeDrawer sd;
-    //Batch batch;
-    
+    // Batch batch;
+
     private Texture texture;
     private FitViewport viewport;
 
@@ -30,25 +38,37 @@ public class Main implements ApplicationListener {
     Polygon poly;
     Tile tile;
 
+    private MeshLoader meshLoader;
+
+    private ArrayList<Tile> tileMesh;
+
+    private Camera camera;
+
     @Override
     public void create() {
         batch = new PolygonSpriteBatch();
         Pixmap pixmap = new Pixmap(1, 1, Format.RGBA8888);
         pixmap.setColor(Color.WHITE);
         pixmap.drawPixel(0, 0);
-        texture = new Texture(pixmap); 
+        texture = new Texture(pixmap);
         pixmap.dispose();
         TextureRegion region = new TextureRegion(texture, 0, 0, 1, 1);
         sd = new ShapeDrawer(batch, region);
 
         viewport = new FitViewport(1000, 1000);
-        
+        camera = viewport.getCamera();
 
         float[] vertices = { 100f, 100f, 200f, 200f, 100f, 200f };
         poly = new Polygon(vertices);
-        //tile = new Tile(vertices);
-        
-        
+        // tile = new Tile(vertices);
+        meshLoader = new MeshLoader();
+
+        try {
+            tileMesh = meshLoader.loadFromSVG(new File("C:\\git repots\\PenroseMinesweeper\\assets\\9vjqJqzS"));
+        } catch (Exception e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        }
 
     }
 
@@ -73,13 +93,24 @@ public class Main implements ApplicationListener {
         draw();
     }
 
-    public void input(){}
+    public void input() {
 
-    public void logic(){
-        
+        Gdx.input.setInputProcessor(new InputAdapter() {
+            @Override
+            public boolean scrolled(float amountX, float amountY) {
+                // Example: Zoom camera in/out
+                //camera. += amountY * 0.1f;
+                return true; // Return true to indicate the event was handled
+            }
+        });
+
     }
 
-    public void draw(){
+    public void logic() {
+
+    }
+
+    public void draw() {
         ScreenUtils.clear(Color.GRAY);
 
         // Gdx.gl.glBlendEquation( GL20.GL_FUNC_ADD );
@@ -88,15 +119,14 @@ public class Main implements ApplicationListener {
         viewport.apply();
         batch.setProjectionMatrix(viewport.getCamera().combined);
         batch.begin();
-        sd.setColor(Color.WHITE);
-        //batch.enableBlending();
-        //batch.setBlendFunction(GL20.GL_BLEND_SRC_ALPHA, GL20.GL_BLEND_DST_ALPHA);
-        //batch.setBlendFunction(GL20.GL_DST_COLOR, GL20.GL_SRC_ALPHA);
 
-        sd.polygon(poly,5);
-        
-        //sd.filledCircle(5, 5, 2);
-        
+        for (Tile tile : tileMesh) {
+            sd.setColor(tile.getColor());
+            sd.filledPolygon(tile.getVertices());
+            sd.setColor(Color.BLACK);
+            sd.polygon(tile.getVertices(), 5, JoinType.SMOOTH);
+        }
+
         batch.end();
     }
 

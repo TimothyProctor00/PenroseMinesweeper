@@ -86,6 +86,12 @@ public class Tile extends Polygon{
         return vertVectors;
     }
 
+    public Color getColor() {
+        return color;
+    }
+
+    
+
     
 
     

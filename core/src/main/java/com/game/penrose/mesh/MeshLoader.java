@@ -1,7 +1,6 @@
 package com.game.penrose.mesh;
 
 import java.io.File;
-import java.nio.file.Path;
 import java.util.ArrayList;
 
 import javax.xml.parsers.DocumentBuilder;
@@ -31,10 +30,9 @@ public class MeshLoader {
         }
     }
 
-    public void loadFromSVG(Path path) throws Exception {
-        File file = path.toFile();
+    public ArrayList<Tile> loadFromSVG(File file) throws Exception {
         Document doc = db.parse(file);
-
+        
         NodeList polygonNodes = doc.getElementsByTagName("polygon");
         ArrayList<Tile> tileMesh = new ArrayList<>(polygonNodes.getLength());
 
@@ -42,19 +40,21 @@ public class MeshLoader {
             Node node = polygonNodes.item(i);
             NamedNodeMap attributes = node.getAttributes();
             
-
             Tile tile = new Tile(extractPoints(attributes), extractColor(attributes));
             tileMesh.add(tile);
             
         }
+
+        return tileMesh;
     }
 
     private float[] extractPoints(NamedNodeMap attributes) throws Exception{
 
         Node points = attributes.getNamedItem("points");
-        String[] pointStrings = points.getNodeValue().split("\\s && ,");
-        if ((pointStrings.length % 2) == 0) {
-            throw new Exception("points not extracted properly.");
+        String[] pointStrings = points.getNodeValue().replaceAll(",", " ").split("\\s+");
+
+        if (!((pointStrings.length % 2) == 0)) {
+            throw new Exception("points not extracted properly. array length: " + pointStrings.length);
         }
 
         float[] vertices = new float[pointStrings.length];
@@ -67,8 +67,16 @@ public class MeshLoader {
 
     private Color extractColor(NamedNodeMap attributes){
         Node styleNode = attributes.getNamedItem("style");
-        //String colorString = styleNode.getNodeValue()
+        String[] splitValues = styleNode.getNodeValue()
+            .replaceAll("[\\D+ &&[^\\s]]+", "").trim()
+            .split("\\s+");
+        
+        //TileMeshHelper.displayStringArray(splitValues);
+        float[] rgbValues = new float[3];
+        for (int i = 0; i < 3; i++) {
+            rgbValues[i] = Integer.parseInt(splitValues[i]);
+        }
 
-        return null;
+        return new Color(rgbValues[0]/255,rgbValues[1]/255,rgbValues[2]/255, 1);
     }
 }
