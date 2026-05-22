@@ -5,15 +5,17 @@ import java.util.ArrayList;
 
 import com.badlogic.gdx.ApplicationListener;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
-import com.badlogic.gdx.graphics.Camera;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Pixmap.Format;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.PolygonSpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Polygon;
+import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.game.penrose.mesh.MeshLoader;
@@ -27,22 +29,18 @@ import space.earlygrey.shapedrawer.ShapeDrawer;
  * platforms.
  */
 public class Main implements ApplicationListener {
-
     ShapeDrawer sd;
     // Batch batch;
-
     private Texture texture;
+    //private ExtendViewport viewport;
     private FitViewport viewport;
-
     private PolygonSpriteBatch batch;
     Polygon poly;
-    Tile tile;
-
+    private Tile tile;
     private MeshLoader meshLoader;
-
     private ArrayList<Tile> tileMesh;
-
-    private Camera camera;
+    private OrthographicCamera camera;
+    private Stage stage;
 
     @Override
     public void create() {
@@ -54,9 +52,11 @@ public class Main implements ApplicationListener {
         pixmap.dispose();
         TextureRegion region = new TextureRegion(texture, 0, 0, 1, 1);
         sd = new ShapeDrawer(batch, region);
-
-        viewport = new FitViewport(1000, 1000);
-        camera = viewport.getCamera();
+        camera = new OrthographicCamera();
+        //viewport = new ExtendViewport(640, 480, camera);
+        viewport = new FitViewport(640, 480, camera);
+        
+        
 
         float[] vertices = { 100f, 100f, 200f, 200f, 100f, 200f };
         poly = new Polygon(vertices);
@@ -82,7 +82,7 @@ public class Main implements ApplicationListener {
             return;
 
         // Resize your application here. The parameters represent the new window size.
-        viewport.update(width, height, true);
+        viewport.update(width, height);
     }
 
     @Override
@@ -98,11 +98,36 @@ public class Main implements ApplicationListener {
         Gdx.input.setInputProcessor(new InputAdapter() {
             @Override
             public boolean scrolled(float amountX, float amountY) {
-                // Example: Zoom camera in/out
-                //camera. += amountY * 0.1f;
-                return true; // Return true to indicate the event was handled
+                float scrollSpeedMult = 100;
+
+                viewport.setWorldSize(
+                    viewport.getWorldWidth() + amountY * scrollSpeedMult,
+                    viewport.getWorldHeight() + amountY * scrollSpeedMult
+                );
+
+                viewport.apply();
+                return true; 
+            }
+            
+            @Override
+            public boolean keyDown(int keycode) {
+                return true;
             }
         });
+
+        int moveSpeedMult = 10;
+
+        if(Gdx.input.isKeyPressed(Input.Keys.W))
+            camera.translate(0, moveSpeedMult);
+
+        if(Gdx.input.isKeyPressed(Input.Keys.A))
+            camera.translate(-1 * moveSpeedMult, 0);
+
+        if(Gdx.input.isKeyPressed(Input.Keys.S))
+            camera.translate(0, -1 * moveSpeedMult);
+
+        if(Gdx.input.isKeyPressed(Input.Keys.D))
+            camera.translate(moveSpeedMult, 0);
 
     }
 
