@@ -16,9 +16,13 @@ public abstract class TileMeshHelper {
     }
 
     public static Vector2[] floatArrayToVectorArray(float[] floatArray){
+        Vector2[] vectorArray = new Vector2[floatArray.length / 2];
 
+        for (int i = 0; i < vectorArray.length; i++) {
+            vectorArray[i] = new Vector2(floatArray[i*2], floatArray[i*2+1]);
+        }
 
-        return null;
+        return vectorArray;
     }
 
     public static Vector2 floatArrayToVector(float[] floatArray){

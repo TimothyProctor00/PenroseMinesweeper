@@ -74,7 +74,16 @@ public class Tile extends Polygon{
         
     }
 
+    public boolean isVertex(Vector2 point){
+        
+        for (int i = 0; i < vertVectors.length; i++) {
+            if(vertVectors[i].idt(point)) return true;
+        }
 
+        return false;
+    }
+
+    //TODO override setVertices();
 
 
 
