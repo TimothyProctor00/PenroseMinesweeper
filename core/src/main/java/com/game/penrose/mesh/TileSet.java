@@ -70,19 +70,6 @@ public class TileSet extends HashSet<Tile>{
         for(Vector2 point : boundaryPoints){
             position.angleDeg(point);
         }
-
-
-        // while(orderedPoints.size() != boundaryPoints.size()){
-
-        //     for (Vector2 point : boundaryPoints) {
-        //     for (Tile tile : boundaryTiles) {
-        //         if (tile.isVertex(point)){
-
-        //         }
-        //     }
-        // }
-        // }
-
         
         return null;
     }
@@ -93,6 +80,21 @@ public class TileSet extends HashSet<Tile>{
         }
         return null;
     }
+
+    public Vector2 translateTo(Vector2 target){
+        return translate(target.sub(position));
+    }
+
+    public Vector2 translate(Vector2 vector){
+        for (Tile tile : this) {
+            tile.translate(vector.x, vector.y);
+        }
+        position.add(vector);
+        
+        return position;
+    }
+
+    
 
     
 }

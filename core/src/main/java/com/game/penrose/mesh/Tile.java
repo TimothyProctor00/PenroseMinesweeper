@@ -4,6 +4,7 @@ import java.util.ArrayList;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.Polygon;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 
 public class Tile extends Polygon{
@@ -13,38 +14,21 @@ public class Tile extends Polygon{
     private ArrayList<Tile> neighbors;
     private ArrayList<Tile> adjacent;
     private Vector2 position;
+    private Vector2 center;
     private Vector2[] vertVectors;
-
-
-    // public Tile(Vector2[] points){
-    //     ArrayList<Float> vertices = new ArrayList<>();
-    //     for (int i = 0; i < points.length; i++) {
-    //         vertices.add(points[i].x);
-    //         vertices.add(points[i].y);
-    //     }
-
-    //     Float[] verts = (Float[]) vertices.toArray();
-    //     float[] v = new float[verts.length];
-    //     for (int i = 0; i < v.length; i++) {
-    //         v[i] = verts[i];
-    //     }
-
-    //     Tile(v);
-    // }
 
     public Tile(float[] vertices, Color color){
         super(vertices);
         this.color = color;
-        this.position = new Vector2(getOriginX(), getOriginY());
+        this.position = new Vector2(getX(), getY());
 
-        float[] verts = getVertices();
-        this.vertVectors = new Vector2[verts.length/2];
-        for (int i = 0; i < vertVectors.length; i++) {
-            vertVectors[i] = new Vector2(verts[2*1], verts[2*i+1]);
-        }
+        updateVertVectors();
     }
 
+    //TODO update to use set
     public void findNeighbors(ArrayList<Tile> mesh, float searchRange){
+        neighbors.clear();
+        adjacent.clear();
 
         for (Tile t : mesh) {
             if (t.getPosition().dst2(position) < searchRange) {
@@ -83,9 +67,44 @@ public class Tile extends Polygon{
         return false;
     }
 
+    private void update(){
+        updateVertVectors();
+        updateCenter();
+        this.position = new Vector2(getX(), getY());
+    }
+
+    private void updateVertVectors(){
+        float[] verts = getVertices();
+        this.vertVectors = new Vector2[verts.length/2];
+        for (int i = 0; i < vertVectors.length; i++) {
+            vertVectors[i] = new Vector2(verts[2*1], verts[2*i+1]);
+        }
+    }
+
+    private void updateCenter(){
+        Rectangle rect = getBoundingRectangle();
+        this.center = new Vector2(rect.x + rect.width/2f, rect.y + rect.height/2f);
+    }
+
+    @Override
+    public void translate(float x, float y) {
+        super.translate(x, y);
+        update();
+    }
+
+    @Override
+    public void scale(float amount) {
+        super.scale(amount);
+        update();
+    }
+
+    @Override
+    public void rotate(float degrees) {
+        super.rotate(degrees);
+        update();
+    }
+
     //TODO override setVertices();
-
-
 
     public Vector2 getPosition() {
         return position;
@@ -99,11 +118,12 @@ public class Tile extends Polygon{
         return color;
     }
 
-    
-
-    
-
-    
+    public Vector2 getCenter(boolean doRecheck){
+        if (doRecheck || center == null) {
+            updateCenter();
+        }
+        return position;
+    }
 
 
     // @Override
