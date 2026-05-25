@@ -118,8 +118,8 @@ public class Tile extends Polygon{
         return color;
     }
 
-    public Vector2 getCenter(boolean doRecheck){
-        if (doRecheck || center == null) {
+    public Vector2 getCenter(){
+        if (center == null) {
             updateCenter();
         }
         return position;
