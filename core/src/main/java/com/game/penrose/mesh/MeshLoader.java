@@ -30,7 +30,7 @@ public class MeshLoader {
         }
     }
 
-    public ArrayList<Tile> loadFromSVG(File file) throws Exception {
+    public TileSet loadFromSVG(File file) throws Exception {
         Document doc = db.parse(file);
         
         NodeList polygonNodes = doc.getElementsByTagName("polygon");
@@ -45,7 +45,7 @@ public class MeshLoader {
             
         }
 
-        return tileMesh;
+        return new TileSet(tileMesh);
     }
 
     private float[] extractPoints(NamedNodeMap attributes) throws Exception{

@@ -22,7 +22,7 @@ public class Tile extends Polygon{
         this.color = color;
         this.position = new Vector2(getX(), getY());
 
-        updateVertVectors();
+        update();
     }
 
     //TODO update to use set
@@ -61,7 +61,10 @@ public class Tile extends Polygon{
     public boolean isVertex(Vector2 point){
         
         for (int i = 0; i < vertVectors.length; i++) {
-            if(vertVectors[i].idt(point)) return true;
+                if(vertVectors[i].epsilonEquals(point)){ 
+                    //System.out.println(point + " = " + vertVectors[i]);
+                    return true;
+                }
         }
 
         return false;
@@ -71,14 +74,17 @@ public class Tile extends Polygon{
         updateVertVectors();
         updateCenter();
         this.position = new Vector2(getX(), getY());
+        //findNeighbors(neighbors, 200);
     }
 
     private void updateVertVectors(){
-        float[] verts = getVertices();
-        this.vertVectors = new Vector2[verts.length/2];
-        for (int i = 0; i < vertVectors.length; i++) {
-            vertVectors[i] = new Vector2(verts[2*1], verts[2*i+1]);
-        }
+        // float[] verts = getVertices();
+        // this.vertVectors = new Vector2[verts.length/2];
+        // for (int i = 0; i < vertVectors.length; i++) {
+        //     vertVectors[i] = new Vector2(verts[i*2], verts[2*i+1]);
+        // }
+
+        vertVectors = TileMeshHelper.floatArrayToVectorArray(getVertices());
     }
 
     private void updateCenter(){
@@ -111,7 +117,7 @@ public class Tile extends Polygon{
     }
 
     public Vector2[] getVertVectors() {
-        return vertVectors;
+        return TileMeshHelper.floatArrayToVectorArray(getVertices());
     }
 
     public Color getColor() {
@@ -131,5 +137,9 @@ public class Tile extends Polygon{
     //     // TODO Auto-generated method stub
     //     super.setVertices(vertices);
     // }
+
+    public void setColor(Color color) {
+        this.color = color;
+    }
     
 }

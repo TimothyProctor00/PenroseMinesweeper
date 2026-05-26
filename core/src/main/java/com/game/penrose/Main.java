@@ -1,8 +1,8 @@
 package com.game.penrose;
 
 import java.io.File;
-import java.util.ArrayList;
 
+import com.badlogic.gdx.Application;
 import com.badlogic.gdx.ApplicationListener;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
@@ -20,6 +20,7 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.game.penrose.mesh.MeshLoader;
 import com.game.penrose.mesh.Tile;
+import com.game.penrose.mesh.TileSet;
 
 import space.earlygrey.shapedrawer.JoinType;
 import space.earlygrey.shapedrawer.ShapeDrawer;
@@ -38,12 +39,13 @@ public class Main implements ApplicationListener {
     Polygon poly;
     private Tile tile;
     private MeshLoader meshLoader;
-    private ArrayList<Tile> tileMesh;
+    private TileSet tileSet;
     private OrthographicCamera camera;
     private Stage stage;
 
     @Override
     public void create() {
+        Gdx.app.setLogLevel(Application.LOG_DEBUG);
         batch = new PolygonSpriteBatch();
         Pixmap pixmap = new Pixmap(1, 1, Format.RGBA8888);
         pixmap.setColor(Color.WHITE);
@@ -64,11 +66,13 @@ public class Main implements ApplicationListener {
         meshLoader = new MeshLoader();
 
         try {
-            tileMesh = meshLoader.loadFromSVG(new File("C:\\git repots\\PenroseMinesweeper\\assets\\9vjqJqzS"));
+            tileSet = meshLoader.loadFromSVG(new File("C:\\git repots\\PenroseMinesweeper\\assets\\9vjqJqzS"));
         } catch (Exception e) {
             // TODO Auto-generated catch block
             e.printStackTrace();
         }
+
+        
 
     }
 
@@ -145,13 +149,13 @@ public class Main implements ApplicationListener {
         batch.setProjectionMatrix(viewport.getCamera().combined);
         batch.begin();
 
-        for (Tile tile : tileMesh) {
+        for (Tile tile : tileSet) {
             sd.setColor(tile.getColor());
             sd.filledPolygon(tile.getVertices());
             sd.setColor(Color.BLACK);
-            sd.polygon(tile.getVertices(), 5, JoinType.SMOOTH);
+            //sd.polygon(tile.getVertices(), 5, JoinType.SMOOTH);
         }
-
+        sd.polygon(tileSet.boundary, 10, JoinType.SMOOTH);
         batch.end();
     }
 
