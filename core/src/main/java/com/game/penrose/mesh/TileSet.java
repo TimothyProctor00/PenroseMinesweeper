@@ -12,10 +12,7 @@ import com.badlogic.gdx.math.Vector2;
 
 public class TileSet extends HashSet<Tile> {
 
-    // private static final Logger log = Logger.getLogger(TileSet.class.getName());
-    // private static final Level level = log.getLevel();
-    private static final int logLevel = Gdx.app.getLogLevel();
-    // LOG.log(System.Logger.Level.DEBUG, msg);
+    private static final String TAG = TileSet.class.getSimpleName();
     Vector2 position;
     float rotation = 0;
     public Polygon boundary;
@@ -49,7 +46,7 @@ public class TileSet extends HashSet<Tile> {
     }
 
     private LinkedHashSet<Vector2> getBoundaryPoints() {
-        // log.log(Level.FINE, "getting boundary points:");
+        Gdx.app.debug(TAG, "Scanning boundary points for " + size() + " tiles");
 
         for (Tile tile : this) {
             Vector2[] points = TileMeshHelper.floatArrayToVectorArray(tile.getVertices());
@@ -80,8 +77,11 @@ public class TileSet extends HashSet<Tile> {
             if (numOfBoundaryPoints >= 2) {
                 tile.setColor(Color.WHITE);
                 boundaryTiles.add(tile);
+                Gdx.app.debug(TAG, "Boundary tile detected: " + tile + " with " + numOfBoundaryPoints + " candidate points");
             }
         }
+
+        Gdx.app.debug(TAG, "Boundary scan complete: " + boundaryPoints.size() + " points, " + boundaryTiles.size() + " boundary tiles");
         // System.out.println("--------------------------------------------------------");
         // log.log(Level.FINER, () -> "number of boundary points: " +
         // boundaryPoints.size());
@@ -101,16 +101,29 @@ public class TileSet extends HashSet<Tile> {
     @SuppressWarnings("unchecked")
     public Polygon calcBoundary() {
 
-        if (boundaryPoints.isEmpty())
+        if (boundaryPoints.isEmpty()) {
+            Gdx.app.debug(TAG, "No cached boundary points found; recalculating boundary");
             getBoundaryPoints();
+        }
+
+        if (boundaryTiles.isEmpty()) {
+            Gdx.app.error(TAG, "Cannot calculate boundary because no boundary tiles were found");
+            return null;
+        }
 
         Vector2[] firstPointcandidates = boundaryTiles.getFirst().getVertVectors();
         Vector2 firstPoint = null;
         for (int i = 0; i < firstPointcandidates.length; i++) {
-            if (isBouandaryPoint(firstPointcandidates[i]))
+            if (isBouandaryPoint(firstPointcandidates[i])) {
                 firstPoint = firstPointcandidates[i];
+            }
         }
 
+        if (firstPoint == null) {
+            Gdx.app.error(TAG, "Unable to locate a boundary start point from the first boundary tile");
+        }
+
+        Gdx.app.debug(TAG, "Starting boundary sort from point=" + firstPoint + " using " + boundaryTiles.size() + " tiles");
         sortBoundaryPoints((LinkedHashSet<Tile>) boundaryTiles.clone(), firstPoint, boundaryTiles.getFirst());
         Object[] pointObjects = sortedBoundaryPoints.toArray();
 
@@ -121,11 +134,17 @@ public class TileSet extends HashSet<Tile> {
         }
         // System.out.println(points.length);
         boundary = new Polygon(TileMeshHelper.vectorArrayToFloatArray((Vector2[]) points));
+        Gdx.app.debug(TAG, "Boundary polygon built with " + points.length + " vertices");
         return boundary;
     }
 
     private LinkedHashSet<Vector2> sortBoundaryPoints(LinkedHashSet<Tile> tiles, Vector2 point, Tile originalTile) {
-        // System.out.println("point: " + point.x + " " + point.y);
+        if (point == null) {
+            Gdx.app.error(TAG, "Boundary sort received a null start point");
+            return sortedBoundaryPoints;
+        }
+
+        Gdx.app.debug(TAG, "Sorting boundary from point=" + point + " with " + tiles.size() + " remaining tiles");
 
         // isBouandaryPoint(point);
         sortedBoundaryPoints.add(point);
@@ -185,10 +204,13 @@ public class TileSet extends HashSet<Tile> {
 
     public void update() {
         long t1 = System.currentTimeMillis();
+        Gdx.app.debug(TAG, "Update started with " + size() + " tiles and position=" + position);
         calcBoundary();
         calcAggregatePosition();
-        boundary.setOrigin(position.x, position.y);
-        Gdx.app.debug("TileSet", "" + (System.currentTimeMillis() - t1));
+        if (boundary != null) {
+            boundary.setOrigin(position.x, position.y);
+        }
+        Gdx.app.debug(TAG, "Update finished in " + (System.currentTimeMillis() - t1) + " ms; boundary=" + (boundary == null ? "null" : boundary.getVertices().length + " vertices") + ", center=" + position);
     }
 
     public Tile findTileAtPoint(Vector2 point) {
@@ -204,17 +226,22 @@ public class TileSet extends HashSet<Tile> {
     }
 
     public Vector2 translate(Vector2 vector) {
+        Gdx.app.debug(TAG, "Translating by " + vector + " from " + position);
         for (Tile tile : this) {
             tile.translate(vector.x, vector.y);
         }
 
         position.add(vector);
-        boundary.translate(vector.x, vector.y);
+        if (boundary != null) {
+            boundary.translate(vector.x, vector.y);
+        }
 
+        Gdx.app.debug(TAG, "Translation complete to " + position);
         return position;
     }
 
     public void scale(float scalor){
+        Gdx.app.debug(TAG, "Scaling by " + scalor + " around " + position);
 
         for (Tile tile : this) {
             Vector2 relativePosition = tile.getCenter().sub(position);
@@ -225,10 +252,14 @@ public class TileSet extends HashSet<Tile> {
             tile.scale(scalor);
         }
 
-        boundary.scale(scalor);
+        if (boundary != null) {
+            boundary.scale(scalor);
+        }
+        Gdx.app.debug(TAG, "Scale complete at " + position);
     }   
 
     public void rotate(float degrees){
+        Gdx.app.debug(TAG, "Rotating by " + degrees + " degrees around " + position);
 
         for (Tile tile : this) {
             Vector2 tilePosition = tile.getCenter().rotateAroundDeg(position, degrees);
@@ -236,7 +267,10 @@ public class TileSet extends HashSet<Tile> {
             tile.rotate(degrees);
         }
 
-        boundary.rotate(degrees);
+        if (boundary != null) {
+            boundary.rotate(degrees);
+        }
+        Gdx.app.debug(TAG, "Rotation complete at " + position);
     }
 
 
