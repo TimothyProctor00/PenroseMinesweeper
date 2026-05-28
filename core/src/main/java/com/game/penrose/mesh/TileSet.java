@@ -49,7 +49,7 @@ public class TileSet extends HashSet<Tile> {
     }
 
     private LinkedHashSet<Vector2> getBoundaryPoints() {
-        //log.log(Level.FINE, "getting boundary points:");
+        // log.log(Level.FINE, "getting boundary points:");
 
         for (Tile tile : this) {
             Vector2[] points = TileMeshHelper.floatArrayToVectorArray(tile.getVertices());
@@ -83,7 +83,8 @@ public class TileSet extends HashSet<Tile> {
             }
         }
         // System.out.println("--------------------------------------------------------");
-        //log.log(Level.FINER, () -> "number of boundary points: " + boundaryPoints.size());
+        // log.log(Level.FINER, () -> "number of boundary points: " +
+        // boundaryPoints.size());
         return boundaryPoints;
     }
 
@@ -99,6 +100,7 @@ public class TileSet extends HashSet<Tile> {
 
     @SuppressWarnings("unchecked")
     public Polygon calcBoundary() {
+
         if (boundaryPoints.isEmpty())
             getBoundaryPoints();
 
@@ -117,15 +119,15 @@ public class TileSet extends HashSet<Tile> {
         for (int i = 0; i < pointObjects.length; i++) {
             points[i] = (Vector2) pointObjects[i];
         }
-        System.out.println(points.length);
+        // System.out.println(points.length);
         boundary = new Polygon(TileMeshHelper.vectorArrayToFloatArray((Vector2[]) points));
         return boundary;
     }
 
     private LinkedHashSet<Vector2> sortBoundaryPoints(LinkedHashSet<Tile> tiles, Vector2 point, Tile originalTile) {
-        //System.out.println("point: " + point.x + " " + point.y);
+        // System.out.println("point: " + point.x + " " + point.y);
 
-        //isBouandaryPoint(point);
+        // isBouandaryPoint(point);
         sortedBoundaryPoints.add(point);
         if (tiles.isEmpty())
             return sortedBoundaryPoints;
@@ -133,24 +135,25 @@ public class TileSet extends HashSet<Tile> {
         for (Tile tile : tiles) {
             Vector2[] tileVertices = tile.getVertVectors();
 
-            //System.out.println("    tile: ");
+            // System.out.println(" tile: ");
             for (int i = 0; i < tileVertices.length; i++) {
-                
-                // System.out.println("        vertex: " + isBouandaryPoint(tileVertices[i])
-                //         + " " + !tileVertices[i].idt(point) + " " + originalTile.isVertex(tileVertices[i])
-                //         + " " + !tile.equals(originalTile) + " " + tileVertices[i]);
+
+                // System.out.println(" vertex: " + isBouandaryPoint(tileVertices[i])
+                // + " " + !tileVertices[i].idt(point) + " " +
+                // originalTile.isVertex(tileVertices[i])
+                // + " " + !tile.equals(originalTile) + " " + tileVertices[i]);
 
                 if (isBouandaryPoint(tileVertices[i]) && !tileVertices[i].idt(point)
                         && originalTile.isVertex(tileVertices[i]) && !tile.equals(originalTile)) {
 
-                    //System.out.print("          check one: ");
+                    // System.out.print(" check one: ");
 
                     if (isShared(point, boundaryTiles)) {
 
-                        //System.out.print("check two:");
+                        // System.out.print("check two:");
                         sortedBoundaryPoints.add(tileVertices[i]);
                         tiles.remove(originalTile);
-                        System.out.println("\n");
+                        // System.out.println("\n");
                         return sortBoundaryPoints(tiles, tileVertices[i], tile);
                     }
 
@@ -171,18 +174,21 @@ public class TileSet extends HashSet<Tile> {
             }
         }
         if (sharingTiles > 1) {
-            //System.out.print(sharingTiles + " ");
+            // System.out.print(sharingTiles + " ");
             return true;
         } else {
-            //System.out.print(sharingTiles + " ");
+            // System.out.print(sharingTiles + " ");
             return false;
         }
 
     }
 
     public void update() {
+        long t1 = System.currentTimeMillis();
         calcBoundary();
         calcAggregatePosition();
+        boundary.setOrigin(position.x, position.y);
+        Gdx.app.debug("TileSet", "" + (System.currentTimeMillis() - t1));
     }
 
     public Tile findTileAtPoint(Vector2 point) {
@@ -201,9 +207,38 @@ public class TileSet extends HashSet<Tile> {
         for (Tile tile : this) {
             tile.translate(vector.x, vector.y);
         }
+
         position.add(vector);
+        boundary.translate(vector.x, vector.y);
 
         return position;
     }
+
+    public void scale(float scalor){
+
+        for (Tile tile : this) {
+            Vector2 relativePosition = tile.getCenter().sub(position);
+            Vector2 newRelativePosition = relativePosition.scl(scalor);
+            Vector2 translation = newRelativePosition.sub(relativePosition);
+            tile.translate(translation.x, translation.y);
+
+            tile.scale(scalor);
+        }
+
+        boundary.scale(scalor);
+    }   
+
+    public void rotate(float degrees){
+
+        for (Tile tile : this) {
+            Vector2 tilePosition = tile.getCenter().rotateAroundDeg(position, degrees);
+            tile.translateTo(tilePosition);
+            tile.rotate(degrees);
+        }
+
+        boundary.rotate(degrees);
+    }
+
+
 
 }

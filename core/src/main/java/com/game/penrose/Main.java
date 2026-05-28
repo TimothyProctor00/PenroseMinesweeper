@@ -15,6 +15,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.PolygonSpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Polygon;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
@@ -120,7 +121,10 @@ public class Main implements ApplicationListener {
         });
 
         int moveSpeedMult = 10;
+        float rotationSpeed = 1f;
+        float scaleSpeed = .001f;
 
+        //move camera
         if(Gdx.input.isKeyPressed(Input.Keys.W))
             camera.translate(0, moveSpeedMult);
 
@@ -132,6 +136,33 @@ public class Main implements ApplicationListener {
 
         if(Gdx.input.isKeyPressed(Input.Keys.D))
             camera.translate(moveSpeedMult, 0);
+
+        //tranlate tile
+        if(Gdx.input.isKeyPressed(Input.Keys.RIGHT))
+            tileSet.translate(new Vector2(moveSpeedMult, 0));
+
+        if(Gdx.input.isKeyPressed(Input.Keys.LEFT))
+            tileSet.translate(new Vector2(-1 * moveSpeedMult, 0));
+
+        if(Gdx.input.isKeyPressed(Input.Keys.UP))
+            tileSet.translate(new Vector2(0, moveSpeedMult));
+
+        if(Gdx.input.isKeyPressed(Input.Keys.DOWN))
+            tileSet.translate(new Vector2(0, -1 * moveSpeedMult));
+
+        //rotate tile
+        if(Gdx.input.isKeyPressed(Input.Keys.RIGHT_BRACKET))
+            tileSet.rotate(-1*rotationSpeed);
+
+        if(Gdx.input.isKeyPressed(Input.Keys.LEFT_BRACKET))
+            tileSet.rotate(rotationSpeed);
+
+        //scale tile
+        if(Gdx.input.isKeyPressed(Input.Keys.EQUALS))
+            tileSet.scale(scaleSpeed);
+
+        if(Gdx.input.isKeyPressed(Input.Keys.MINUS))
+            tileSet.scale(-1*scaleSpeed);
 
     }
 
@@ -151,7 +182,7 @@ public class Main implements ApplicationListener {
 
         for (Tile tile : tileSet) {
             sd.setColor(tile.getColor());
-            sd.filledPolygon(tile.getVertices());
+            sd.filledPolygon(tile.getTransformedVertices());
             sd.setColor(Color.BLACK);
             //sd.polygon(tile.getVertices(), 5, JoinType.SMOOTH);
         }

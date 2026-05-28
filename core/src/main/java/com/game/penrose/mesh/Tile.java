@@ -71,6 +71,8 @@ public class Tile extends Polygon{
     }
 
     private void update(){
+        //System.out.println("updated tile");
+        getTransformedVertices();
         updateVertVectors();
         updateCenter();
         this.position = new Vector2(getX(), getY());
@@ -90,6 +92,14 @@ public class Tile extends Polygon{
     private void updateCenter(){
         Rectangle rect = getBoundingRectangle();
         this.center = new Vector2(rect.x + rect.width/2f, rect.y + rect.height/2f);
+    }
+
+    public void translateTo(Vector2 target) {
+        translate(target.sub(position));
+    }
+
+    public void translate(Vector2 vector){
+        translate(vector.x, vector.y);
     }
 
     @Override
@@ -117,7 +127,7 @@ public class Tile extends Polygon{
     }
 
     public Vector2[] getVertVectors() {
-        return TileMeshHelper.floatArrayToVectorArray(getVertices());
+        return TileMeshHelper.floatArrayToVectorArray(getTransformedVertices());
     }
 
     public Color getColor() {
@@ -128,7 +138,7 @@ public class Tile extends Polygon{
         if (center == null) {
             updateCenter();
         }
-        return position;
+        return position.cpy();
     }
 
 
