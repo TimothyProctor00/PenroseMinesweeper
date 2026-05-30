@@ -14,7 +14,6 @@ import com.badlogic.gdx.graphics.Pixmap.Format;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.PolygonSpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.ScreenUtils;
@@ -37,7 +36,7 @@ public class Main implements ApplicationListener {
     //private ExtendViewport viewport;
     private FitViewport viewport;
     private PolygonSpriteBatch batch;
-    Polygon poly;
+    Tile poly;
     private Tile tile;
     private MeshLoader meshLoader;
     private TileSet tileSet;
@@ -61,13 +60,15 @@ public class Main implements ApplicationListener {
         
         
 
+        //float[] vertices = { 100f, 100f, 200f, 100f, 200f, 200f, 100f, 200f };
         float[] vertices = { 100f, 100f, 200f, 200f, 100f, 200f };
-        poly = new Polygon(vertices);
+        poly = new Tile(vertices, Color.BLUE);
         // tile = new Tile(vertices);
         meshLoader = new MeshLoader();
 
         try {
-            tileSet = meshLoader.loadFromSVG(new File("C:\\git repots\\PenroseMinesweeper\\assets\\9vjqJqzS"));
+            //tileSet = meshLoader.loadFromSVG(new File("C:\\git repots\\PenroseMinesweeper\\assets\\9vjqJqzS"));
+            tileSet = meshLoader.loadFromSVG(new File("C:\\git repots\\PenroseMinesweeper\\assets\\theos_seven-fold_a1Left"));
         } catch (Exception e) {
             // TODO Auto-generated catch block
             e.printStackTrace();
@@ -138,31 +139,41 @@ public class Main implements ApplicationListener {
             camera.translate(moveSpeedMult, 0);
 
         //tranlate tile
-        if(Gdx.input.isKeyPressed(Input.Keys.RIGHT))
+        if(Gdx.input.isKeyPressed(Input.Keys.RIGHT)){
             tileSet.translate(new Vector2(moveSpeedMult, 0));
+        }
 
-        if(Gdx.input.isKeyPressed(Input.Keys.LEFT))
+        if(Gdx.input.isKeyPressed(Input.Keys.LEFT)){
             tileSet.translate(new Vector2(-1 * moveSpeedMult, 0));
+        }
 
-        if(Gdx.input.isKeyPressed(Input.Keys.UP))
+        if(Gdx.input.isKeyPressed(Input.Keys.UP)){
             tileSet.translate(new Vector2(0, moveSpeedMult));
-
-        if(Gdx.input.isKeyPressed(Input.Keys.DOWN))
+        }
+        if(Gdx.input.isKeyPressed(Input.Keys.DOWN)){
             tileSet.translate(new Vector2(0, -1 * moveSpeedMult));
+        }
 
         //rotate tile
-        if(Gdx.input.isKeyPressed(Input.Keys.RIGHT_BRACKET))
+        if(Gdx.input.isKeyPressed(Input.Keys.RIGHT_BRACKET)){
             tileSet.rotate(-1*rotationSpeed);
+            //poly.rotate(-1*rotationSpeed);
+        }
 
-        if(Gdx.input.isKeyPressed(Input.Keys.LEFT_BRACKET))
+        if(Gdx.input.isKeyPressed(Input.Keys.LEFT_BRACKET)){
             tileSet.rotate(rotationSpeed);
+            //poly.rotate(rotationSpeed);
+        }
 
         //scale tile
-        if(Gdx.input.isKeyPressed(Input.Keys.EQUALS))
+        if(Gdx.input.isKeyPressed(Input.Keys.EQUALS)){
             tileSet.scale(scaleSpeed);
-
-        if(Gdx.input.isKeyPressed(Input.Keys.MINUS))
+            //poly.scale(scaleSpeed);
+        }
+        if(Gdx.input.isKeyPressed(Input.Keys.MINUS)){
             tileSet.scale(-1*scaleSpeed);
+            //poly.scale(-1 * scaleSpeed);
+        }
 
     }
 
@@ -184,9 +195,17 @@ public class Main implements ApplicationListener {
             sd.setColor(tile.getColor());
             sd.filledPolygon(tile.getTransformedVertices());
             sd.setColor(Color.BLACK);
-            //sd.polygon(tile.getVertices(), 5, JoinType.SMOOTH);
+            sd.polygon(tile.getVertices(), 5, JoinType.SMOOTH);
         }
+
         sd.polygon(tileSet.boundary, 10, JoinType.SMOOTH);
+        sd.circle(0, 0, 100);
+
+        // sd.setColor(Color.RED);
+        // sd.filledPolygon(poly.getTransformedVertices());
+        // sd.filledCircle(poly.getX(), poly.getY(), 10);
+        // sd.setColor(Color.BLUE);
+        // sd.filledCircle(poly.getOriginX(), poly.getOriginY(), 10);
         batch.end();
     }
 

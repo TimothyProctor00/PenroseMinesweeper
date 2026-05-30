@@ -5,14 +5,13 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 
 public class TileSet extends HashSet<Tile> {
 
-    private static final String TAG = TileSet.class.getSimpleName();
+    private String TAG = TileSet.class.getSimpleName();
     Vector2 position;
     float rotation = 0;
     public Polygon boundary;
@@ -24,6 +23,7 @@ public class TileSet extends HashSet<Tile> {
         super();
         this.position = position;
         this.rotation = rotation;
+        TAG = TAG + " " + this.hashCode();
         update();
     }
 
@@ -32,7 +32,7 @@ public class TileSet extends HashSet<Tile> {
         update();
     }
 
-    public final void calcAggregatePosition() {
+    public final void calcAggregatePosition() {//this will break if bounding shape is triangle
         float[] vertices;
 
         if (boundary == null) {
@@ -75,7 +75,7 @@ public class TileSet extends HashSet<Tile> {
             }
 
             if (numOfBoundaryPoints >= 2) {
-                tile.setColor(Color.WHITE);
+                //tile.setColor(Color.WHITE);
                 boundaryTiles.add(tile);
                 Gdx.app.debug(TAG, "Boundary tile detected: " + tile + " with " + numOfBoundaryPoints + " candidate points");
             }
@@ -146,7 +146,6 @@ public class TileSet extends HashSet<Tile> {
 
         Gdx.app.debug(TAG, "Sorting boundary from point=" + point + " with " + tiles.size() + " remaining tiles");
 
-        // isBouandaryPoint(point);
         sortedBoundaryPoints.add(point);
         if (tiles.isEmpty())
             return sortedBoundaryPoints;
@@ -165,7 +164,7 @@ public class TileSet extends HashSet<Tile> {
                 if (isBouandaryPoint(tileVertices[i]) && !tileVertices[i].idt(point)
                         && originalTile.isVertex(tileVertices[i]) && !tile.equals(originalTile)) {
 
-                    // System.out.print(" check one: ");
+                    // System.out.println(" check one: ");
 
                     if (isShared(point, boundaryTiles)) {
 
@@ -179,6 +178,8 @@ public class TileSet extends HashSet<Tile> {
                 }
             }
         }
+        
+        //Gdx.app.error(TAG, "Failed to sort boundary points", new Exception());
         return sortedBoundaryPoints;
     }
 
@@ -207,10 +208,21 @@ public class TileSet extends HashSet<Tile> {
         Gdx.app.debug(TAG, "Update started with " + size() + " tiles and position=" + position);
         calcBoundary();
         calcAggregatePosition();
+        setOrigin();
+        Gdx.app.debug(TAG, "Update finished in " + (System.currentTimeMillis() - t1) + " ms; boundary=" + (boundary == null ? "null" : boundary.getVertices().length + " vertices") + ", center=" + position);
+    }
+
+    private void setOrigin(){
+        Gdx.app.debug(TAG, "Setting origin to center of tileset: " + position);
+
         if (boundary != null) {
             boundary.setOrigin(position.x, position.y);
         }
-        Gdx.app.debug(TAG, "Update finished in " + (System.currentTimeMillis() - t1) + " ms; boundary=" + (boundary == null ? "null" : boundary.getVertices().length + " vertices") + ", center=" + position);
+
+        for(Tile tile : this){
+            tile.setOrigin(position.x, position.y);
+        }
+
     }
 
     public Tile findTileAtPoint(Vector2 point) {
@@ -241,15 +253,26 @@ public class TileSet extends HashSet<Tile> {
     }
 
     public void scale(float scalor){
-        Gdx.app.debug(TAG, "Scaling by " + scalor + " around " + position);
+        
+        float vectorScalor = 0;
+        if (scalor < 0) {
+            vectorScalor =  1 + scalor;
+        } else if (scalor > 0) {
+            vectorScalor = scalor + 1;
+        }
+        Gdx.app.debug(TAG, "Scaling by " + scalor + " ("+ vectorScalor + ") around " + position);
+
+        //boolean hasLogged = false;
 
         for (Tile tile : this) {
-            Vector2 relativePosition = tile.getCenter().sub(position);
-            Vector2 newRelativePosition = relativePosition.scl(scalor);
-            Vector2 translation = newRelativePosition.sub(relativePosition);
-            tile.translate(translation.x, translation.y);
-
             tile.scale(scalor);
+
+            // if (!hasLogged) {
+            //     Gdx.app.debug(TAG,"tilePosition: " + tilePosition + ", relativePosition: " + relativePosition + ", newRelativePosition: " + newRelativePosition + ", translation: " + translation);
+            //     //Gdx.app.debug(TAG,"tile area: " + tile.area());
+                
+            //     hasLogged = true;
+            // }
         }
 
         if (boundary != null) {
@@ -262,8 +285,8 @@ public class TileSet extends HashSet<Tile> {
         Gdx.app.debug(TAG, "Rotating by " + degrees + " degrees around " + position);
 
         for (Tile tile : this) {
-            Vector2 tilePosition = tile.getCenter().rotateAroundDeg(position, degrees);
-            tile.translateTo(tilePosition);
+            //Vector2 tilePosition = tile.getPosition().rotateAroundDeg(position, degrees);
+            //tile.translateTo(tilePosition);
             tile.rotate(degrees);
         }
 

@@ -7,6 +7,7 @@ import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 
+import org.w3c.dom.DOMException;
 import org.w3c.dom.Document;
 import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
@@ -66,17 +67,41 @@ public class MeshLoader {
     }
 
     private Color extractColor(NamedNodeMap attributes){
-        Node styleNode = attributes.getNamedItem("style");
-        String[] splitValues = styleNode.getNodeValue()
-            .replaceAll("[\\D+ &&[^\\s]]+", "").trim()
-            .split("\\s+");
-        
-        //TileMeshHelper.displayStringArray(splitValues);
-        float[] rgbValues = new float[3];
-        for (int i = 0; i < 3; i++) {
-            rgbValues[i] = Integer.parseInt(splitValues[i]);
-        }
+        try {
+            Node styleNode = attributes.getNamedItem("style");
+            String[] splitValues = styleNode.getNodeValue()
+                .replaceAll("[\\D+ &&[^\\s]]+", "").trim()
+                .split("\\s+");
+            
+            //TileMeshHelper.displayStringArray(splitValues);
+            float[] rgbValues = new float[3];
+            for (int i = 0; i < 3; i++) {
+                rgbValues[i] = Integer.parseInt(splitValues[i]);
+            }
 
-        return new Color(rgbValues[0]/255,rgbValues[1]/255,rgbValues[2]/255, 1);
+            return new Color(rgbValues[0]/255,rgbValues[1]/255,rgbValues[2]/255, 1);
+        } catch (NumberFormatException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        } catch (DOMException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        } catch (NullPointerException e){
+            Node fillNode = attributes.getNamedItem("fill");
+            Integer colorInt = Integer.decode(fillNode.getNodeValue());
+            // System.out.println(colorInt);
+            Color color = new Color(colorInt);
+            return color;
+        }
+        return Color.DARK_GRAY;
+    }
+
+    public void saveToSVG(TileSet tileSet){
+        Document doc = db.newDocument();
+        for(Tile tile : tileSet){
+            
+
+            
+        }
     }
 }
