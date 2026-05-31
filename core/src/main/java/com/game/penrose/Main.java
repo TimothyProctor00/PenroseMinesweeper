@@ -68,7 +68,7 @@ public class Main implements ApplicationListener {
 
         try {
             //tileSet = meshLoader.loadFromSVG(new File("C:\\git repots\\PenroseMinesweeper\\assets\\9vjqJqzS"));
-            tileSet = meshLoader.loadFromSVG(new File("C:\\git repots\\PenroseMinesweeper\\assets\\theos_seven-fold_a1Left"));
+            tileSet = meshLoader.loadFromSVG(new File("C:\\git repots\\PenroseMinesweeper\\assets\\test"));
         } catch (Exception e) {
             // TODO Auto-generated catch block
             e.printStackTrace();

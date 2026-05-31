@@ -29,6 +29,7 @@ public class TileSet extends HashSet<Tile> {
 
     public TileSet(Collection<Tile> c) {
         super(c);
+        TAG = TAG + " " + Integer.toHexString(this.hashCode());
         update();
     }
 
@@ -88,6 +89,7 @@ public class TileSet extends HashSet<Tile> {
         return boundaryPoints;
     }
 
+
     public boolean isBouandaryPoint(Vector2 point) {
         for (Vector2 boundaryPoint : boundaryPoints) {
             if (boundaryPoint.epsilonEquals(point)) {
@@ -123,7 +125,7 @@ public class TileSet extends HashSet<Tile> {
             Gdx.app.error(TAG, "Unable to locate a boundary start point from the first boundary tile");
         }
 
-        Gdx.app.debug(TAG, "Starting boundary sort from point=" + firstPoint + " using " + boundaryTiles.size() + " tiles");
+        Gdx.app.debug(TAG, "Starting boundary sort from point=" + firstPoint + " using " + boundaryTiles.size() + " tiles and "  + boundaryPoints.size() + " verteces");
         sortBoundaryPoints((LinkedHashSet<Tile>) boundaryTiles.clone(), firstPoint, boundaryTiles.getFirst());
         Object[] pointObjects = sortedBoundaryPoints.toArray();
 
@@ -134,7 +136,16 @@ public class TileSet extends HashSet<Tile> {
         }
         // System.out.println(points.length);
         boundary = new Polygon(TileMeshHelper.vectorArrayToFloatArray((Vector2[]) points));
-        Gdx.app.debug(TAG, "Boundary polygon built with " + points.length + " vertices");
+
+        Gdx.app.debug(TAG, "Boundary polygon built with " + boundary.getVertexCount() + " vertices");
+
+        if (boundary.getVertexCount() != boundaryPoints.size()) {
+            Gdx.app.debug(TAG, "boundary contains wrong number of points using alternative algorithm to calculate boundary");
+            altBoundaryCalculation();
+        }
+
+        
+
         return boundary;
     }
 
@@ -206,10 +217,36 @@ public class TileSet extends HashSet<Tile> {
     public void update() {
         long t1 = System.currentTimeMillis();
         Gdx.app.debug(TAG, "Update started with " + size() + " tiles and position=" + position);
-        calcBoundary();
+        //calcBoundary();
+        altBoundaryCalculation();
         calcAggregatePosition();
         setOrigin();
         Gdx.app.debug(TAG, "Update finished in " + (System.currentTimeMillis() - t1) + " ms; boundary=" + (boundary == null ? "null" : boundary.getVertices().length + " vertices") + ", center=" + position);
+    }
+
+    private void altBoundaryCalculation(){
+        Gdx.app.debug(TAG, "running alternative boundary calculation algorithm.");
+
+        Tile firstTile;
+        if (!boundaryTiles.isEmpty()) {
+            firstTile = boundaryTiles.getFirst();
+        } else {
+            firstTile = (Tile) this.toArray()[0];
+        }
+
+        boundary = new Polygon(firstTile.getTransformedVertices());
+
+        LinkedHashSet<Tile> tiles = new LinkedHashSet<>(this);
+        tiles.remove(firstTile);
+        tiles.removeIf(tile -> {
+            boolean remove = false;
+            if (tile.isAdjacent(boundary)) {
+                Tile.merge(boundary, tile);
+                remove = true;
+            }
+            return remove;
+        });
+        Gdx.app.debug(TAG, "alt boundary calculation finished.");
     }
 
     private void setOrigin(){
@@ -225,6 +262,7 @@ public class TileSet extends HashSet<Tile> {
 
     }
 
+
     public Tile findTileAtPoint(Vector2 point) {
         for (Tile tile : this) {
             if (tile.contains(point))
@@ -232,6 +270,7 @@ public class TileSet extends HashSet<Tile> {
         }
         return null;
     }
+
 
     public Vector2 translateTo(Vector2 target) {
         return translate(target.sub(position));

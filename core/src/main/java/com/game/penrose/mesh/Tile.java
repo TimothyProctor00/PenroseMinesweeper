@@ -1,6 +1,9 @@
 package com.game.penrose.mesh;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -12,7 +15,7 @@ import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 
-public class Tile extends Polygon{
+public class Tile extends Polygon {
     private static final String TAG = Tile.class.getSimpleName();
     private Color color;
     private boolean mined = false;
@@ -23,19 +26,20 @@ public class Tile extends Polygon{
     private Vector2 center;
     private Vector2[] vertVectors;
 
-    public Tile(float[] vertices, Color color){
+    public Tile(float[] vertices, Color color) {
         super(vertices);
         this.color = color;
         this.position = new Vector2(getX(), getY());
 
         update();
-        //this.setOrigin(center.x, center.y);
-        Gdx.app.debug(TAG, "created tile with vertices: " + vertices.length/2 + ", position: " + position + ", center: " + center + ", and origin: " + getOriginX() + "," + getOriginY());
+        // this.setOrigin(center.x, center.y);
+        Gdx.app.debug(TAG, "created tile with vertices: " + vertices.length / 2 + ", position: " + position
+                + ", center: " + center + ", and origin: " + getOriginX() + "," + getOriginY());
 
     }
 
-    //TODO update to use set
-    public void findNeighbors(ArrayList<Tile> mesh, float searchRange){
+    // TODO update to use set
+    public void findNeighbors(ArrayList<Tile> mesh, float searchRange) {
         neighbors.clear();
         adjacent.clear();
 
@@ -48,15 +52,15 @@ public class Tile extends Polygon{
                     for (int j = 0; j < vertVectors.length; j++) {
                         if (vertVectors[j].epsilonEquals(verts[i])) {
                             sharedVertices++;
-                            if(!neighbors.contains(t))
+                            if (!neighbors.contains(t))
                                 neighbors.add(t);
                             break;
                         }
                     }
 
-                    //if tile shares 2 points in common its adjacent.
-                    if(sharedVertices == 2) {
-                        if(!adjacent.contains(t))
+                    // if tile shares 2 points in common its adjacent.
+                    if (sharedVertices == 2) {
+                        if (!adjacent.contains(t))
                             adjacent.add(t);
                         break;
                     }
@@ -64,66 +68,153 @@ public class Tile extends Polygon{
 
             }
         }
-        
+
     }
 
-    public boolean isVertex(Vector2 point){
-        
+    public boolean isVertex(Vector2 point) {
         for (int i = 0; i < vertVectors.length; i++) {
-                if(vertVectors[i].epsilonEquals(point)){ 
-                    // System.out.println(point + " = " + vertVectors[i]);
-                    return true;
-                }
+            if (vertVectors[i].epsilonEquals(point)) {
+                return true;
+            }
         }
 
         return false;
     }
 
-    private void update(){
-        //System.out.println("updated tile");
-        //getTransformedVertices();
+    public boolean isAdjacent(Polygon polygon){
+        Vector2[] points = TileMeshHelper.floatArrayToVectorArray(polygon.getTransformedVertices());
+        int matchCount = 0;
+        for (int i = 0; i < points.length; i++) {
+            if(isVertex(points[i])) matchCount++;
+        }
+
+        return matchCount > 1;
+    }
+
+    private void update() {
+        // System.out.println("updated tile");
+        // getTransformedVertices();
         updateVertVectors();
         updateCenter();
         this.position = new Vector2(getX(), getY());
-        //findNeighbors(neighbors, 200);
+        // findNeighbors(neighbors, 200);
     }
 
-    private void updateVertVectors(){
+    private void updateVertVectors() {
         // float[] verts = getVertices();
         // this.vertVectors = new Vector2[verts.length/2];
         // for (int i = 0; i < vertVectors.length; i++) {
-        //     vertVectors[i] = new Vector2(verts[i*2], verts[2*i+1]);
+        // vertVectors[i] = new Vector2(verts[i*2], verts[2*i+1]);
         // }
 
         vertVectors = TileMeshHelper.floatArrayToVectorArray(getTransformedVertices());
     }
 
-    private void updateCenter(){
-        
-        if (this.getVertexCount() == 3){
-            
+    private void updateCenter() {
+
+        if (this.getVertexCount() == 3) {
+
             Vector2 A = vertVectors[0];
             Vector2 B = vertVectors[1];
             Vector2 C = vertVectors[2];
-            Vector2 AB = new Vector2((B.x - A.x)/2 + A.x, (B.y - A.y)/2 + A.y);
-            Vector2 AC = new Vector2((C.x - A.x)/2 + A.x, (C.y - A.y)/2 + A.y);
+            Vector2 AB = new Vector2((B.x - A.x) / 2 + A.x, (B.y - A.y) / 2 + A.y);
+            Vector2 AC = new Vector2((C.x - A.x) / 2 + A.x, (C.y - A.y) / 2 + A.y);
             Vector2 result = new Vector2();
 
             Intersector.intersectSegments(B, AC, C, AB, result);
-            
+
             this.center = result;
         } else {
             Rectangle rect = getBoundingRectangle();
-            this.center = new Vector2(rect.x + rect.width/2f, rect.y + rect.height/2f);
+            this.center = new Vector2(rect.x + rect.width / 2f, rect.y + rect.height / 2f);
+        }
+
+    }
+
+    public static Polygon merge(Polygon poly1, Polygon poly2) {
+        Vector2[] poly1Vertices = TileMeshHelper.floatArrayToVectorArray(poly1.getVertices());
+        Vector2[] poly2Vertices = TileMeshHelper.floatArrayToVectorArray(poly2.getVertices());
+
+        int[] mergeStart = new int[2];
+        int[] mergeEnd = new int[2];
+
+        boolean loop;
+        do {
+            mergeStart[0] = -1;
+            mergeStart[1] = -1;
+            mergeEnd[0] = -1;
+            mergeEnd[1] = -1;
+            boolean finished = false;
+            loop = false;
+
+            for (int i = 0; i < poly1Vertices.length; i++) {
+                for (int j = 0; j < poly2Vertices.length; j++) {
+
+                    if (poly1Vertices[i].idt(poly2Vertices[j])) {
+                        poly1Vertices[i] = poly2Vertices[j]; // allows for contains method later down this function
+
+                        if (finished) { //in the case that the connected section were looking for is cut into two by the start and end of the array.
+                            List<Vector2> poly1List = Arrays.asList(poly1Vertices);
+                            Collections.rotate(poly1List, i);
+                            poly1Vertices = (Vector2[]) poly1List.toArray();
+                            loop = true;
+                            break;
+                        }
+
+                        mergeEnd[0] = i;
+                        mergeEnd[1] = j;
+
+                        if (mergeStart[0] == -1) {
+                            mergeStart[0] = i;
+                            mergeStart[1] = j;
+                            break;
+                        }
+
+                    } else {
+                        if (mergeStart[0] != -1) {
+                            finished = true;
+                            break;
+                        }
+                    }
+                }
+                if (loop) {
+                    break;
+                }
+            }
+        } while (loop);
+
+        ArrayList<Vector2> poly1List = new ArrayList<>(Arrays.asList(poly1Vertices));
+        ArrayList<Vector2> poly2List = new ArrayList<>(Arrays.asList(poly2Vertices));
+
+        poly2List.removeIf(p -> {
+            int index = poly1List.indexOf(p);
+            if (!(index == mergeStart[0] || index == mergeEnd[0]) && index != -1) {
+                poly1List.remove(index);
+            }
+            return poly1List.contains(p);
+        });
+
+
+        poly1List.addAll(mergeStart[0], poly2List);
+        float[] origin = {poly1.getOriginX(),poly1.getOriginY()};
+
+        if (origin[0] != 0 || origin[1] != 0) {
+            poly1.setOrigin(0, 0);
+            poly1.setVertices(TileMeshHelper.vectorArrayToFloatArray(Arrays.copyOf(poly1List.toArray(),poly1List.size(), Vector2[].class)));
+            poly1.setOrigin(origin[0], origin[1]);
+        } else {
+            poly1.setVertices(TileMeshHelper.vectorArrayToFloatArray(Arrays.copyOf(poly1List.toArray(),poly1List.size(), Vector2[].class)));
         }
         
+        return poly1;
     }
+
 
     public void translateTo(Vector2 target) {
         translate(target.sub(position));
     }
 
-    public void translate(Vector2 vector){
+    public void translate(Vector2 vector) {
         translate(vector.x, vector.y);
     }
 
@@ -145,7 +236,7 @@ public class Tile extends Polygon{
         update();
     }
 
-    //TODO override setVertices();
+    // TODO override setVertices();
 
     public Vector2 getPosition() {
         return position.cpy();
@@ -159,14 +250,14 @@ public class Tile extends Polygon{
         return color;
     }
 
-    public Vector2 getCenter(){
+    public Vector2 getCenter() {
         if (center == null) {
             updateCenter();
         }
         return center.cpy();
     }
 
-    public Element getElement(Document doc){
+    public Element getElement(Document doc) {
         Element element = doc.createElement("polygon");
         String points = "";
         for (int i = 0; i < vertVectors.length; i++) {
@@ -179,15 +270,14 @@ public class Tile extends Polygon{
         return element;
     }
 
-
     // @Override
     // public void setVertices(float[] vertices) {
-    //     // TODO Auto-generated method stub
-    //     super.setVertices(vertices);
+    // // TODO Auto-generated method stub
+    // super.setVertices(vertices);
     // }
 
     public void setColor(Color color) {
         this.color = color;
     }
-    
+
 }
