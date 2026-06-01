@@ -62,7 +62,7 @@ public class Main implements ApplicationListener {
 
         //float[] vertices = { 100f, 100f, 200f, 100f, 200f, 200f, 100f, 200f };
         float[] vertices = { 100f, 100f, 200f, 200f, 100f, 200f };
-        poly = new Tile(vertices, Color.BLUE);
+        //poly = new Tile(vertices, Color.BLUE);
         // tile = new Tile(vertices);
         meshLoader = new MeshLoader();
 

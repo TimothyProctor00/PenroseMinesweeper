@@ -18,6 +18,7 @@ import com.badlogic.gdx.math.Vector2;
 public class Tile extends Polygon {
     private static final String TAG = Tile.class.getSimpleName();
     private Color color;
+    private int id;
     private boolean mined = false;
     private boolean active = true;
     private ArrayList<Tile> neighbors;
@@ -26,15 +27,17 @@ public class Tile extends Polygon {
     private Vector2 center;
     private Vector2[] vertVectors;
 
-    public Tile(float[] vertices, Color color) {
+    public Tile(float[] vertices, Color color, int id) {
         super(vertices);
         this.color = color;
+        this.id = id;
         this.position = new Vector2(getX(), getY());
 
         update();
         // this.setOrigin(center.x, center.y);
-        Gdx.app.debug(TAG, "created tile with vertices: " + vertices.length / 2 + ", position: " + position
-                + ", center: " + center + ", and origin: " + getOriginX() + "," + getOriginY());
+        Gdx.app.debug(TAG,
+                "created tile " + this + "  with vertices: " + vertices.length / 2 + ", position: " + position
+                        + ", center: " + center + ", and origin: " + getOriginX() + "," + getOriginY());
 
     }
 
@@ -81,13 +84,15 @@ public class Tile extends Polygon {
         return false;
     }
 
-    public boolean isAdjacent(Polygon polygon){
+    public boolean isAdjacent(Polygon polygon) {
         Vector2[] points = TileMeshHelper.floatArrayToVectorArray(polygon.getTransformedVertices());
         int matchCount = 0;
         for (int i = 0; i < points.length; i++) {
-            if(isVertex(points[i])) matchCount++;
+            if (isVertex(points[i]))
+                matchCount++;
         }
-
+        Gdx.app.debug(TAG, "checking adjacency between " + this + " and " + polygon + ", found " + matchCount
+                + " shared vertices");
         return matchCount > 1;
     }
 
@@ -101,12 +106,6 @@ public class Tile extends Polygon {
     }
 
     private void updateVertVectors() {
-        // float[] verts = getVertices();
-        // this.vertVectors = new Vector2[verts.length/2];
-        // for (int i = 0; i < vertVectors.length; i++) {
-        // vertVectors[i] = new Vector2(verts[i*2], verts[2*i+1]);
-        // }
-
         vertVectors = TileMeshHelper.floatArrayToVectorArray(getTransformedVertices());
     }
 
@@ -131,7 +130,7 @@ public class Tile extends Polygon {
 
     }
 
-    public static Polygon merge(Polygon poly1, Polygon poly2) {
+    public static Polygon merge(Polygon poly1, Polygon poly2, String poly1Name, String poly2Name) {
         Vector2[] poly1Vertices = TileMeshHelper.floatArrayToVectorArray(poly1.getVertices());
         Vector2[] poly2Vertices = TileMeshHelper.floatArrayToVectorArray(poly2.getVertices());
 
@@ -139,6 +138,7 @@ public class Tile extends Polygon {
         int[] mergeEnd = new int[2];
 
         boolean loop;
+        int loopCount = 0;
         do {
             mergeStart[0] = -1;
             mergeStart[1] = -1;
@@ -148,67 +148,113 @@ public class Tile extends Polygon {
             loop = false;
 
             for (int i = 0; i < poly1Vertices.length; i++) {
+                boolean found = false;
                 for (int j = 0; j < poly2Vertices.length; j++) {
-
                     if (poly1Vertices[i].idt(poly2Vertices[j])) {
+                        found = true;
                         poly1Vertices[i] = poly2Vertices[j]; // allows for contains method later down this function
 
-                        if (finished) { //in the case that the connected section were looking for is cut into two by the start and end of the array.
+                        if (finished) { // in the case that the connected section were looking for is cut into two by
+                                        // the start and end of the array.
+                            String poly1Str = "";
+                            for (int k = 0; k < poly1Vertices.length; k++) {
+                                poly1Str = poly1Str + k + ": " + poly1Vertices[k] + ", ";
+                            }
+                            Gdx.app.debug(TAG, poly1Str);
+
                             List<Vector2> poly1List = Arrays.asList(poly1Vertices);
-                            Collections.rotate(poly1List, i);
-                            poly1Vertices = (Vector2[]) poly1List.toArray();
+                            Collections.rotate(poly1List, i * -1 + 1);
+                            poly1Vertices = poly1List.toArray(new Vector2[poly1Vertices.length]);
+
+                            poly1Str = "";
+                            for (int k = 0; k < poly1Vertices.length; k++) {
+                                poly1Str = poly1Str + k + ": " + poly1Vertices[k] + ", ";
+                            }
+                            Gdx.app.debug(TAG, poly1Str);
+
                             loop = true;
+                            loopCount++;
+                            Gdx.app.debug(TAG, "looping merge to find correct start and end points, rotating poly1 by "
+                                    + i + " steps");
                             break;
                         }
-
-                        mergeEnd[0] = i;
-                        mergeEnd[1] = j;
 
                         if (mergeStart[0] == -1) {
                             mergeStart[0] = i;
                             mergeStart[1] = j;
+                            Gdx.app.debug(TAG, "merge start: " + mergeStart[0] + ": " + poly1Vertices[mergeStart[0]]
+                                    + ", " + mergeStart[1] + ": " + poly2Vertices[mergeStart[1]]);
                             break;
+                        } else {
+                            mergeEnd[0] = i;
+                            mergeEnd[1] = j;
+                            Gdx.app.debug(TAG, "merge end: " + mergeEnd[0] + ": " + poly1Vertices[mergeEnd[0]] + ", "
+                                    + mergeEnd[1] + ": " + poly2Vertices[mergeEnd[1]]);
                         }
 
                     } else {
-                        if (mergeStart[0] != -1) {
-                            finished = true;
-                            break;
-                        }
+                        
                     }
                 }
                 if (loop) {
+                    finished = false;
                     break;
                 }
+
+                if ((mergeStart[0] != -1) && !found) {
+                    finished = true;
+                    Gdx.app.debug(TAG, "finished finding merge points");
+                    // break;
+                }
+
             }
-        } while (loop);
+        } while (loop && loopCount < 2); // Prevent infinite loops
 
         ArrayList<Vector2> poly1List = new ArrayList<>(Arrays.asList(poly1Vertices));
         ArrayList<Vector2> poly2List = new ArrayList<>(Arrays.asList(poly2Vertices));
+        ArrayList<Vector2> removeList = new ArrayList<>();
+
+        Gdx.app.debug(TAG,
+                "merge start: " + mergeStart[0] + ": " + poly1List.get(mergeStart[0]) + ", " + mergeStart[1] + ": "
+                        + poly2List.get(mergeStart[1]) + ", merge end: " + mergeEnd[0] + ": "
+                        + poly1List.get(mergeEnd[0]) + ", "
+                        + mergeEnd[1] + ": " + poly2List.get(mergeEnd[1]));
 
         poly2List.removeIf(p -> {
             int index = poly1List.indexOf(p);
             if (!(index == mergeStart[0] || index == mergeEnd[0]) && index != -1) {
-                poly1List.remove(index);
+                Gdx.app.debug(TAG, "Removing vertex: " + poly1List.get(index) + " at index: " + index + " from poly1List");
+                removeList.add(p);
             }
-            return poly1List.contains(p);
+            if ( index != -1) {
+                Gdx.app.debug(TAG, "removing vertex: " + poly1List.get(index) + " at index: " + index + " from poly2List");
+            }
+            return index != -1;
         });
 
+        // if (poly2List.size() == 0) { // fixes bug
 
-        poly1List.addAll(mergeStart[0], poly2List);
-        float[] origin = {poly1.getOriginX(),poly1.getOriginY()};
+        // }
+        Gdx.app.debug(TAG, "poly1List: " + poly1List.size() + ", poly2List: " + poly2List.size() + ", removeList: "
+                + removeList.size());
+
+        poly1List.removeAll(removeList);
+        Collections.reverse(poly1List);
+        poly1List.addAll(poly1List.size() - mergeStart[0] - 1, poly2List);
+        float[] origin = { poly1.getOriginX(), poly1.getOriginY() };
 
         if (origin[0] != 0 || origin[1] != 0) {
             poly1.setOrigin(0, 0);
-            poly1.setVertices(TileMeshHelper.vectorArrayToFloatArray(Arrays.copyOf(poly1List.toArray(),poly1List.size(), Vector2[].class)));
+            poly1.setVertices(TileMeshHelper
+                    .vectorArrayToFloatArray(Arrays.copyOf(poly1List.toArray(), poly1List.size(), Vector2[].class)));
             poly1.setOrigin(origin[0], origin[1]);
         } else {
-            poly1.setVertices(TileMeshHelper.vectorArrayToFloatArray(Arrays.copyOf(poly1List.toArray(),poly1List.size(), Vector2[].class)));
+            poly1.setVertices(TileMeshHelper
+                    .vectorArrayToFloatArray(Arrays.copyOf(poly1List.toArray(), poly1List.size(), Vector2[].class)));
         }
-        
+
         return poly1;
     }
-
 
     public void translateTo(Vector2 target) {
         translate(target.sub(position));
@@ -270,6 +316,10 @@ public class Tile extends Polygon {
         return element;
     }
 
+    public int getId() {
+        return id;
+    }
+
     // @Override
     // public void setVertices(float[] vertices) {
     // // TODO Auto-generated method stub
@@ -279,5 +329,15 @@ public class Tile extends Polygon {
     public void setColor(Color color) {
         this.color = color;
     }
+
+    @Override
+    public String toString() {
+        return "Tile: " + id;
+    }
+
+    // @Override
+    // public int hashCode() {
+    //     return id;
+    // }
 
 }

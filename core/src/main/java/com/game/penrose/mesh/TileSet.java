@@ -1,5 +1,6 @@
 package com.game.penrose.mesh;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -227,25 +228,37 @@ public class TileSet extends HashSet<Tile> {
     private void altBoundaryCalculation(){
         Gdx.app.debug(TAG, "running alternative boundary calculation algorithm.");
 
-        Tile firstTile;
+        Tile firstTile = null;
         if (!boundaryTiles.isEmpty()) {
             firstTile = boundaryTiles.getFirst();
         } else {
-            firstTile = (Tile) this.toArray()[0];
+            for(Tile tile : this){
+                if (tile.getId() == 0){
+                    firstTile = tile;
+                }
+            }
         }
 
+        Gdx.app.debug(TAG, "first tile for alt boundary calculation: " + firstTile);
         boundary = new Polygon(firstTile.getTransformedVertices());
 
         LinkedHashSet<Tile> tiles = new LinkedHashSet<>(this);
         tiles.remove(firstTile);
-        tiles.removeIf(tile -> {
-            boolean remove = false;
-            if (tile.isAdjacent(boundary)) {
-                Tile.merge(boundary, tile);
-                remove = true;
+        while (!tiles.isEmpty()) { 
+            ArrayList<Tile> removeList = new ArrayList<>();
+            for (Tile tile : tiles) {
+                boolean remove = false;
+                if (tile.isAdjacent(boundary)) {
+                    Gdx.app.debug(TAG, "Merging tile " + tile + " into boundary");
+                    Tile.merge(boundary, tile,"boundary", "" + tile.getId());
+                    remove = true;
+                }
+                if (remove) {
+                    removeList.add(tile);
+                }
             }
-            return remove;
-        });
+            tiles.removeAll(removeList);
+        }
         Gdx.app.debug(TAG, "alt boundary calculation finished.");
     }
 

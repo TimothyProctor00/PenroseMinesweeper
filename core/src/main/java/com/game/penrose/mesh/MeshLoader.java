@@ -21,6 +21,7 @@ public class MeshLoader {
     private DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
     private DocumentBuilder db;
     
+    
 
     public MeshLoader(){
         try {
@@ -41,12 +42,20 @@ public class MeshLoader {
             Node node = polygonNodes.item(i);
             NamedNodeMap attributes = node.getAttributes();
             
-            Tile tile = new Tile(extractPoints(attributes), extractColor(attributes));
+            Tile tile = new Tile(extractPoints(attributes), extractColor(attributes), extractId(attributes));
             tileMesh.add(tile);
             
         }
 
         return new TileSet(tileMesh);
+    }
+
+    private int extractId(NamedNodeMap attributes) throws Exception{
+        Node idNode = attributes.getNamedItem("id");
+        if (idNode == null) {
+            throw new Exception("id attribute not found in polygon element.");
+        }
+        return Integer.parseInt(idNode.getNodeValue());
     }
 
     private float[] extractPoints(NamedNodeMap attributes) throws Exception{
