@@ -50,12 +50,12 @@ public class MeshLoader {
         return new TileSet(tileMesh);
     }
 
-    private int extractId(NamedNodeMap attributes) throws Exception{
+    private String extractId(NamedNodeMap attributes) throws Exception{
         Node idNode = attributes.getNamedItem("id");
         if (idNode == null) {
             throw new Exception("id attribute not found in polygon element.");
         }
-        return Integer.parseInt(idNode.getNodeValue());
+        return idNode.getNodeValue();
     }
 
     private float[] extractPoints(NamedNodeMap attributes) throws Exception{
@@ -89,12 +89,13 @@ public class MeshLoader {
             }
 
             return new Color(rgbValues[0]/255,rgbValues[1]/255,rgbValues[2]/255, 1);
+
         } catch (NumberFormatException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
+
         } catch (DOMException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
+
         } catch (NullPointerException e){
             Node fillNode = attributes.getNamedItem("fill");
             Integer colorInt = Integer.decode(fillNode.getNodeValue());
@@ -102,7 +103,7 @@ public class MeshLoader {
             Color color = new Color(colorInt);
             return color;
         }
-        return Color.DARK_GRAY;
+        return Color.BLACK;
     }
 
     public void saveToSVG(TileSet tileSet){

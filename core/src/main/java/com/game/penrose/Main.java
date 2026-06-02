@@ -68,7 +68,7 @@ public class Main implements ApplicationListener {
 
         try {
             //tileSet = meshLoader.loadFromSVG(new File("C:\\git repots\\PenroseMinesweeper\\assets\\9vjqJqzS"));
-            tileSet = meshLoader.loadFromSVG(new File("C:\\git repots\\PenroseMinesweeper\\assets\\test"));
+            tileSet = meshLoader.loadFromSVG(new File("C:\\git repots\\PenroseMinesweeper\\assets\\9vjqJqzS"));
         } catch (Exception e) {
             // TODO Auto-generated catch block
             e.printStackTrace();
@@ -195,10 +195,11 @@ public class Main implements ApplicationListener {
             sd.setColor(tile.getColor());
             sd.filledPolygon(tile.getTransformedVertices());
             sd.setColor(Color.BLACK);
-            sd.polygon(tile.getVertices(), 5, JoinType.SMOOTH);
+            sd.polygon(tile.getTransformedVertices(), 5, JoinType.SMOOTH);
         }
 
-        sd.polygon(tileSet.boundary, 10, JoinType.SMOOTH);
+        sd.setColor(Color.WHITE);
+        sd.polygon(tileSet.boundary, 20, JoinType.SMOOTH);
         sd.circle(0, 0, 100);
 
         // sd.setColor(Color.RED);

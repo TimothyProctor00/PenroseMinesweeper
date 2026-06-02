@@ -77,19 +77,20 @@ public class TileSet extends HashSet<Tile> {
             }
 
             if (numOfBoundaryPoints >= 2) {
-                //tile.setColor(Color.WHITE);
+                // tile.setColor(Color.WHITE);
                 boundaryTiles.add(tile);
-                Gdx.app.debug(TAG, "Boundary tile detected: " + tile + " with " + numOfBoundaryPoints + " candidate points");
+                Gdx.app.debug(TAG,
+                        "Boundary tile detected: " + tile + " with " + numOfBoundaryPoints + " candidate points");
             }
         }
 
-        Gdx.app.debug(TAG, "Boundary scan complete: " + boundaryPoints.size() + " points, " + boundaryTiles.size() + " boundary tiles");
+        Gdx.app.debug(TAG, "Boundary scan complete: " + boundaryPoints.size() + " points, " + boundaryTiles.size()
+                + " boundary tiles");
         // System.out.println("--------------------------------------------------------");
         // log.log(Level.FINER, () -> "number of boundary points: " +
         // boundaryPoints.size());
         return boundaryPoints;
     }
-
 
     public boolean isBouandaryPoint(Vector2 point) {
         for (Vector2 boundaryPoint : boundaryPoints) {
@@ -102,7 +103,7 @@ public class TileSet extends HashSet<Tile> {
     }
 
     @SuppressWarnings("unchecked")
-    public Polygon calcBoundary() {
+    public Polygon calcBoundary() throws Exception {
 
         if (boundaryPoints.isEmpty()) {
             Gdx.app.debug(TAG, "No cached boundary points found; recalculating boundary");
@@ -126,7 +127,8 @@ public class TileSet extends HashSet<Tile> {
             Gdx.app.error(TAG, "Unable to locate a boundary start point from the first boundary tile");
         }
 
-        Gdx.app.debug(TAG, "Starting boundary sort from point=" + firstPoint + " using " + boundaryTiles.size() + " tiles and "  + boundaryPoints.size() + " verteces");
+        Gdx.app.debug(TAG, "Starting boundary sort from point=" + firstPoint + " using " + boundaryTiles.size()
+                + " tiles and " + boundaryPoints.size() + " verteces");
         sortBoundaryPoints((LinkedHashSet<Tile>) boundaryTiles.clone(), firstPoint, boundaryTiles.getFirst());
         Object[] pointObjects = sortedBoundaryPoints.toArray();
 
@@ -141,11 +143,10 @@ public class TileSet extends HashSet<Tile> {
         Gdx.app.debug(TAG, "Boundary polygon built with " + boundary.getVertexCount() + " vertices");
 
         if (boundary.getVertexCount() != boundaryPoints.size()) {
-            Gdx.app.debug(TAG, "boundary contains wrong number of points using alternative algorithm to calculate boundary");
+            Gdx.app.debug(TAG,
+                    "boundary contains wrong number of points using alternative algorithm to calculate boundary");
             altBoundaryCalculation();
         }
-
-        
 
         return boundary;
     }
@@ -190,8 +191,8 @@ public class TileSet extends HashSet<Tile> {
                 }
             }
         }
-        
-        //Gdx.app.error(TAG, "Failed to sort boundary points", new Exception());
+
+        // Gdx.app.error(TAG, "Failed to sort boundary points", new Exception());
         return sortedBoundaryPoints;
     }
 
@@ -218,14 +219,21 @@ public class TileSet extends HashSet<Tile> {
     public void update() {
         long t1 = System.currentTimeMillis();
         Gdx.app.debug(TAG, "Update started with " + size() + " tiles and position=" + position);
-        //calcBoundary();
-        altBoundaryCalculation();
-        calcAggregatePosition();
-        setOrigin();
-        Gdx.app.debug(TAG, "Update finished in " + (System.currentTimeMillis() - t1) + " ms; boundary=" + (boundary == null ? "null" : boundary.getVertices().length + " vertices") + ", center=" + position);
+        // calcBoundary();
+        try {
+            altBoundaryCalculation();
+            calcAggregatePosition();
+            setOrigin();
+        } catch (Exception e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        }
+
+        Gdx.app.debug(TAG, "Update finished in " + (System.currentTimeMillis() - t1) + " ms; boundary="
+                + (boundary == null ? "null" : boundary.getVertices().length + " vertices") + ", center=" + position);
     }
 
-    private void altBoundaryCalculation(){
+    private void altBoundaryCalculation() throws Exception {
         Gdx.app.debug(TAG, "running alternative boundary calculation algorithm.");
 
         if (boundaryPoints.isEmpty()) {
@@ -233,42 +241,39 @@ public class TileSet extends HashSet<Tile> {
         }
 
         Tile firstTile = findStartingTile();
-        // if (!boundaryTiles.isEmpty()) {
-        //     firstTile = boundaryTiles.getFirst();
-        // } else {
-        //     for(Tile tile : this){
-        //         if (tile.getId() == 0) {
-        //             firstTile = tile;
-        //         }
-        //     }
-        // }
 
         Gdx.app.debug(TAG, "first tile for alt boundary calculation: " + firstTile);
         boundary = new Polygon(firstTile.getTransformedVertices());
 
         LinkedHashSet<Tile> tiles = new LinkedHashSet<>(this);
         tiles.remove(firstTile);
-        while (!tiles.isEmpty()) { 
+
+        int loops = 0;
+        while (!tiles.isEmpty() && loops < this.size()) {
             ArrayList<Tile> removeList = new ArrayList<>();
+
             for (Tile tile : tiles) {
                 boolean remove = false;
+
                 if (tile.isAdjacent(boundary)) {
                     Gdx.app.debug(TAG, "Merging tile " + tile + " into boundary");
-                    try {
-                        Tile.merge(boundary, tile,"boundary", "" + tile.getId());
-                    } catch (Exception e) {}
+
+                    Tile.merge(boundary, tile, "boundary", "" + tile.getId());
+
                     remove = true;
+
                 }
                 if (remove) {
                     removeList.add(tile);
                 }
             }
             tiles.removeAll(removeList);
+            loops++;
         }
         Gdx.app.debug(TAG, "alt boundary calculation finished.");
     }
 
-    private Tile findStartingTile(){
+    private Tile findStartingTile() {
 
         for (Tile tile : this) {
             Vector2[] vertices = tile.getVertVectors();
@@ -281,19 +286,18 @@ public class TileSet extends HashSet<Tile> {
         return null;
     }
 
-    private void setOrigin(){
+    private void setOrigin() {
         Gdx.app.debug(TAG, "Setting origin to center of tileset: " + position);
 
         if (boundary != null) {
             boundary.setOrigin(position.x, position.y);
         }
 
-        for(Tile tile : this){
+        for (Tile tile : this) {
             tile.setOrigin(position.x, position.y);
         }
 
     }
-
 
     public Tile findTileAtPoint(Vector2 point) {
         for (Tile tile : this) {
@@ -302,7 +306,6 @@ public class TileSet extends HashSet<Tile> {
         }
         return null;
     }
-
 
     public Vector2 translateTo(Vector2 target) {
         return translate(target.sub(position));
@@ -323,26 +326,28 @@ public class TileSet extends HashSet<Tile> {
         return position;
     }
 
-    public void scale(float scalor){
-        
+    public void scale(float scalor) {
+
         float vectorScalor = 0;
         if (scalor < 0) {
-            vectorScalor =  1 + scalor;
+            vectorScalor = 1 + scalor;
         } else if (scalor > 0) {
             vectorScalor = scalor + 1;
         }
-        Gdx.app.debug(TAG, "Scaling by " + scalor + " ("+ vectorScalor + ") around " + position);
+        Gdx.app.debug(TAG, "Scaling by " + scalor + " (" + vectorScalor + ") around " + position);
 
-        //boolean hasLogged = false;
+        // boolean hasLogged = false;
 
         for (Tile tile : this) {
             tile.scale(scalor);
 
             // if (!hasLogged) {
-            //     Gdx.app.debug(TAG,"tilePosition: " + tilePosition + ", relativePosition: " + relativePosition + ", newRelativePosition: " + newRelativePosition + ", translation: " + translation);
-            //     //Gdx.app.debug(TAG,"tile area: " + tile.area());
-                
-            //     hasLogged = true;
+            // Gdx.app.debug(TAG,"tilePosition: " + tilePosition + ", relativePosition: " +
+            // relativePosition + ", newRelativePosition: " + newRelativePosition + ",
+            // translation: " + translation);
+            // //Gdx.app.debug(TAG,"tile area: " + tile.area());
+
+            // hasLogged = true;
             // }
         }
 
@@ -350,14 +355,14 @@ public class TileSet extends HashSet<Tile> {
             boundary.scale(scalor);
         }
         Gdx.app.debug(TAG, "Scale complete at " + position);
-    }   
+    }
 
-    public void rotate(float degrees){
+    public void rotate(float degrees) {
         Gdx.app.debug(TAG, "Rotating by " + degrees + " degrees around " + position);
 
         for (Tile tile : this) {
-            //Vector2 tilePosition = tile.getPosition().rotateAroundDeg(position, degrees);
-            //tile.translateTo(tilePosition);
+            // Vector2 tilePosition = tile.getPosition().rotateAroundDeg(position, degrees);
+            // tile.translateTo(tilePosition);
             tile.rotate(degrees);
         }
 
@@ -366,7 +371,5 @@ public class TileSet extends HashSet<Tile> {
         }
         Gdx.app.debug(TAG, "Rotation complete at " + position);
     }
-
-
 
 }

@@ -18,7 +18,7 @@ import com.badlogic.gdx.math.Vector2;
 public class Tile extends Polygon {
     private static final String TAG = Tile.class.getSimpleName();
     private Color color;
-    private int id;
+    private String id;
     private boolean mined = false;
     private boolean active = true;
     private ArrayList<Tile> neighbors;
@@ -27,7 +27,7 @@ public class Tile extends Polygon {
     private Vector2 center;
     private Vector2[] vertVectors;
 
-    public Tile(float[] vertices, Color color, int id) {
+    public Tile(float[] vertices, Color color, String id) {
         super(vertices);
         this.color = color;
         this.id = id;
@@ -87,13 +87,21 @@ public class Tile extends Polygon {
     public boolean isAdjacent(Polygon polygon) {
         Vector2[] points = TileHelper.floatArrayToVectorArray(polygon.getTransformedVertices());
         int matchCount = 0;
+        boolean matchingPointsFound = false;
+        boolean falsePositive = false; //when the polygons share more than 1 point but there not continuous
+
         for (int i = 0; i < points.length; i++) {
-            if (isVertex(points[i]))
+            if (isVertex(points[i])){
                 matchCount++;
+                if (matchingPointsFound) falsePositive = true;
+
+            } else if(matchCount > 0){
+                matchingPointsFound = true;
+            }
         }
-        Gdx.app.debug(TAG, "checking adjacency between " + this + " and " + polygon + ", found " + matchCount
-                + " shared vertices");
-        return matchCount > 1;
+        // Gdx.app.debug(TAG, "checking adjacency between " + this + " and " + polygon + ", found " + matchCount
+        //         + " shared vertices");
+        return matchCount > 1 && !falsePositive;
     }
 
     public int getSharedVertexCount(Polygon polygon) {
@@ -158,7 +166,9 @@ public class Tile extends Polygon {
         Vector2[] poly1Vertices = TileHelper.floatArrayToVectorArray(poly1.getVertices());
         Vector2[] poly2Vertices = TileHelper.floatArrayToVectorArray(poly2.getVertices());
 
-        Gdx.app.debug(TAG, "is clockwise? poly1: " + TileHelper.isClockwise(poly1) + " poly2: " + TileHelper.isClockwise(poly2));
+        //Gdx.app.debug(TAG, "is clockwise? poly1: " + TileHelper.isClockwise(poly1) + " poly2: " + TileHelper.isClockwise(poly2));
+
+        if(!poly2.isAdjacent(poly1)) throw new Exception("polygons are not adjacent");
 
         int sharedVertexCount = getSharedVertexCount(poly2, poly1);
         if(sharedVertexCount == 2){
@@ -168,11 +178,7 @@ public class Tile extends Polygon {
                 Collections.reverse(p2);
                 poly2Vertices = p2.toArray(new Vector2[poly2Vertices.length]);
             }
-
-        } else if (sharedVertexCount == 0) {
-            throw new Exception("polygons are not adjacent");
-        }
-
+        } 
 
         int[] mergeStart = new int[2];
         int[] mergeEnd = new int[2];
@@ -197,40 +203,41 @@ public class Tile extends Polygon {
 
                         if (finished) { // in the case that the connected section were looking for is cut into two by
                                         // the start and end of the array.
-                            String poly1Str = "";
-                            for (int k = 0; k < poly1Vertices.length; k++) {
-                                poly1Str = poly1Str + k + ": " + poly1Vertices[k] + ", ";
-                            }
-                            Gdx.app.debug(TAG, poly1Str);
+                            // String poly1Str = "";
+                            // for (int k = 0; k < poly1Vertices.length; k++) {
+                            //     poly1Str = poly1Str + k + ": " + poly1Vertices[k] + ", ";
+                            // }
+                            // Gdx.app.debug(TAG, poly1Str);
 
                             List<Vector2> poly1List = Arrays.asList(poly1Vertices);
                             Collections.rotate(poly1List, i * -1 + 1);
                             poly1Vertices = poly1List.toArray(new Vector2[poly1Vertices.length]);
 
-                            poly1Str = "";
-                            for (int k = 0; k < poly1Vertices.length; k++) {
-                                poly1Str = poly1Str + k + ": " + poly1Vertices[k] + ", ";
-                            }
-                            Gdx.app.debug(TAG, poly1Str);
+                            // poly1Str = "";
+                            // for (int k = 0; k < poly1Vertices.length; k++) {
+                            //     poly1Str = poly1Str + k + ": " + poly1Vertices[k] + ", ";
+                            // }
+                            // Gdx.app.debug(TAG, poly1Str);
 
                             loop = true;
                             loopCount++;
                             Gdx.app.debug(TAG, "looping merge to find correct start and end points, rotating poly1 by "
                                     + i + " steps");
-                            break;
+                            throw new Exception("merge looped");
+                            //break;
                         }
                         //matchingPointsFound++;
                         if (mergeStart[0] == -1) {
                             mergeStart[0] = i;
                             mergeStart[1] = j;
-                            Gdx.app.debug(TAG, "merge start: " + mergeStart[0] + ": " + poly1Vertices[mergeStart[0]]
-                                    + ", " + mergeStart[1] + ": " + poly2Vertices[mergeStart[1]]);
+                            // Gdx.app.debug(TAG, "merge start: " + mergeStart[0] + ": " + poly1Vertices[mergeStart[0]]
+                            //         + ", " + mergeStart[1] + ": " + poly2Vertices[mergeStart[1]]);
                             break;
                         } else {
                             mergeEnd[0] = i;
                             mergeEnd[1] = j;
-                            Gdx.app.debug(TAG, "merge end: " + mergeEnd[0] + ": " + poly1Vertices[mergeEnd[0]] + ", "
-                                    + mergeEnd[1] + ": " + poly2Vertices[mergeEnd[1]]);
+                            // Gdx.app.debug(TAG, "merge end: " + mergeEnd[0] + ": " + poly1Vertices[mergeEnd[0]] + ", "
+                            //         + mergeEnd[1] + ": " + poly2Vertices[mergeEnd[1]]);
                         }
 
                     } 
@@ -260,11 +267,11 @@ public class Tile extends Polygon {
         poly2List.removeIf(p -> {
             int index = poly1List.indexOf(p);
             if (!(index == mergeStart[0] || index == mergeEnd[0]) && index != -1) {
-                Gdx.app.debug(TAG, "Removing vertex: " + poly1List.get(index) + " at index: " + index + " from poly1List");
+                // Gdx.app.debug(TAG, "Removing vertex: " + poly1List.get(index) + " at index: " + index + " from poly1List");
                 removeList.add(p);
             }
             if ( index != -1) {
-                Gdx.app.debug(TAG, "removing vertex: " + poly1List.get(index) + " at index: " + index + " from poly2List");
+                // Gdx.app.debug(TAG, "removing vertex: " + poly1List.get(index) + " at index: " + index + " from poly2List");
             }
             return index != -1;
         });
@@ -353,7 +360,7 @@ public class Tile extends Polygon {
         return element;
     }
 
-    public int getId() {
+    public String getId() {
         return id;
     }
 
