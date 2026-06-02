@@ -34,11 +34,11 @@ public class TileSet extends HashSet<Tile> {
         update();
     }
 
-    public final void calcAggregatePosition() {//this will break if bounding shape is triangle
+    public final void calcAggregatePosition() {
         float[] vertices;
 
         if (boundary == null) {
-            vertices = TileMeshHelper.vectorArrayToFloatArray((Vector2[]) getBoundaryPoints().toArray());
+            vertices = TileHelper.vectorArrayToFloatArray((Vector2[]) getBoundaryPoints().toArray());
         } else {
             vertices = boundary.getVertices();
         }
@@ -51,7 +51,7 @@ public class TileSet extends HashSet<Tile> {
         Gdx.app.debug(TAG, "Scanning boundary points for " + size() + " tiles");
 
         for (Tile tile : this) {
-            Vector2[] points = TileMeshHelper.floatArrayToVectorArray(tile.getVertices());
+            Vector2[] points = TileHelper.floatArrayToVectorArray(tile.getVertices());
             int testAngles = 8;
             int numOfBoundaryPoints = 0;
 
@@ -136,7 +136,7 @@ public class TileSet extends HashSet<Tile> {
             points[i] = (Vector2) pointObjects[i];
         }
         // System.out.println(points.length);
-        boundary = new Polygon(TileMeshHelper.vectorArrayToFloatArray((Vector2[]) points));
+        boundary = new Polygon(TileHelper.vectorArrayToFloatArray((Vector2[]) points));
 
         Gdx.app.debug(TAG, "Boundary polygon built with " + boundary.getVertexCount() + " vertices");
 
@@ -228,16 +228,20 @@ public class TileSet extends HashSet<Tile> {
     private void altBoundaryCalculation(){
         Gdx.app.debug(TAG, "running alternative boundary calculation algorithm.");
 
-        Tile firstTile = null;
-        if (!boundaryTiles.isEmpty()) {
-            firstTile = boundaryTiles.getFirst();
-        } else {
-            for(Tile tile : this){
-                if (tile.getId() == 0){
-                    firstTile = tile;
-                }
-            }
+        if (boundaryPoints.isEmpty()) {
+            getBoundaryPoints();
         }
+
+        Tile firstTile = findStartingTile();
+        // if (!boundaryTiles.isEmpty()) {
+        //     firstTile = boundaryTiles.getFirst();
+        // } else {
+        //     for(Tile tile : this){
+        //         if (tile.getId() == 0) {
+        //             firstTile = tile;
+        //         }
+        //     }
+        // }
 
         Gdx.app.debug(TAG, "first tile for alt boundary calculation: " + firstTile);
         boundary = new Polygon(firstTile.getTransformedVertices());
@@ -250,7 +254,9 @@ public class TileSet extends HashSet<Tile> {
                 boolean remove = false;
                 if (tile.isAdjacent(boundary)) {
                     Gdx.app.debug(TAG, "Merging tile " + tile + " into boundary");
-                    Tile.merge(boundary, tile,"boundary", "" + tile.getId());
+                    try {
+                        Tile.merge(boundary, tile,"boundary", "" + tile.getId());
+                    } catch (Exception e) {}
                     remove = true;
                 }
                 if (remove) {
@@ -260,6 +266,19 @@ public class TileSet extends HashSet<Tile> {
             tiles.removeAll(removeList);
         }
         Gdx.app.debug(TAG, "alt boundary calculation finished.");
+    }
+
+    private Tile findStartingTile(){
+
+        for (Tile tile : this) {
+            Vector2[] vertices = tile.getVertVectors();
+
+            if (isBouandaryPoint(vertices[0]) && isBouandaryPoint(vertices[vertices.length - 1])) {
+                return tile;
+            }
+        }
+
+        return null;
     }
 
     private void setOrigin(){
