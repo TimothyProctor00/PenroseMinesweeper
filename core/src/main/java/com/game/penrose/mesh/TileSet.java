@@ -372,4 +372,16 @@ public class TileSet extends HashSet<Tile> {
         Gdx.app.debug(TAG, "Rotation complete at " + position);
     }
 
+    public Rectangle getBoundingRectangle() {
+        if (boundaryPoints.isEmpty()) {
+            getBoundaryPoints();
+        }
+
+        Rectangle rect = (new Polygon(
+                TileHelper.vectorArrayToFloatArray(boundaryPoints.toArray(new Vector2[boundaryPoints.size()]))))
+                .getBoundingRectangle();
+
+        return rect;
+    }
+
 }

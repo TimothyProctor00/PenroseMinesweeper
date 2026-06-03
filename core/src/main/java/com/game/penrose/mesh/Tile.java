@@ -88,7 +88,7 @@ public class Tile extends Polygon {
         Vector2[] points = TileHelper.floatArrayToVectorArray(polygon.getTransformedVertices());
         int matchCount = 0;
         boolean matchingPointsFound = false;
-        boolean falsePositive = false; //when the polygons share more than 1 point but there not continuous
+        boolean falsePositive = false; //when the polygons share more than 1 vertex but no edge.
 
         for (int i = 0; i < points.length; i++) {
             if (isVertex(points[i])){
@@ -350,12 +350,21 @@ public class Tile extends Polygon {
     public Element getElement(Document doc) {
         Element element = doc.createElement("polygon");
         String points = "";
+
         for (int i = 0; i < vertVectors.length; i++) {
             points = points + vertVectors[i].x + "," + vertVectors[i].y + " ";
 
         }
         element.setAttribute("points", points);
-        element.setAttribute("style", color.toString());
+
+        //int colorHex = color.toIntBits();
+        //colorHex = (colorHex - 0xff) / 0x100;
+        int r = (int) (color.r * 255);
+        int g = (int) (color.g * 255);
+        int b = (int) (color.b * 255);
+        
+        element.setAttribute("fill", "rgb(" + r + "," + g + "," + b + ")");
+        element.setAttribute("id", this.getId());
 
         return element;
     }
