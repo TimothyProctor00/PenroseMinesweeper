@@ -128,13 +128,11 @@ public class MeshLoader {
         Vector2 center = rect.getCenter(new Vector2());
         float x1 = 0; // center.x - rect.width;
         float y1 = -2 * center.y; //-1 * (center.y - rect.width);
-
+        
         float x2 = rect.width * 2;   
         float y2 = rect.width * 2;
 
         svgRoot.setAttribute("viewBox", "" + x1 + " " + y1 + " " + x2 + " " + y2);
-
-        System.out.println(g.getNodeType());
 
         for (Tile tile : tileSet) {
             g.appendChild(tile.getElement(doc));

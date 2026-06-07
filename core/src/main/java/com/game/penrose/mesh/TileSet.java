@@ -219,9 +219,10 @@ public class TileSet extends HashSet<Tile> {
     public void update() {
         long t1 = System.currentTimeMillis();
         Gdx.app.debug(TAG, "Update started with " + size() + " tiles and position=" + position);
-        // calcBoundary();
+        
         try {
-            altBoundaryCalculation();
+            calcBoundary();
+            //altBoundaryCalculation();
             calcAggregatePosition();
             setOrigin();
         } catch (Exception e) {
