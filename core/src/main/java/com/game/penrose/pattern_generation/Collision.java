@@ -1,26 +1,28 @@
 package com.game.penrose.pattern_generation;
 
-import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 
 import com.badlogic.gdx.math.Vector2;
-import com.badlogic.gdx.math.collision.Ray;
 
-public class Collision implements Comparable<Collision>{
-    public String id;
+public class Collision {
+    //public String id;
     public Vector2 position;
-    public ArrayList<Ray> rays;
+    public Set<CollisionRay> rays = new HashSet<>();
 
-    public Collision(String id, Vector2 position, ArrayList<Ray> rays) {
-        this.id = id;
+    public Collision(Vector2 position, CollisionRay currentRay) {
+        //this.id = id;
         this.position = position;
-        this.rays = rays;
+        this.rays.add(currentRay);
     }
+
 
     @Override
-    public int compareTo(Collision o) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'compareTo'");
+    public boolean equals(Object obj) {
+        return position.idt(((Collision) obj).position);
     }
+
+    
     
     
 }
