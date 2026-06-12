@@ -5,6 +5,7 @@ import java.util.SortedMap;
 import java.util.TreeMap;
 
 import com.badlogic.gdx.math.collision.Ray;
+import com.badlogic.gdx.math.collision.Segment;
 
 public class RayReference {
     public Ray ray;
@@ -21,6 +22,12 @@ public class RayReference {
             return ray.equals(((RayReference) obj).ray);
         }
         return ray.equals(obj);
+    }
+
+    public Segment getSegment(){
+        
+
+        return null;
     }
 
     

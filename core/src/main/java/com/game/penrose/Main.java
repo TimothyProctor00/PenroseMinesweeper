@@ -1,7 +1,5 @@
 package com.game.penrose;
 
-import java.io.File;
-
 import com.badlogic.gdx.Application;
 import com.badlogic.gdx.ApplicationListener;
 import com.badlogic.gdx.Gdx;
@@ -14,6 +12,7 @@ import com.badlogic.gdx.graphics.Pixmap.Format;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.PolygonSpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Circle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.ScreenUtils;
@@ -21,6 +20,9 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.game.penrose.mesh.MeshLoader;
 import com.game.penrose.mesh.Tile;
 import com.game.penrose.mesh.TileSet;
+import com.game.penrose.pattern_generation.Collision;
+import com.game.penrose.pattern_generation.Line;
+import com.game.penrose.pattern_generation.PatternGenerator;
 
 import space.earlygrey.shapedrawer.JoinType;
 import space.earlygrey.shapedrawer.ShapeDrawer;
@@ -42,6 +44,7 @@ public class Main implements ApplicationListener {
     private TileSet tileSet;
     private OrthographicCamera camera;
     private Stage stage;
+    private PatternGenerator pg;
 
     @Override
     public void create() {
@@ -57,8 +60,22 @@ public class Main implements ApplicationListener {
         camera = new OrthographicCamera();
         //viewport = new ExtendViewport(640, 480, camera);
         viewport = new FitViewport(640, 480, camera);
+
+        Circle circle = new Circle(new Vector2(0, 0), 1000);
+
+        pg = new PatternGenerator();
+        // pg.step1(
+        //     pg.addLineRow(0, 20, 0, 0, 4, circle),
+        //     pg.addLineRow(90,100,0,0,4, circle)
+    
+        // );
         
-        
+        pg.addLineRow(0, 100, 0, 0, 3, circle);
+        //pg.addLineRow(90, 100, 0, 0, 20, circle);
+        pg.addLineRow(90,100,0,0,3, circle);
+        pg.colide();
+
+        tileSet = new TileSet(pg.createTileSet());
 
         //float[] vertices = { 100f, 100f, 200f, 100f, 200f, 200f, 100f, 200f };
         float[] vertices = { 100f, 100f, 200f, 200f, 100f, 200f };
@@ -66,14 +83,14 @@ public class Main implements ApplicationListener {
         // tile = new Tile(vertices);
         meshLoader = new MeshLoader();
 
-        try {
-            //tileSet = meshLoader.loadFromSVG(new File("C:\\git repots\\PenroseMinesweeper\\assets\\9vjqJqzS"));
-            tileSet = meshLoader.loadFromSVG(new File("C:\\git repots\\PenroseMinesweeper\\assets\\9vjqJqzS.svg"));
-            meshLoader.saveToSVG(tileSet, new File("C:\\git repots\\PenroseMinesweeper\\assets", "save_to_svg_test"));
-        } catch (Exception e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
-        }
+        // try {
+        //     //tileSet = meshLoader.loadFromSVG(new File("C:\\git repots\\PenroseMinesweeper\\assets\\9vjqJqzS"));
+        //     tileSet = meshLoader.loadFromSVG(new File("C:\\git repots\\PenroseMinesweeper\\assets\\9vjqJqzS.svg"));
+        //     meshLoader.saveToSVG(tileSet, new File("C:\\git repots\\PenroseMinesweeper\\assets", "save_to_svg_test"));
+        // } catch (Exception e) {
+        //     // TODO Auto-generated catch block
+        //     e.printStackTrace();
+        // }
 
         
 
@@ -141,15 +158,15 @@ public class Main implements ApplicationListener {
 
         //tranlate tile
         if(Gdx.input.isKeyPressed(Input.Keys.RIGHT)){
-            tileSet.translate(new Vector2(moveSpeedMult, 0));
+            //tileSet.translate(new Vector2(moveSpeedMult, 0));
         }
 
         if(Gdx.input.isKeyPressed(Input.Keys.LEFT)){
-            tileSet.translate(new Vector2(-1 * moveSpeedMult, 0));
+            //tileSet.translate(new Vector2(-1 * moveSpeedMult, 0));
         }
 
         if(Gdx.input.isKeyPressed(Input.Keys.UP)){
-            tileSet.translate(new Vector2(0, moveSpeedMult));
+            //tileSet.translate(new Vector2(0, moveSpeedMult));
         }
         if(Gdx.input.isKeyPressed(Input.Keys.DOWN)){
             tileSet.translate(new Vector2(0, -1 * moveSpeedMult));
@@ -157,22 +174,22 @@ public class Main implements ApplicationListener {
 
         //rotate tile
         if(Gdx.input.isKeyPressed(Input.Keys.RIGHT_BRACKET)){
-            tileSet.rotate(-1*rotationSpeed);
+            //tileSet.rotate(-1*rotationSpeed);
             //poly.rotate(-1*rotationSpeed);
         }
 
         if(Gdx.input.isKeyPressed(Input.Keys.LEFT_BRACKET)){
-            tileSet.rotate(rotationSpeed);
+            //tileSet.rotate(rotationSpeed);
             //poly.rotate(rotationSpeed);
         }
 
         //scale tile
         if(Gdx.input.isKeyPressed(Input.Keys.EQUALS)){
-            tileSet.scale(scaleSpeed);
+            //tileSet.scale(scaleSpeed);
             //poly.scale(scaleSpeed);
         }
         if(Gdx.input.isKeyPressed(Input.Keys.MINUS)){
-            tileSet.scale(-1*scaleSpeed);
+            //tileSet.scale(-1*scaleSpeed);
             //poly.scale(-1 * scaleSpeed);
         }
 
@@ -194,20 +211,35 @@ public class Main implements ApplicationListener {
 
         for (Tile tile : tileSet) {
             sd.setColor(tile.getColor());
-            sd.filledPolygon(tile.getTransformedVertices());
+            sd.filledPolygon(tile.getVertices());
             sd.setColor(Color.BLACK);
-            sd.polygon(tile.getTransformedVertices(), 5, JoinType.SMOOTH);
+            sd.polygon(tile.getVertices(), 5, JoinType.SMOOTH);
         }
 
-        sd.setColor(Color.WHITE);
-        sd.polygon(tileSet.boundary, 20, JoinType.SMOOTH);
-        sd.circle(0, 0, 100);
+        //sd.setColor(Color.WHITE);
+        //sd.polygon(tileSet.boundary, 20, JoinType.SMOOTH);
+        sd.setColor(Color.BLACK);
+        sd.circle(0, 0, 1000,50);
 
+        for (Line line : pg.getLineSet()) {
+            sd.setColor(Color.BLACK);
+            sd.line(line.start, line.end, 10);
+        }
+
+        for (Collision collision : pg.getCollisions()) {
+            sd.setColor(Color.RED);
+            sd.filledCircle(collision.position, 10);
+        }
+
+        sd.setColor(Color.BLUE);
+        sd.filledCircle(0, 0, 20);
         // sd.setColor(Color.RED);
         // sd.filledPolygon(poly.getTransformedVertices());
         // sd.filledCircle(poly.getX(), poly.getY(), 10);
         // sd.setColor(Color.BLUE);
         // sd.filledCircle(poly.getOriginX(), poly.getOriginY(), 10);
+
+
         batch.end();
     }
 

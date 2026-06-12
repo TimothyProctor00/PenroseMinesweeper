@@ -55,12 +55,12 @@ public class MeshLoader {
         return new TileSet(tileMesh);
     }
 
-    private String extractId(NamedNodeMap attributes) throws Exception {
+    private int extractId(NamedNodeMap attributes) throws Exception {
         Node idNode = attributes.getNamedItem("id");
         if (idNode == null) {
             throw new Exception("id attribute not found in polygon element.");
         }
-        return idNode.getNodeValue();
+        return Integer.parseInt(idNode.getNodeValue());
     }
 
     private float[] extractPoints(NamedNodeMap attributes) throws Exception {

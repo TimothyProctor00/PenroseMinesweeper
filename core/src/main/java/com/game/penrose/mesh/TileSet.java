@@ -31,7 +31,7 @@ public class TileSet extends HashSet<Tile> {
     public TileSet(Collection<Tile> c) {
         super(c);
         TAG = TAG + " " + Integer.toHexString(this.hashCode());
-        update();
+        //update();
     }
 
     public final void calcAggregatePosition() {

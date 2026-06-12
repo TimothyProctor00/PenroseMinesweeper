@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.TreeSet;
 
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -19,6 +20,7 @@ public class Tile extends Polygon {
     private static final String TAG = Tile.class.getSimpleName();
     private Color color;
     private String id;
+    private int collisionHash;
     private boolean mined = false;
     private boolean active = true;
     private ArrayList<Tile> neighbors;
@@ -26,12 +28,15 @@ public class Tile extends Polygon {
     private Vector2 position;
     private Vector2 center;
     private Vector2[] vertVectors;
+    
 
-    public Tile(float[] vertices, Color color, String id) {
+    public Tile(float[] vertices, Color color, int id) {
         super(vertices);
         this.color = color;
-        this.id = id;
+        //this.id = id;
         this.position = new Vector2(getX(), getY());
+        this.collisionHash = id;
+        this.id = Integer.toString(id);
 
         update();
         // this.setOrigin(center.x, center.y);
@@ -373,6 +378,17 @@ public class Tile extends Polygon {
         return id;
     }
 
+    public TreeSet<Vector2> getVertTree(){
+        TreeSet<Vector2> result = new TreeSet<>((Vector2 o1, Vector2 o2) -> {
+            Float o1Angle = o1.angleDeg(getCentroid(new Vector2()));
+            Float o2Angle = o2.angleDeg(getCentroid(new Vector2()));
+            return o1Angle.compareTo(o2Angle);
+        });
+        result.addAll(Arrays.asList(vertVectors));
+        
+        return result;
+    }
+
     // @Override
     // public void setVertices(float[] vertices) {
     // // TODO Auto-generated method stub
@@ -388,9 +404,9 @@ public class Tile extends Polygon {
         return "Tile: " + id;
     }
 
-    // @Override
-    // public int hashCode() {
-    //     return id;
-    // }
+    @Override
+    public int hashCode() {
+        return collisionHash;
+    }
 
 }

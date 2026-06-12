@@ -2,33 +2,62 @@ package com.game.penrose.pattern_generation;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.TreeSet;
 
 import com.badlogic.gdx.math.Vector2;
 
-public class Collision {
-    //public String id;
+public class Collision implements Comparable<Collision> {
+    // public String id;
     public Vector2 position;
     public Set<RayReference> rays = new HashSet<>();
+    public Set<Line> lines = new HashSet<>();
 
     public Collision(Vector2 position) {
-        //this.id = id;
+        // this.id = id;
         this.position = position;
-        //this.rays.add(currentRay);
+        // this.rays.add(currentRay);
     }
 
+    public Float[] getAngles(){
+        TreeSet<Float> angleSet = new TreeSet<>();
+
+        lines.forEach(line -> {
+            float angle = line.getAngle();
+            float angle2 = angle - 90;
+            if(angle < 0) angle2 = 360 + angle2;
+
+            angleSet.add(angle + 90);
+            angleSet.add(angle2);
+        });
+
+        return angleSet.toArray(new Float[angleSet.size()]);
+    }
 
     @Override
     public boolean equals(Object obj) {
-        return position.idt(((Collision) obj).position);
+        return position.epsilonEquals(((Collision) obj).position);
     }
-
 
     @Override
     public int hashCode() {
         return position.hashCode();
     }
 
-    
-    
-    
+    @Override
+    public int compareTo(Collision o) {
+        if (this.position == null) return -1;
+        if (this.position.x > o.position.x)
+            return 1;
+        if (this.position.x < o.position.x)
+            return -1;
+        if (this.position.x == o.position.x) {
+            if (this.position.y > o.position.y)
+                return 1;
+            if (this.position.y < o.position.y)
+                return -1;
+            return 0;
+        }
+        return 0;
+    }
+
 }
