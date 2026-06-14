@@ -4,15 +4,27 @@ import java.util.Collections;
 import java.util.NavigableSet;
 import java.util.TreeSet;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.math.Vector2;
 
 public class Line implements Comparable<Line> {
-    public Vector2 start, end;
-    public NavigableSet<Collision> collisions;
+    public final Vector2 start, end, direction;
+    public final NavigableSet<Collision> collisions;
 
     public Line(Vector2 start, Vector2 end) {
-        this.end = end;
-        this.start = start;
+
+        var dir = end.cpy().sub(start);
+        if (dir.angleDeg() >= 180) {
+            dir.rotateDeg(180);
+            this.end = start;
+            this.start = end;
+            Gdx.app.debug("Line", "Reversing line direction");
+        } else {
+            this.end = end;
+            this.start = start;
+        }
+
+        this.direction = dir;
 
         collisions = Collections.synchronizedNavigableSet(new TreeSet<>());
     }
@@ -41,8 +53,12 @@ public class Line implements Comparable<Line> {
         return 0;
     }
 
-    public float getAngle(){
-        return end.angleDeg(start);
+    public float getAngle() {
+        float angle = (float) Math.toDegrees(Math.atan2(end.y - start.y, end.x - start.x));
+        //float angle =  direction.angleDeg();
+        //angle = (float) Math.floor(angle * 10f) /10f;
+
+        return angle;
     }
 
 }

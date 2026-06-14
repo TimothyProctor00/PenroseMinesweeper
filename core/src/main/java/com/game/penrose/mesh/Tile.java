@@ -41,7 +41,7 @@ public class Tile extends Polygon {
         update();
         // this.setOrigin(center.x, center.y);
         Gdx.app.debug(TAG,
-                "created tile " + this + "  with vertices: " + vertices.length / 2 + ", position: " + position
+                "created tile " + this + "  with vertices: " + vertices.length / 2 + "[" + vertices.length + "]" + ", position: " + position
                         + ", center: " + center + ", and origin: " + getOriginX() + "," + getOriginY());
 
     }
@@ -91,6 +91,28 @@ public class Tile extends Polygon {
 
     public boolean isAdjacent(Polygon polygon) {
         Vector2[] points = TileHelper.floatArrayToVectorArray(polygon.getTransformedVertices());
+        // int matchCount = 0;
+        // boolean matchingPointsFound = false;
+        // boolean falsePositive = false; //when the polygons share more than 1 vertex but no edge.
+
+        // for (int i = 0; i < points.length; i++) {
+        //     if (isVertex(points[i])){
+        //         matchCount++;
+        //         if (matchingPointsFound) falsePositive = true;
+
+        //     } else if(matchCount > 0){
+        //         matchingPointsFound = true;
+        //     }
+        // }
+        // // Gdx.app.debug(TAG, "checking adjacency between " + this + " and " + polygon + ", found " + matchCount
+        // //         + " shared vertices");
+        // return matchCount > 1 && !falsePositive;
+
+        return isAdjacent(points);
+    }
+
+    public boolean isAdjacent(Vector2[] points) {
+        //Vector2[] points = TileHelper.floatArrayToVectorArray(polygon.getTransformedVertices());
         int matchCount = 0;
         boolean matchingPointsFound = false;
         boolean falsePositive = false; //when the polygons share more than 1 vertex but no edge.
@@ -380,20 +402,33 @@ public class Tile extends Polygon {
 
     public TreeSet<Vector2> getVertTree(){
         TreeSet<Vector2> result = new TreeSet<>((Vector2 o1, Vector2 o2) -> {
-            Float o1Angle = o1.angleDeg(getCentroid(new Vector2()));
-            Float o2Angle = o2.angleDeg(getCentroid(new Vector2()));
-            return o1Angle.compareTo(o2Angle);
+            Vector2 center = getCenter();
+            Float o1Angle = (float) Math.toDegrees(Math.atan2(o1.y - center.y, o1.x - center.x));
+            Float o2Angle = (float) Math.toDegrees(Math.atan2(o2.y - center.y, o2.x - center.x));
+
+            //Gdx.app.debug(TAG, "comparing vertices: " + o1 + " with angle: " + o1Angle + " and " + o2 + " with angle: " + o2Angle);
+            int compResult = o1Angle.compareTo(o2Angle);
+            if(compResult == 0) Gdx.app.debug(TAG, "comparing vertices: " + o1 + " with angle: " + o1Angle + " and " + o2 + " with angle: " + o2Angle);
+            return compResult;
         });
-        result.addAll(Arrays.asList(vertVectors));
+
+        Vector2[] verts = TileHelper.floatArrayToVectorArray(getVertices());
+        //Gdx.app.debug(TAG, "verts size: " + verts.length);
+        for (int i = 0; i < verts.length; i++) {
+            result.add(verts[i]);
+        }
+
+        //result.addAll(Arrays.asList(TileHelper.floatArrayToVectorArray(getVertices())));
         
         return result;
     }
 
-    // @Override
-    // public void setVertices(float[] vertices) {
-    // // TODO Auto-generated method stub
-    // super.setVertices(vertices);
-    // }
+    public Polygon getPoly(){
+        var poly = new Polygon(getTransformedVertices());
+        var c = getCentroid(new Vector2());
+        poly.setOrigin(c.x,c.y);
+        return poly;
+    }
 
     public void setColor(Color color) {
         this.color = color;

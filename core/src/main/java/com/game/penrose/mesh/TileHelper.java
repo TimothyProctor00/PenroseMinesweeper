@@ -19,7 +19,9 @@ public abstract class TileHelper {
         Vector2[] vectorArray = new Vector2[floatArray.length / 2];
 
         for (int i = 0; i < vectorArray.length; i++) {
-            vectorArray[i] = new Vector2(floatArray[i * 2], floatArray[i * 2 + 1]);
+            Vector2 v = new Vector2(floatArray[i * 2], floatArray[i * 2 + 1]);
+            vectorArray[i] = v;
+            //System.out.println(v);
         }
 
         return vectorArray;
@@ -41,6 +43,15 @@ public abstract class TileHelper {
             out = out + "|" + strings[i] + "| ";
         }
         System.out.println(out);
+    }
+
+    public static <T> String arrayContents(T[] a){
+        String out = "";
+        for (int i = 0; i < a.length; i++) {
+            out = out + "|" + a[i] + "| ";
+        }
+
+        return out;
     }
 
     public static boolean isClockwise(Polygon polygon) {

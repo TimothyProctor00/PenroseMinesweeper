@@ -61,7 +61,7 @@ public class Main implements ApplicationListener {
         //viewport = new ExtendViewport(640, 480, camera);
         viewport = new FitViewport(640, 480, camera);
 
-        Circle circle = new Circle(new Vector2(0, 0), 1000);
+        Circle circle = new Circle(new Vector2(0, 0), 500);
 
         pg = new PatternGenerator();
         // pg.step1(
@@ -70,9 +70,10 @@ public class Main implements ApplicationListener {
     
         // );
         
-        pg.addLineRow(0, 100, 0, 0, 3, circle);
-        //pg.addLineRow(90, 100, 0, 0, 20, circle);
-        pg.addLineRow(90,100,0,0,3, circle);
+        pg.addLineRow(0f, 100, -100, 0, 1, circle);
+        pg.addLineRow(90, 70.72424f * 2, 0, 0, 2, circle);
+        pg.addLineRow(45f ,100,0,0,1, circle);
+        //pg.addLineRow(45, 100, 0, 0, 1, circle);
         pg.colide();
 
         tileSet = new TileSet(pg.createTileSet());
@@ -219,7 +220,7 @@ public class Main implements ApplicationListener {
         //sd.setColor(Color.WHITE);
         //sd.polygon(tileSet.boundary, 20, JoinType.SMOOTH);
         sd.setColor(Color.BLACK);
-        sd.circle(0, 0, 1000,50);
+        sd.circle(0, 0, 500,50);
 
         for (Line line : pg.getLineSet()) {
             sd.setColor(Color.BLACK);

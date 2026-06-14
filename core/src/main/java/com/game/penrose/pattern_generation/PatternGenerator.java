@@ -15,6 +15,7 @@ import com.badlogic.gdx.math.Circle;
 import com.badlogic.gdx.math.Intersector;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.FloatArray;
 import com.game.penrose.mesh.Tile;
 import com.game.penrose.mesh.TileHelper;
 
@@ -26,8 +27,8 @@ public class PatternGenerator {
 
     private NavigableSet<Collision> collisionSet = Collections
             .synchronizedNavigableSet(new TreeSet<>((Collision o1, Collision o2) -> {
-                if (o1.position == null)
-                    return -1;
+                // if (o1.position == null)
+                // return -1;
                 if (o1.position.x > o2.position.x)
                     return 1;
                 if (o1.position.x < o2.position.x)
@@ -74,9 +75,19 @@ public class PatternGenerator {
             if (intersectRayCircle(lineOrigin, lineDirection, bounds, lineStartPoint)
                     && intersectRayCircle(lineOrigin, lineDirection.scl(-1), bounds, lineEndPoint)) {
 
-                lineSet.add(new Line(new Vector2(lineStartPoint.x, lineStartPoint.y),
-                        new Vector2(lineEndPoint.x, lineEndPoint.y)));
-                Gdx.app.debug(TAG, "added line: start: " + lineStartPoint + " end: " + lineEndPoint);
+                Line line = new Line(new Vector2(lineStartPoint.x, lineStartPoint.y),
+                        new Vector2(lineEndPoint.x, lineEndPoint.y));
+                lineSet.add(line);
+                Gdx.app.debug(TAG, "added line: start: " + lineStartPoint + " end: " + lineEndPoint + " angle: "
+                        + line.getAngle());
+
+                if (line.getAngle() != angle)
+                    try {
+                        throw new Exception("error angle mismatch");
+                    } catch (Exception ex) {
+                        System.getLogger(PatternGenerator.class.getName()).log(System.Logger.Level.ERROR, (String) null,
+                                ex);
+                    }
 
             }
         }
@@ -103,11 +114,20 @@ public class PatternGenerator {
                         collision.lines.add(line2);
                         line.collisions.add(collision);
                         line2.collisions.add(collision);
-                    }
+                        Gdx.app.debug(TAG,
+                                "found collision at: " + collision.position + " between line1: " + line.start + " to "
+                                        + line.end + " and line2: " + line2.start + " to " + line2.end);
+                        Gdx.app.debug(TAG, "line1 collisions: " + line.collisions.size() + " line2 collisions: "
+                                + line2.collisions.size() + " collision lines: " + collision.lines.size());
+
+                    } // else
+                      // Gdx.app.debug(TAG, "segments did not intersect: line1: " + line.start + " to
+                      // " + line.end
+                      // + " line2: " + line2.start + " to " + line2.end);
                 });
                 thread.start();
+                threads.add(thread);
             }
-
             do {
                 threads.removeIf(thread -> {
                     return !thread.isAlive();
@@ -117,6 +137,11 @@ public class PatternGenerator {
             return true;
         });
 
+        do {
+            threads.removeIf(thread -> {
+                return !thread.isAlive();
+            });
+        } while (!threads.isEmpty());
         Gdx.app.debug(TAG, "Collision calculations finished, found: " + collisionSet.size() + " collisions");
     }
 
@@ -153,67 +178,152 @@ public class PatternGenerator {
 
         Collision firstCollision = collisionSet.ceiling(new Collision(Vector2.Zero));
         Gdx.app.debug(TAG, "creating tile for first collision: " + firstCollision.position);
-        createTile(firstCollision, 100, Vector2.Zero, Vector2.Zero);
+        createTile(firstCollision, 100, Vector2.Zero, Vector2.Zero, null);
         // finishedCollisions.add(firstCollision);
         return tiles;
     }
 
     private NavigableSet<Collision> finishedCollisions = Collections.synchronizedNavigableSet(new TreeSet<>());
 
-    private void createTile(Collision collision, float sideLength, Vector2 point1, Vector2 point2) {
+    private void createTile(Collision collision, float sideLength, Vector2 point1, Vector2 point2, Tile lastTile) {
         finishedCollisions.add(collision);
         Gdx.app.debug(TAG, "creating tile for collision: " + collision.position + " with angles: "
                 + collision.getAngles().length + " point1: " + point1 + " point2: " + point2);
-        if (collision.getAngles().length < 4) return;
+        if (collision.getAngles().length < 4)
+            return;
 
         // Thread thread = new Thread( () -> {
 
         Float[] angles = collision.getAngles();
-        Vector2 currentPoint = point2;
+        Gdx.app.debug(TAG, "angles for collision: " + TileHelper.arrayContents(angles));
+        Vector2 startPoint = point1;
+        boolean revWinding = false;
+        boolean retry = false;
+
         Vector2[] verts = new Vector2[angles.length];
+        int attempt = 0;
 
-        for (int i = 0; i < angles.length; i++) {
-            verts[i] = currentPoint;
+        do {
+            retry = false;
+            boolean hasPoint1 = false;
+            boolean hasPoint2 = false;
+            var currentPoint = startPoint;
 
-            Vector2 angleVector = new Vector2(MathUtils.cosDeg(angles[i]), MathUtils.sinDeg(angles[i]));
-            currentPoint = angleVector.scl(sideLength).add(currentPoint);
-        }
+            int timesIntersected = 0;
+            attempt++;
+            if (attempt > 5) {
+                Gdx.app.debug(TAG, "too many attempts to create tile for collision: " + collision.position
+                        + ", skipping tile creation");
+                return;
+            }
+
+            for (int i = 0; i < angles.length; i++) {
+
+                verts[i] = currentPoint;
+
+                if (point1.epsilonEquals(currentPoint, .0001f))
+                    hasPoint1 = true;
+                if (point2.epsilonEquals(currentPoint, .0001f))
+                    hasPoint2 = true;
+
+                Vector2 angleVector = null;
+                if (!revWinding) {
+                    angleVector = new Vector2(MathUtils.cosDeg(angles[i]), MathUtils.sinDeg(angles[i]));
+                } else {
+                    angleVector = new Vector2(MathUtils.cosDeg(angles[angles.length - 1 - i]),
+                            MathUtils.sinDeg(angles[angles.length - 1 - i]));
+                }
+
+                Vector2 nextpoint = angleVector.scl(sideLength).add(currentPoint);
+
+                currentPoint = nextpoint;
+            }
+
+            boolean intersect = false;
+            if (lastTile != null) {
+                var poly = lastTile.getPoly();
+                poly.scale(-.01f);
+                intersect = Intersector.intersectPolygons(new FloatArray(poly.getTransformedVertices()),
+                        new FloatArray(TileHelper.vectorArrayToFloatArray(verts)));
+            }
+
+            if (lastTile != null) {
+                if (!hasPoint1 || !hasPoint2) {
+                    Gdx.app.debug(TAG, "failed check: " + hasPoint1 + " " + hasPoint2 + " verts: "
+                            + TileHelper.arrayContents(verts));
+
+                    if (startPoint == point1)
+                        startPoint = point2;
+                    else
+                        startPoint = point1;
+
+                    if (intersect) {
+                        revWinding = !revWinding;
+                        Gdx.app.debug(TAG,
+                                "retrying tile creation with reversed winding and points swapped, timesIntersected: "
+                                        + intersect);
+                    } else {
+                        Gdx.app.debug(TAG,
+                                "retrying tile creation with points swapped, timesIntersected: " + intersect);
+                    }
+
+                    retry = true;
+                } else if (intersect) {
+                    revWinding = !revWinding;
+                    retry = true;
+                    Gdx.app.debug(TAG,
+                            "retrying tile creation with reversed winding, timesIntersected: " + intersect);
+                }
+            }
+
+        } while (retry);
 
         Tile tile = new Tile(TileHelper.vectorArrayToFloatArray(verts), Color.CYAN, collision.hashCode());
         tiles.add(tile);
         NavigableSet<Vector2> vertSet = tile.getVertTree();
-        Gdx.app.debug(TAG, "vertSet size: " + vertSet.size());
+        // vertSet.add()
+        Gdx.app.debug(TAG, "vertSet size: " + vertSet.size() + " verts: " + vertSet);
 
         for (Line line : collision.lines) {
             Collision next = line.collisions.higher(collision);
             Collision prev = line.collisions.lower(collision);
 
+            Vector2 nextPoint1 = vertSet.lower(line.direction.cpy().add(tile.getCentroid(new Vector2()))); // cw
+            if (nextPoint1 == null) {
+                nextPoint1 = vertSet.getFirst();
+                //Gdx.app.debug(TAG, "nextPoint1 was null, set to last: " + nextPoint1);
+            }
+
+            Vector2 nextPoint2 = vertSet.higher(line.direction.cpy().add(tile.getCentroid(new Vector2()))); // ccw
+            if (nextPoint2 == null) {
+                nextPoint2 = vertSet.getLast();
+                //Gdx.app.debug(TAG, "nextPoint2 was null, set to first: " + nextPoint2);
+            }
+
+            Vector2 prevPoint1 = vertSet.higher(line.direction.cpy().add(tile.getCentroid(new Vector2())).scl(-1));
+            if (prevPoint1 == null) {
+                prevPoint1 = vertSet.getFirst();
+                //Gdx.app.debug(TAG, "prevPoint1 was null, set to first: " + prevPoint1);
+            }
+
+            Vector2 prevPoint2 = vertSet.lower(line.direction.cpy().add(tile.getCentroid(new Vector2())).scl(-1));
+            if (prevPoint2 == null) {
+                prevPoint2 = vertSet.getLast();
+                //Gdx.app.debug(TAG, "prevPoint2 was null, set to last: " + prevPoint2);
+            }
+
             if (next != null && !finishedCollisions.contains(next)) {
-                Vector2 nextPoint1 = vertSet.lower(line.end);
-                if (nextPoint1 == null) {
-                    nextPoint1 = vertSet.getLast();
-                }
-
-                Vector2 nextPoint2 = vertSet.higher(line.end);
-                if (nextPoint2 == null) {
-                    nextPoint2 = vertSet.getFirst();
-                }
-
-                createTile(next, sideLength, nextPoint1, nextPoint2);
+                Gdx.app.debug(TAG, "(next collision) creating tile for line angle: " + line.getAngle());
+                if (line.getAngle() < 90) {
+                    createTile(next, sideLength, nextPoint1, nextPoint2, tile);
+                } else createTile(next, sideLength, prevPoint1, prevPoint2, tile);
             }
 
             if (prev != null && !finishedCollisions.contains(prev)) {
-                Vector2 prevPoint1 = vertSet.lower(line.start);
-                if (prevPoint1 == null) {
-                    prevPoint1 = vertSet.getLast();
-                }
-
-                Vector2 prevPoint2 = vertSet.higher(line.start);
-                if (prevPoint2 == null) {
-                    prevPoint2 = vertSet.getFirst();
-                }
-
-                createTile(prev, sideLength, prevPoint1, prevPoint2);
+                Gdx.app.debug(TAG, "(prev collision) creating tile for line angle: " + line.getAngle());
+                if (line.getAngle() < 90) {
+                    createTile(prev, sideLength, prevPoint1, prevPoint2, tile);
+                } else createTile(prev, sideLength, nextPoint1, nextPoint2, tile);
             }
         }
         // });

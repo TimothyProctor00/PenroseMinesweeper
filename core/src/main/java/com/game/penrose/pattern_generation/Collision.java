@@ -9,6 +9,7 @@ import com.badlogic.gdx.math.Vector2;
 public class Collision implements Comparable<Collision> {
     // public String id;
     public Vector2 position;
+    private static final String TAG = Collision.class.getSimpleName();
     public Set<RayReference> rays = new HashSet<>();
     public Set<Line> lines = new HashSet<>();
 
@@ -24,11 +25,14 @@ public class Collision implements Comparable<Collision> {
         lines.forEach(line -> {
             float angle = line.getAngle();
             float angle2 = angle - 90;
-            if(angle < 0) angle2 = 360 + angle2;
+            angle = angle + 90;
+            if(angle2 < 0) angle2 = 360 + angle2;
 
-            angleSet.add(angle + 90);
+            angleSet.add(angle);
             angleSet.add(angle2);
+            // Gdx.app.debug(TAG, "collision at: " + position + " with line angle: " + angle + " and " + angle2);
         });
+        
 
         return angleSet.toArray(new Float[angleSet.size()]);
     }
