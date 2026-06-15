@@ -402,13 +402,16 @@ public class Tile extends Polygon {
 
     public TreeSet<Vector2> getVertTree(){
         TreeSet<Vector2> result = new TreeSet<>((Vector2 o1, Vector2 o2) -> {
-            Vector2 center = getCenter();
+            Vector2 center = getCentroid(new Vector2());
             Float o1Angle = (float) Math.toDegrees(Math.atan2(o1.y - center.y, o1.x - center.x));
             Float o2Angle = (float) Math.toDegrees(Math.atan2(o2.y - center.y, o2.x - center.x));
 
+            if(o1Angle < 0 ) o1Angle += 360;
+            if(o2Angle < 0 ) o2Angle += 360;
+
             //Gdx.app.debug(TAG, "comparing vertices: " + o1 + " with angle: " + o1Angle + " and " + o2 + " with angle: " + o2Angle);
             int compResult = o1Angle.compareTo(o2Angle);
-            if(compResult == 0) Gdx.app.debug(TAG, "comparing vertices: " + o1 + " with angle: " + o1Angle + " and " + o2 + " with angle: " + o2Angle);
+            //if(compResult == 0) Gdx.app.debug(TAG, "comparing vertices: " + o1 + " with angle: " + o1Angle + " and " + o2 + " with angle: " + o2Angle);
             return compResult;
         });
 

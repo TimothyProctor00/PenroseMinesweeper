@@ -70,13 +70,18 @@ public class Main implements ApplicationListener {
     
         // );
         
-        pg.addLineRow(0f, 100, -100, 0, 1, circle);
-        pg.addLineRow(90, 70.72424f * 2, 0, 0, 2, circle);
-        pg.addLineRow(45f ,100,0,0,1, circle);
-        //pg.addLineRow(45, 100, 0, 0, 1, circle);
+        pg.addLineRow(85f, 100, -100, 0, 1, circle);
+        pg.addLineRow(90 + 45, 70.72424f * 2, 0, 0, 2, circle);
+        pg.addLineRow(45f ,100,0,0,2, circle);
+        //pg.addLineRow(50, 100, 0, 0, 1, circle);
         pg.colide();
 
-        tileSet = new TileSet(pg.createTileSet());
+        try {
+            tileSet = new TileSet(pg.createTileSet());
+        } catch (Exception e) {
+  
+            e.printStackTrace();
+        }
 
         //float[] vertices = { 100f, 100f, 200f, 100f, 200f, 200f, 100f, 200f };
         float[] vertices = { 100f, 100f, 200f, 200f, 100f, 200f };
@@ -210,12 +215,7 @@ public class Main implements ApplicationListener {
         batch.setProjectionMatrix(viewport.getCamera().combined);
         batch.begin();
 
-        for (Tile tile : tileSet) {
-            sd.setColor(tile.getColor());
-            sd.filledPolygon(tile.getVertices());
-            sd.setColor(Color.BLACK);
-            sd.polygon(tile.getVertices(), 5, JoinType.SMOOTH);
-        }
+        
 
         //sd.setColor(Color.WHITE);
         //sd.polygon(tileSet.boundary, 20, JoinType.SMOOTH);
@@ -234,6 +234,16 @@ public class Main implements ApplicationListener {
 
         sd.setColor(Color.BLUE);
         sd.filledCircle(0, 0, 20);
+
+        if (tileSet != null) {
+            for (Tile tile : tileSet) {
+                sd.setColor(tile.getColor());
+                sd.filledPolygon(tile.getVertices());
+                sd.setColor(Color.BLACK);
+                sd.polygon(tile.getVertices(), 5, JoinType.SMOOTH);
+            }
+        }
+
         // sd.setColor(Color.RED);
         // sd.filledPolygon(poly.getTransformedVertices());
         // sd.filledCircle(poly.getX(), poly.getY(), 10);
