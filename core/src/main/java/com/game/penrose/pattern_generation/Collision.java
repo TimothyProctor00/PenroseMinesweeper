@@ -15,7 +15,7 @@ public class Collision implements Comparable<Collision> {
 
     public Collision(Vector2 position) {
         // this.id = id;
-        this.position = position;
+        this.position = new Vector2((float) Math.round(position.x * 1000) / 1000f,(float) Math.round(position.y * 1000) / 1000f);
         // this.rays.add(currentRay);
     }
 
@@ -49,7 +49,7 @@ public class Collision implements Comparable<Collision> {
 
     @Override
     public int compareTo(Collision o) {
-        if (this.position == null) return -1;
+
         if (this.position.x > o.position.x)
             return 1;
         if (this.position.x < o.position.x)

@@ -1,9 +1,9 @@
-package com.game.penrose.mesh;
+package com.game.penrose.helpers;
 
 import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.math.Vector2;
 
-public abstract class TileHelper {
+public abstract class Helper {
 
     public static float[] vectorArrayToFloatArray(Vector2[] vectorArray) {
         float[] floatArray = new float[vectorArray.length * 2];
@@ -72,6 +72,19 @@ public abstract class TileHelper {
 
         // Positive area means clockwise, negative means counter-clockwise
         return signedArea > 0;
+    }
+
+    public static float getAngle(Vector2 point1, Vector2 point2){
+        float angle = (float) Math.toDegrees(Math.atan2(point2.y - point1.y, point2.x - point1.x));
+        return normalizeAngle(angle);
+    }
+
+    public static float normalizeAngle(float angle) {
+        if (angle < 0)
+            return angle + 360;
+        if (angle >= 360)
+            return angle - 360;
+        return angle;
     }
 
 }

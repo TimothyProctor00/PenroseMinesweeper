@@ -55,10 +55,9 @@ public class Line implements Comparable<Line> {
 
     public float getAngle() {
         float angle = (float) Math.toDegrees(Math.atan2(end.y - start.y, end.x - start.x));
-        //float angle =  direction.angleDeg();
-        //angle = (float) Math.floor(angle * 10f) /10f;
-
         return angle;
     }
+
+    
 
 }

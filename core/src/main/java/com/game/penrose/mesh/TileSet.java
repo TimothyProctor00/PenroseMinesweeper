@@ -9,6 +9,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import com.game.penrose.helpers.Helper;
 
 public class TileSet extends HashSet<Tile> {
 
@@ -38,7 +39,7 @@ public class TileSet extends HashSet<Tile> {
         float[] vertices;
 
         if (boundary == null) {
-            vertices = TileHelper.vectorArrayToFloatArray((Vector2[]) getBoundaryPoints().toArray());
+            vertices = Helper.vectorArrayToFloatArray((Vector2[]) getBoundaryPoints().toArray());
         } else {
             vertices = boundary.getVertices();
         }
@@ -51,7 +52,7 @@ public class TileSet extends HashSet<Tile> {
         Gdx.app.debug(TAG, "Scanning boundary points for " + size() + " tiles");
 
         for (Tile tile : this) {
-            Vector2[] points = TileHelper.floatArrayToVectorArray(tile.getVertices());
+            Vector2[] points = Helper.floatArrayToVectorArray(tile.getVertices());
             int testAngles = 8;
             int numOfBoundaryPoints = 0;
 
@@ -138,7 +139,7 @@ public class TileSet extends HashSet<Tile> {
             points[i] = (Vector2) pointObjects[i];
         }
         // System.out.println(points.length);
-        boundary = new Polygon(TileHelper.vectorArrayToFloatArray((Vector2[]) points));
+        boundary = new Polygon(Helper.vectorArrayToFloatArray((Vector2[]) points));
 
         Gdx.app.debug(TAG, "Boundary polygon built with " + boundary.getVertexCount() + " vertices");
 
@@ -379,7 +380,7 @@ public class TileSet extends HashSet<Tile> {
         }
 
         Rectangle rect = (new Polygon(
-                TileHelper.vectorArrayToFloatArray(boundaryPoints.toArray(new Vector2[boundaryPoints.size()]))))
+                Helper.vectorArrayToFloatArray(boundaryPoints.toArray(new Vector2[boundaryPoints.size()]))))
                 .getBoundingRectangle();
 
         return rect;

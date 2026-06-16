@@ -15,6 +15,7 @@ import com.badlogic.gdx.math.Intersector;
 import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import com.game.penrose.helpers.Helper;
 
 public class Tile extends Polygon {
     private static final String TAG = Tile.class.getSimpleName();
@@ -90,7 +91,7 @@ public class Tile extends Polygon {
     }
 
     public boolean isAdjacent(Polygon polygon) {
-        Vector2[] points = TileHelper.floatArrayToVectorArray(polygon.getTransformedVertices());
+        Vector2[] points = Helper.floatArrayToVectorArray(polygon.getTransformedVertices());
         // int matchCount = 0;
         // boolean matchingPointsFound = false;
         // boolean falsePositive = false; //when the polygons share more than 1 vertex but no edge.
@@ -132,7 +133,7 @@ public class Tile extends Polygon {
     }
 
     public int getSharedVertexCount(Polygon polygon) {
-        Vector2[] points = TileHelper.floatArrayToVectorArray(polygon.getTransformedVertices());
+        Vector2[] points = Helper.floatArrayToVectorArray(polygon.getTransformedVertices());
         int matchCount = 0;
         for (int i = 0; i < points.length; i++) {
             if (isVertex(points[i]))
@@ -144,7 +145,7 @@ public class Tile extends Polygon {
     }
 
     public static int getSharedVertexCount(Tile tile, Polygon polygon) {
-        Vector2[] points = TileHelper.floatArrayToVectorArray(polygon.getTransformedVertices());
+        Vector2[] points = Helper.floatArrayToVectorArray(polygon.getTransformedVertices());
         int matchCount = 0;
         for (int i = 0; i < points.length; i++) {
             if (tile.isVertex(points[i]))
@@ -165,7 +166,7 @@ public class Tile extends Polygon {
     }
 
     private void updateVertVectors() {
-        vertVectors = TileHelper.floatArrayToVectorArray(getTransformedVertices());
+        vertVectors = Helper.floatArrayToVectorArray(getTransformedVertices());
     }
 
     private void updateCenter() {
@@ -190,8 +191,8 @@ public class Tile extends Polygon {
     }
 
     public static Polygon merge(Polygon poly1, Tile poly2, String poly1Name, String poly2Name) throws Exception {
-        Vector2[] poly1Vertices = TileHelper.floatArrayToVectorArray(poly1.getVertices());
-        Vector2[] poly2Vertices = TileHelper.floatArrayToVectorArray(poly2.getVertices());
+        Vector2[] poly1Vertices = Helper.floatArrayToVectorArray(poly1.getVertices());
+        Vector2[] poly2Vertices = Helper.floatArrayToVectorArray(poly2.getVertices());
 
         //Gdx.app.debug(TAG, "is clockwise? poly1: " + TileHelper.isClockwise(poly1) + " poly2: " + TileHelper.isClockwise(poly2));
 
@@ -200,7 +201,7 @@ public class Tile extends Polygon {
         int sharedVertexCount = getSharedVertexCount(poly2, poly1);
         if(sharedVertexCount == 2){
 
-            if(TileHelper.isClockwise(poly1) == TileHelper.isClockwise(poly2)){
+            if(Helper.isClockwise(poly1) == Helper.isClockwise(poly2)){
                 List<Vector2> p2 = Arrays.asList(poly2Vertices);
                 Collections.reverse(p2);
                 poly2Vertices = p2.toArray(new Vector2[poly2Vertices.length]);
@@ -316,11 +317,11 @@ public class Tile extends Polygon {
 
         if (origin[0] != 0 || origin[1] != 0) {
             poly1.setOrigin(0, 0);
-            poly1.setVertices(TileHelper
+            poly1.setVertices(Helper
                     .vectorArrayToFloatArray(Arrays.copyOf(poly1List.toArray(), poly1List.size(), Vector2[].class)));
             poly1.setOrigin(origin[0], origin[1]);
         } else {
-            poly1.setVertices(TileHelper
+            poly1.setVertices(Helper
                     .vectorArrayToFloatArray(Arrays.copyOf(poly1List.toArray(), poly1List.size(), Vector2[].class)));
         }
 
@@ -360,7 +361,7 @@ public class Tile extends Polygon {
     }
 
     public Vector2[] getVertVectors() {
-        return TileHelper.floatArrayToVectorArray(getTransformedVertices());
+        return Helper.floatArrayToVectorArray(getTransformedVertices());
     }
 
     public Color getColor() {
@@ -415,7 +416,7 @@ public class Tile extends Polygon {
             return compResult;
         });
 
-        Vector2[] verts = TileHelper.floatArrayToVectorArray(getVertices());
+        Vector2[] verts = Helper.floatArrayToVectorArray(getVertices());
         //Gdx.app.debug(TAG, "verts size: " + verts.length);
         for (int i = 0; i < verts.length; i++) {
             result.add(verts[i]);

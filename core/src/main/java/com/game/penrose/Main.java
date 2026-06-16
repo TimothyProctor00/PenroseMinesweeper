@@ -64,15 +64,10 @@ public class Main implements ApplicationListener {
         Circle circle = new Circle(new Vector2(0, 0), 500);
 
         pg = new PatternGenerator();
-        // pg.step1(
-        //     pg.addLineRow(0, 20, 0, 0, 4, circle),
-        //     pg.addLineRow(90,100,0,0,4, circle)
-    
-        // );
         
-        pg.addLineRow(85f, 100, -100, 0, 1, circle);
-        pg.addLineRow(90 + 45, 70.72424f * 2, 0, 0, 2, circle);
-        pg.addLineRow(45f ,100,0,0,2, circle);
+        pg.addLineRow(90f, 100, 0, 0, 3, circle);
+        pg.addLineRow(90 + 45, 100, 0, 0, 3, circle);
+        pg.addLineRow(45f ,100,0,0,3, circle);
         //pg.addLineRow(50, 100, 0, 0, 1, circle);
         pg.colide();
 
