@@ -61,17 +61,9 @@ public class PatternGenerator {
                             + shift)
                     .rotateAroundDeg(new Vector2(0, 0), angle);
 
-            Vector2 lineDirection = new Vector2(MathUtils.cosDeg(angle), MathUtils.sinDeg(angle));
-            Vector2 lineStartPoint = new Vector2(); // = lineOrigin.mulAdd(lineDirection, -4000);
-            Vector2 lineEndPoint = new Vector2(); // = lineOrigin.mulAdd(lineDirection, 4000);
-
-            // Gdx.app.debug(TAG, "adding line: origin: " + lineOrigin + " direction: " +
-            // lineDirection + " ray: " + ray
-            // + " reverseRay: " + reverseRay);
-
-            // Gdx.app.debug(TAG, "" + intersectRayCircle(lineOrigin, lineDirection, bounds,
-            // lineStartPoint) + " " + intersectRayCircle(lineOrigin, lineDirection.scl(-1),
-            // bounds, lineEndPoint));
+            Vector2 lineDirection = new Vector2((float) Math.cos(Math.toRadians(angle)),(float) Math.sin(Math.toRadians(angle)));
+            Vector2 lineStartPoint = new Vector2(); 
+            Vector2 lineEndPoint = new Vector2(); 
 
             if (intersectRayCircle(lineOrigin, lineDirection, bounds, lineStartPoint)
                     && intersectRayCircle(lineOrigin, lineDirection.scl(-1), bounds, lineEndPoint)) {
@@ -84,12 +76,11 @@ public class PatternGenerator {
 
                 if (line.getAngle() != angle)
                     try {
-                        throw new Exception("error angle mismatch");
+                        throw new Exception("error angle mismatch lineAngle: " + line.getAngle() + " angle: " + angle);
                     } catch (Exception ex) {
                         System.getLogger(PatternGenerator.class.getName()).log(System.Logger.Level.ERROR, (String) null,
                                 ex);
                     }
-
             }
         }
         Gdx.app.debug(TAG, "created " + lineSet.size() + " lines");
@@ -121,10 +112,7 @@ public class PatternGenerator {
                         Gdx.app.debug(TAG, "line1 collisions: " + line.collisions.size() + " line2 collisions: "
                                 + line2.collisions.size() + " collision lines: " + collision.lines.size());
 
-                    } // else
-                      // Gdx.app.debug(TAG, "segments did not intersect: line1: " + line.start + " to
-                      // " + line.end
-                      // + " line2: " + line2.start + " to " + line2.end);
+                    } 
                 });
                 thread.start();
                 threads.add(thread);
@@ -192,9 +180,9 @@ public class PatternGenerator {
 
     private void createTile(Collision collision, float sideLength, Vector2 point1, Vector2 point2, Tile lastTile, Collision lastCollision, Vector2 point3, Vector2 point4, int retries)
             throws Exception {
-        
         Gdx.app.debug(TAG, "\n  creating tile for collision: " + collision.position + " with angles: "
                 + collision.getAngles().length + " point1: " + point1 + " point2: " + point2);
+
         if (collision.getAngles().length < 4) // this should throw error not return
             return;
         if(retries > 3){
@@ -307,9 +295,6 @@ public class PatternGenerator {
         
         tiles.add(tile);
         finishedCollisions.add(collision);
-        // NavigableSet<Vector2> vertSet = tile.getVertTree();
-        // Gdx.app.debug(TAG, "vertSet size: " + vertSet.size() + " verts: " + vertSet + " angles: "
-        //         + getAngleOfVerts(vertSet.toArray(new Vector2[vertSet.size()]), tile.getCentroid(new Vector2())));
 
         for (Line line : collision.lines) {
             Collision next = line.collisions.higher(collision);
@@ -318,7 +303,6 @@ public class PatternGenerator {
             Vector2 nextPoint1 = null, nextPoint2 = null, prevPoint1 = null, prevPoint2 = null;
             var lineAngle = normalizeAngle(line.getAngle() + 90);
             var revLineAngle = normalizeAngle(line.getAngle() - 90);
-            var center = tile.getCenter();
 
             for (int i = 0; i < verts.length; i++) {
                 int j = (i + 1) == verts.length ? 0 : i + 1;
@@ -328,8 +312,8 @@ public class PatternGenerator {
                     angle = angles[i];
                 } else {
                     angle = angles[angles.length - 1 - i];
-                    lineAngle = normalizeAngle(lineAngle + 180);
-                    revLineAngle = normalizeAngle(revLineAngle + 180);
+                    // lineAngle = normalizeAngle(lineAngle + 180);
+                    // revLineAngle = normalizeAngle(revLineAngle + 180);
                 }
 
                 //Math.abs(angle - revLineAngle) < 1
@@ -340,7 +324,7 @@ public class PatternGenerator {
                 } else if (angle == revLineAngle) {
                     prevPoint1 = verts[i];
                     prevPoint2 = verts[j];
-                    //if (prevPoint1 != null) Gdx.app.debug(TAG, "found prev points for line angle: " + line.getAngle() + " point1: " + prevPoint1 + " point2: " + prevPoint2);
+                    //if (prevPoint1 != null) Gdx.app.debug(TAG, "found prev points for line angle: " + line.getAngle() + " point1: " + prevPoint1 + " point2: " + prevPoint2 + " revLineAngle: " + revLineAngle + " angle: " + angle);
                 }
             }
 
@@ -368,84 +352,6 @@ public class PatternGenerator {
                 }
             }
 
-            // Boolean[] corrections = { false, false, false, false };
-
-            // Vector2 nextPoint1 =
-            // vertSet.lower(line.direction.cpy().add(tile.getCentroid(new Vector2()))); //
-            // cw
-            // if (nextPoint1 == null) {
-            // nextPoint1 = vertSet.getLast();
-            // corrections[0] = true;
-            // }
-
-            // Vector2 nextPoint2 =
-            // vertSet.higher(line.direction.cpy().add(tile.getCentroid(new Vector2()))); //
-            // ccw
-            // if (nextPoint2 == null) {
-            // nextPoint2 = vertSet.getFirst();
-            // corrections[1] = true;
-            // }
-
-            // Vector2 prevPoint1 =
-            // vertSet.higher(line.direction.cpy().add(tile.getCentroid(new
-            // Vector2())).scl(-1));
-            // if (prevPoint1 == null) {
-            // prevPoint1 = vertSet.getFirst();
-            // corrections[2] = true;
-            // }
-
-            // Vector2 prevPoint2 =
-            // vertSet.lower(line.direction.cpy().add(tile.getCentroid(new
-            // Vector2())).scl(-1));
-            // if (prevPoint2 == null) {
-            // prevPoint2 = vertSet.getLast();
-            // corrections[3] = true;
-            // }
-
-            // if (next != null && !finishedCollisions.contains(next)) {
-            //     Gdx.app.debug(TAG,
-            //             "(next collision) creating tile for line angle: " + line.getAngle()
-            //                     + " angle from this point to next point: " +
-            //                     next.position.angleDeg(collision.position)
-            //                     + nextPoint2 + " corrections: " + TileHelper.arrayContents(corrections));
-            
-
-            // if (line.getAngle() <= 90) {
-            // if (nextPoint1 == nextPoint2)
-            // throw new Exception("point1 and point2 are equal: point1: " + nextPoint1 + "
-            // point2: "
-            // + nextPoint2 + " corrections: " + TileHelper.arrayContents(corrections));
-            // createTile(next, sideLength, nextPoint1, nextPoint2, tile);
-            // } else {
-            // if (prevPoint1 == prevPoint2)
-            // throw new Exception("point1 and point2 are equal: point1: " + prevPoint1 + "
-            // point2: "
-            // + prevPoint2 + " corrections: " + TileHelper.arrayContents(corrections));
-            // createTile(next, sideLength, prevPoint1, prevPoint2, tile);
-            // }
-            // }
-
-            // if (prev != null && !finishedCollisions.contains(prev)) {
-            // Gdx.app.debug(TAG,
-            // "(prev collision) creating tile for line angle: " + line.getAngle()
-            // + " angle from this point to next point: " +
-            // prev.position.angleDeg(collision.position)
-            // + nextPoint2 + " corrections: " + TileHelper.arrayContents(corrections));
-
-            // if (line.getAngle() <= 90) {
-            // if (prevPoint1 == prevPoint2)
-            // throw new Exception("point1 and point2 are equal: point1: " + prevPoint1 + "
-            // point2: "
-            // + prevPoint2 + " corrections: " + TileHelper.arrayContents(corrections));
-            // createTile(prev, sideLength, prevPoint1, prevPoint2, tile);
-            // } else {
-            // if (nextPoint1 == nextPoint2)
-            // throw new Exception("point1 and point2 are equal: point1: " + nextPoint1 + "
-            // point2: "
-            // + nextPoint2 + " corrections: " + TileHelper.arrayContents(corrections));
-            // createTile(prev, sideLength, nextPoint1, nextPoint2, tile);
-            // }
-            // }
         }
         // });
         // thread.start();

@@ -45,6 +45,7 @@ public class Main implements ApplicationListener {
     private OrthographicCamera camera;
     private Stage stage;
     private PatternGenerator pg;
+    private boolean hideTiles;
 
     @Override
     public void create() {
@@ -60,15 +61,16 @@ public class Main implements ApplicationListener {
         camera = new OrthographicCamera();
         //viewport = new ExtendViewport(640, 480, camera);
         viewport = new FitViewport(640, 480, camera);
+        hideTiles = false;
 
         Circle circle = new Circle(new Vector2(0, 0), 500);
 
         pg = new PatternGenerator();
         
-        pg.addLineRow(90f, 100, 0, 0, 3, circle);
-        pg.addLineRow(90 + 45, 100, 0, 0, 3, circle);
-        pg.addLineRow(45f ,100,0,0,3, circle);
-        //pg.addLineRow(50, 100, 0, 0, 1, circle);
+        pg.addLineRow(90, 100, 0, 0, 4, circle);
+        pg.addLineRow(90 + 45, 100, 0, 0, 4, circle);
+        pg.addLineRow(45 ,100,0,0,4, circle);
+        pg.addLineRow(0, 100, 0, 0, 1, circle);
         pg.colide();
 
         try {
@@ -194,6 +196,9 @@ public class Main implements ApplicationListener {
             //poly.scale(-1 * scaleSpeed);
         }
 
+        if(Gdx.input.isKeyJustPressed(Input.Keys.H)){
+            hideTiles = !hideTiles;
+        }
     }
 
     public void logic() {
@@ -230,7 +235,7 @@ public class Main implements ApplicationListener {
         sd.setColor(Color.BLUE);
         sd.filledCircle(0, 0, 20);
 
-        if (tileSet != null) {
+        if (tileSet != null && !hideTiles) {
             for (Tile tile : tileSet) {
                 sd.setColor(tile.getColor());
                 sd.filledPolygon(tile.getVertices());

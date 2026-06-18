@@ -10,7 +10,6 @@ public class Collision implements Comparable<Collision> {
     // public String id;
     public Vector2 position;
     private static final String TAG = Collision.class.getSimpleName();
-    public Set<RayReference> rays = new HashSet<>();
     public Set<Line> lines = new HashSet<>();
 
     public Collision(Vector2 position) {
@@ -32,9 +31,7 @@ public class Collision implements Comparable<Collision> {
             angleSet.add(angle2);
             // Gdx.app.debug(TAG, "collision at: " + position + " with line angle: " + angle + " and " + angle2);
         });
-        
-
-        return angleSet.toArray(new Float[angleSet.size()]);
+        return angleSet.toArray(Float[]::new);
     }
 
     @Override
