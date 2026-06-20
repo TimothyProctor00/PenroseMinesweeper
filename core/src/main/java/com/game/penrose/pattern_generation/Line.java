@@ -9,6 +9,7 @@ import com.badlogic.gdx.math.Vector2;
 
 public class Line implements Comparable<Line> {
     public final Vector2 start, end, direction;
+    // public final Color color;
     public final NavigableSet<Collision> collisions;
 
     public Line(Vector2 start, Vector2 end) {
@@ -25,6 +26,7 @@ public class Line implements Comparable<Line> {
         }
 
         this.direction = dir;
+        //this.color = color;
 
         collisions = Collections.synchronizedNavigableSet(new TreeSet<>());
     }

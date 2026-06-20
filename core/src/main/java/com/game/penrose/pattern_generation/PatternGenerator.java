@@ -126,11 +126,11 @@ public class PatternGenerator {
             return true;
         });
 
-        do {
-            threads.removeIf(thread -> {
-                return !thread.isAlive();
-            });
-        } while (!threads.isEmpty());
+        // do {
+        //     threads.removeIf(thread -> {
+        //         return !thread.isAlive();
+        //     });
+        // } while (!threads.isEmpty());
         Gdx.app.debug(TAG, "Collision calculations finished, found: " + collisionSet.size() + " collisions");
     }
 
@@ -306,17 +306,14 @@ public class PatternGenerator {
 
             for (int i = 0; i < verts.length; i++) {
                 int j = (i + 1) == verts.length ? 0 : i + 1;
-                //float angle = normalizeAngle((float) Math.toDegrees(Math.atan2(verts[i].y - verts[j].y, verts[i].y - verts[j].y)) + 45);
                 float angle;
+
                 if (!revWinding) {
                     angle = angles[i];
                 } else {
                     angle = angles[angles.length - 1 - i];
-                    // lineAngle = normalizeAngle(lineAngle + 180);
-                    // revLineAngle = normalizeAngle(revLineAngle + 180);
                 }
 
-                //Math.abs(angle - revLineAngle) < 1
                 if (angle == lineAngle) {
                     nextPoint1 = verts[i];
                     nextPoint2 = verts[j];

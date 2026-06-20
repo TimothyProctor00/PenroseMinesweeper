@@ -68,7 +68,7 @@ public class Main implements ApplicationListener {
         pg = new PatternGenerator();
         
         pg.addLineRow(90, 100, 0, 0, 4, circle);
-        pg.addLineRow(90 + 45, 100, 0, 0, 4, circle);
+        pg.addLineRow(90 + 45, 100, 0, 0, 4,circle);
         pg.addLineRow(45 ,100,0,0,4, circle);
         pg.addLineRow(0, 100, 0, 0, 1, circle);
         pg.colide();

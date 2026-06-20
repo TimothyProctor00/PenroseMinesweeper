@@ -61,4 +61,15 @@ public class Collision implements Comparable<Collision> {
         return 0;
     }
 
+    // public Color getColor(){
+    //     Color color = null;
+    //     for (Line line : lines) {
+    //         if (color == null) color = line.color;
+    //         else ColorTools.toColor(color,FloatColors.lerpFloatColors(ColorTools.fromColor(color), ColorTools.fromColor(line.color), .5f));
+    //         //FloatColors.mix(ColorTools.fromColor(color),ColorTools.fromColor(line.color)
+    //     }
+    //     return color;
+    // }
+    
+
 }

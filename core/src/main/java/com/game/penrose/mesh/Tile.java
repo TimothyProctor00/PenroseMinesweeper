@@ -15,6 +15,7 @@ import com.badlogic.gdx.math.Intersector;
 import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import com.game.penrose.color.TilePalette;
 import com.game.penrose.helpers.Helper;
 
 public class Tile extends Polygon {
@@ -29,6 +30,8 @@ public class Tile extends Polygon {
     private Vector2 position;
     private Vector2 center;
     private Vector2[] vertVectors;
+    private int colorId = -1;
+    private TilePalette palette = null;
     
 
     public Tile(float[] vertices, Color color, int id) {
@@ -365,8 +368,14 @@ public class Tile extends Polygon {
     }
 
     public Color getColor() {
-        return color;
+        if (palette == null) return color;
+        return palette.getColor(colorId);
     }
+
+    public void setPalette(TilePalette palette){
+        this.palette = palette;
+    }
+
 
     public Vector2 getCenter() {
         if (center == null) {
@@ -438,6 +447,10 @@ public class Tile extends Polygon {
         this.color = color;
     }
 
+    public void setColorID(int colorId){
+        this.colorId = colorId;
+    }
+
     @Override
     public String toString() {
         return "Tile: " + id;
@@ -447,5 +460,7 @@ public class Tile extends Polygon {
     public int hashCode() {
         return collisionHash;
     }
+
+
 
 }

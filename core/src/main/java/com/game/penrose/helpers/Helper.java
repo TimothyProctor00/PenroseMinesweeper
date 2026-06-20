@@ -1,5 +1,8 @@
 package com.game.penrose.helpers;
 
+import java.util.NavigableSet;
+import java.util.Set;
+
 import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.math.Vector2;
 
@@ -21,7 +24,7 @@ public abstract class Helper {
         for (int i = 0; i < vectorArray.length; i++) {
             Vector2 v = new Vector2(floatArray[i * 2], floatArray[i * 2 + 1]);
             vectorArray[i] = v;
-            //System.out.println(v);
+            // System.out.println(v);
         }
 
         return vectorArray;
@@ -45,7 +48,7 @@ public abstract class Helper {
         System.out.println(out);
     }
 
-    public static <T> String arrayContents(T[] a){
+    public static <T> String arrayContents(T[] a) {
         String out = "";
         for (int i = 0; i < a.length; i++) {
             out = out + "|" + a[i] + "| ";
@@ -74,7 +77,7 @@ public abstract class Helper {
         return signedArea > 0;
     }
 
-    public static float getAngle(Vector2 point1, Vector2 point2){
+    public static float getAngle(Vector2 point1, Vector2 point2) {
         float angle = (float) Math.toDegrees(Math.atan2(point2.y - point1.y, point2.x - point1.x));
         return normalizeAngle(angle);
     }
@@ -85,6 +88,30 @@ public abstract class Helper {
         if (angle >= 360)
             return angle - 360;
         return angle;
+    }
+
+    public static <T> T findOrCreateNew(NavigableSet<T> set, T a) {
+        var testItem = set.floor(a);
+        if (testItem == null) {
+            set.add(a);
+            return a;
+        }
+        if (a.equals(testItem)) {
+            return testItem;
+        }
+        set.add(a);
+        return a;
+    }
+
+    public static <T> T findOrCreateNew(Set<T> set, T a) {
+        T result = a;
+        for (T o : set) {
+            if (o.equals(a)) {
+                result = o;
+                break;
+            }
+        }
+        return result;
     }
 
 }

@@ -9,22 +9,24 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import com.game.penrose.color.TilePalette;
 import com.game.penrose.helpers.Helper;
 
 public class TileSet extends HashSet<Tile> {
 
     private String TAG = TileSet.class.getSimpleName();
     Vector2 position;
-    float rotation = 0;
+
     public Polygon boundary;
     private LinkedHashSet<Vector2> boundaryPoints = new LinkedHashSet<>();
     private LinkedHashSet<Tile> boundaryTiles = new LinkedHashSet<>();
     private LinkedHashSet<Vector2> sortedBoundaryPoints = new LinkedHashSet<>();
 
-    public TileSet(Vector2 position, float rotation) {
+    public TilePalette palette;
+
+    public TileSet(Vector2 position) {
         super();
-        this.position = position;
-        this.rotation = rotation;
+
         TAG = TAG + " " + this.hashCode();
         update();
     }

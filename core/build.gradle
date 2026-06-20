@@ -8,6 +8,7 @@ dependencies {
   // implementation "org.jfree:org.jfree.svg:5.0.6"
   implementation "org.apache.xmlgraphics:batik-svggen:1.19"
   implementation "org.apache.xmlgraphics:batik-dom:1.19"
+  implementation 'com.github.tommyettinger:colorful:0.10.0'
 
   if(enableGraalNative == 'true') {
     implementation "io.github.berstanio:gdx-svmhelper-annotations:$graalHelperVersion"
