@@ -13,7 +13,6 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.Circle;
 import com.badlogic.gdx.math.Intersector;
-import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.FloatArray;
 import com.game.penrose.helpers.Helper;
@@ -231,10 +230,9 @@ public class PatternGenerator {
 
                 Vector2 angleVector;
                 if (!revWinding) {
-                    angleVector = new Vector2(MathUtils.cosDeg(angles[i]), MathUtils.sinDeg(angles[i]));
+                    angleVector = Helper.vectorFromAngle(angles[i]); //new Vector2(MathUtils.cosDeg(angles[i]), MathUtils.sinDeg(angles[i]));
                 } else {
-                    angleVector = new Vector2(MathUtils.cosDeg(angles[angles.length - 1 - i]),
-                            MathUtils.sinDeg(angles[angles.length - 1 - i]));
+                    angleVector = Helper.vectorFromAngle(angles[angles.length - 1 - i]); //new Vector2(MathUtils.cosDeg(angles[angles.length - 1 - i]), MathUtils.sinDeg(angles[angles.length - 1 - i]));
                 }
 
                 Vector2 nextpoint = angleVector.scl(sideLength).add(currentPoint);

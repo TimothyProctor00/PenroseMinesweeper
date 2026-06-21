@@ -5,13 +5,13 @@ import com.github.tommyettinger.colorful.oklab.ColorTools;
 
 public class ColorFunctions {
 
-    public static ColorFunction oklabLinearHue(){
+    public static ColorFunction oklabLinearHue(float range){
         return new ColorFunction() {
 
             @Override
-            public Color[] defineColors(int size, Color baseColor, float range) {
+            public Color[] defineColors(int size, Color baseColor) {
                 float base = ColorTools.fromColor(baseColor);
-                float r = Math.clamp(range, 0, 1);
+                //float r = Math.clamp(range, 0, 1);
 
                 Color[] colors = new Color[size];
                 for (int i = 0; i < size; i++) {

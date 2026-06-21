@@ -3,6 +3,7 @@ package com.game.penrose.helpers;
 import java.util.NavigableSet;
 import java.util.Set;
 
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.math.Vector2;
 
@@ -112,6 +113,14 @@ public abstract class Helper {
             }
         }
         return result;
+    }
+
+    public static Vector2 vectorFromAngle(float angle){
+        return new Vector2((float) Math.cos(Math.toRadians(angle)),(float) Math.sin(Math.toRadians(angle)));
+    }
+    
+    public static Vector2 vectorFromAngleFast(float angle){
+        return new Vector2(MathUtils.cosDeg(angle), MathUtils.sinDeg(angle));
     }
 
 }

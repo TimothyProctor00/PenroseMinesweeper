@@ -17,6 +17,8 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.game.penrose.color.ColorFunctions;
+import com.game.penrose.color.TilePainter;
 import com.game.penrose.mesh.MeshLoader;
 import com.game.penrose.mesh.Tile;
 import com.game.penrose.mesh.TileSet;
@@ -63,14 +65,17 @@ public class Main implements ApplicationListener {
         viewport = new FitViewport(640, 480, camera);
         hideTiles = false;
 
-        Circle circle = new Circle(new Vector2(0, 0), 500);
+        Circle circle = new Circle(new Vector2(0, 0), 1000);
 
         pg = new PatternGenerator();
+
+        int amount = 6;
         
-        pg.addLineRow(90, 100, 0, 0, 4, circle);
-        pg.addLineRow(90 + 45, 100, 0, 0, 4,circle);
-        pg.addLineRow(45 ,100,0,0,4, circle);
-        pg.addLineRow(0, 100, 0, 0, 1, circle);
+        pg.addLineRow(0, 100, 0, 0, amount, circle);
+        pg.addLineRow(36, 100, 0, 0, amount,circle);
+        pg.addLineRow(36 * 2 ,100,0,0,amount, circle);
+        pg.addLineRow(36 * 3, 100, 0, 0, amount, circle);
+        pg.addLineRow(36 * 4, 100, 0, 0, amount, circle);
         pg.colide();
 
         try {
@@ -80,6 +85,7 @@ public class Main implements ApplicationListener {
             e.printStackTrace();
         }
 
+        TilePainter.colorByArea(tileSet, Color.SCARLET, ColorFunctions.oklabLinearHue( -0.15f));
         //float[] vertices = { 100f, 100f, 200f, 100f, 200f, 200f, 100f, 200f };
         float[] vertices = { 100f, 100f, 200f, 200f, 100f, 200f };
         //poly = new Tile(vertices, Color.BLUE);

@@ -10,14 +10,17 @@ import com.game.penrose.mesh.Tile;
 import com.game.penrose.mesh.TileSet;
 
 public class TilePainter {
+    private static String TAG = TilePainter.class.getSimpleName();
 
-    public static void colorByComparator(TileSet tiles, Color baseColor, float range, ColorFunction colorFunction, Comparator<Tile> comparator) {
+    public static void colorByComparator(TileSet tiles, Color baseColor, ColorFunction colorFunction, Comparator<Tile> comparator) {
         var uniqueTiles = new TreeSet<Tile>(comparator);
         uniqueTiles.addAll(tiles);
 
+        Gdx.app.log(TAG, "Creating color palette with " + uniqueTiles.size() + " colors");
+
         var tilePalette = new TilePalette() {
             private final String TAG = TilePalette.class.getSimpleName();
-            private final Color[] colors = colorFunction.defineColors(uniqueTiles.size(), baseColor, range);
+            private final Color[] colors = colorFunction.defineColors(uniqueTiles.size(), baseColor);
 
             @Override
             public Color getColor(int colorID) {
@@ -41,7 +44,7 @@ public class TilePainter {
             Thread thread = new Thread(() -> {
 
                 for (Tile tile : tiles) {
-                    if (tile.area() == t.area()) {
+                    if (comparator.compare(tile, t) == 0) {
                         tile.setColorID(index);
                     }
                     if (index == 0){
@@ -62,10 +65,11 @@ public class TilePainter {
         } while (!threads.isEmpty());
     }
 
-    public static void colorByArea(TileSet tiles, Color baseColor, float range, ColorFunction colorFunction) {
-        colorByComparator(tiles, baseColor, range, colorFunction, (Tile o1, Tile o2) -> {
-            Float area1 = o1.area();
-            Float area2 = o2.area();
+    public static void colorByArea(TileSet tiles, Color baseColor, ColorFunction colorFunction) {
+        colorByComparator(tiles, baseColor, colorFunction, (Tile o1, Tile o2) -> {
+            float precision = 10;
+            Float area1 = (float) Math.round(o1.area() * precision) / precision;
+            Float area2 = (float) Math.round(o2.area() * precision) / precision;
 
             return area1.compareTo(area2);
         });
