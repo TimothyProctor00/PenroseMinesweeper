@@ -68,7 +68,7 @@ public class PatternGenerator {
                     && intersectRayCircle(lineOrigin, lineDirection.scl(-1), bounds, lineEndPoint)) {
 
                 Line line = new Line(new Vector2(lineStartPoint.x, lineStartPoint.y),
-                        new Vector2(lineEndPoint.x, lineEndPoint.y));
+                        new Vector2(lineEndPoint.x, lineEndPoint.y), angle);
                 lineSet.add(line);
                 Gdx.app.debug(TAG, "added line: start: " + lineStartPoint + " end: " + lineEndPoint + " angle: "
                         + line.getAngle());
@@ -186,7 +186,8 @@ public class PatternGenerator {
             return;
         if(retries > 3){
             Gdx.app.debug(TAG, "too many failed attempts, skipping tile");
-            return;
+            throw new Exception();
+            //return;
         }
 
         // Thread thread = new Thread( () -> {
@@ -207,7 +208,10 @@ public class PatternGenerator {
             boolean hasPoint2 = false;
             var currentPoint = startPoint;
 
-            if(rotations > angles.length){throw new Exception("too many attempts to create tile for collision: " + collision.position);}
+            if(rotations > angles.length){
+                return;
+                //throw new Exception("too many attempts to create tile for collision: " + collision.position);
+            }
 
             attempt++;
             if (attempt > 4) {
@@ -223,10 +227,14 @@ public class PatternGenerator {
             for (int i = 0; i < angles.length; i++) {
                 verts[i] = currentPoint;
 
-                if (point1.epsilonEquals(currentPoint, .0001f))
+                if (point1.epsilonEquals(currentPoint, .0001f)){
                     hasPoint1 = true;
-                if (point2.epsilonEquals(currentPoint, .0001f))
+                    verts[i] = point1;
+                }
+                if (point2.epsilonEquals(currentPoint, .0001f)){
                     hasPoint2 = true;
+                    verts[i] = point2;
+                }
 
                 Vector2 angleVector;
                 if (!revWinding) {
@@ -278,13 +286,13 @@ public class PatternGenerator {
 
         } while (retry);
 
-        Tile tile = new Tile(Helper.vectorArrayToFloatArray(verts), Color.CYAN, collision.hashCode());
+        Tile tile = new Tile(Helper.vectorArrayToFloatArray(verts), Color.CYAN, tiles.size() + 1);
 
         if(lastCollision != null && lastTile != null){ //test if tile placed on wrong side
             float tileAngles = Helper.getAngle(tile.getCentroid(new Vector2()), lastTile.getCentroid(new Vector2()));
             float collisionAngles = Helper.getAngle(collision.position, lastCollision.position);
             
-            if(Math.abs(tileAngles - collisionAngles) > 90){ 
+            if(Math.abs(tileAngles - collisionAngles) > 90 && Math.abs(Helper.normalizeAngle(tileAngles + 90) - Helper.normalizeAngle(collisionAngles + 90)) > 90){ 
                 Gdx.app.debug(TAG, "Tile placed on wrong, side retrying tile creation, angle between tiles: " + tileAngles + " angle between collisions: " + collisionAngles);
                 createTile(collision, sideLength, point3, point4, lastTile, lastCollision, point1, point2,retries + 1);
                 return;

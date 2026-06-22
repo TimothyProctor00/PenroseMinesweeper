@@ -49,6 +49,8 @@ public class Main implements ApplicationListener {
     private PatternGenerator pg;
     private boolean hideTiles;
 
+    private int shownTiles;
+
     @Override
     public void create() {
         Gdx.app.setLogLevel(Application.LOG_DEBUG);
@@ -69,7 +71,7 @@ public class Main implements ApplicationListener {
 
         pg = new PatternGenerator();
 
-        int amount = 6;
+        int amount = 9;
         
         pg.addLineRow(0, 100, 0, 0, amount, circle);
         pg.addLineRow(36, 100, 0, 0, amount,circle);
@@ -85,7 +87,9 @@ public class Main implements ApplicationListener {
             e.printStackTrace();
         }
 
-        TilePainter.colorByArea(tileSet, Color.SCARLET, ColorFunctions.oklabLinearHue( -0.15f));
+        TilePainter.colorByArea(tileSet, Color.FOREST, ColorFunctions.oklabLinearHue(-0.15f));
+
+        shownTiles = tileSet.size();
         //float[] vertices = { 100f, 100f, 200f, 100f, 200f, 200f, 100f, 200f };
         float[] vertices = { 100f, 100f, 200f, 200f, 100f, 200f };
         //poly = new Tile(vertices, Color.BLUE);
@@ -205,6 +209,30 @@ public class Main implements ApplicationListener {
         if(Gdx.input.isKeyJustPressed(Input.Keys.H)){
             hideTiles = !hideTiles;
         }
+
+        if(Gdx.input.isKeyJustPressed(Input.Keys.M)) {
+            shownTiles++;
+            Math.clamp(shownTiles, 0, tileSet.size());
+            System.out.println(shownTiles);
+        }
+
+        if(Gdx.input.isKeyJustPressed(Input.Keys.N)) {
+            shownTiles--;
+            Math.clamp(shownTiles, 0, tileSet.size());
+            System.out.println(shownTiles);
+        }
+
+        if(Gdx.input.isKeyJustPressed(Input.Keys.B)) {
+            shownTiles += 10;
+            Math.clamp(shownTiles, 0, tileSet.size());
+            System.out.println(shownTiles);
+        }
+
+        if(Gdx.input.isKeyJustPressed(Input.Keys.V)) {
+            shownTiles -= 10;
+            Math.clamp(shownTiles, 0, tileSet.size());
+            System.out.println(shownTiles);
+        }
     }
 
     public void logic() {
@@ -243,10 +271,12 @@ public class Main implements ApplicationListener {
 
         if (tileSet != null && !hideTiles) {
             for (Tile tile : tileSet) {
-                sd.setColor(tile.getColor());
-                sd.filledPolygon(tile.getVertices());
-                sd.setColor(Color.BLACK);
-                sd.polygon(tile.getVertices(), 5, JoinType.SMOOTH);
+                if (tile.hashCode() <= shownTiles) {
+                    sd.setColor(tile.getColor());
+                    sd.filledPolygon(tile.getVertices());
+                    sd.setColor(Color.BLACK);
+                    sd.polygon(tile.getVertices(), 5, JoinType.SMOOTH);
+                }
             }
         }
 

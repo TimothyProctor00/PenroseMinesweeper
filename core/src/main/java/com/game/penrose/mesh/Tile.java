@@ -22,7 +22,7 @@ public class Tile extends Polygon {
     private static final String TAG = Tile.class.getSimpleName();
     private Color color;
     private String id;
-    private int collisionHash;
+    private int hash;
     private boolean mined = false;
     private boolean active = true;
     private ArrayList<Tile> neighbors;
@@ -39,7 +39,7 @@ public class Tile extends Polygon {
         this.color = color;
         //this.id = id;
         this.position = new Vector2(getX(), getY());
-        this.collisionHash = id;
+        this.hash = id;
         this.id = Integer.toString(id);
 
         update();
@@ -458,7 +458,7 @@ public class Tile extends Polygon {
 
     @Override
     public int hashCode() {
-        return collisionHash;
+        return hash;
     }
 
 
