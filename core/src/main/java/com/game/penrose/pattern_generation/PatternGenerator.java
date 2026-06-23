@@ -50,7 +50,7 @@ public class PatternGenerator {
 
     public Set<Line> addLineRow(float angle, float offset, float shift, float disorder, int amount,
             Circle bounds) {
-        Gdx.app.debug(TAG, "adding row of lines: (" + amount + " lines)" + " angle: " + angle + " offset: " + offset
+        Gdx.app.log(TAG, "adding row of lines: (" + amount + " lines)" + " angle: " + angle + " offset: " + offset
                 + " shift: " + shift + " disorder: " + disorder + " bounds: " + bounds);
 
         for (int i = 0; i < amount; i++) {
@@ -82,7 +82,7 @@ public class PatternGenerator {
                     }
             }
         }
-        Gdx.app.debug(TAG, "created " + lineSet.size() + " lines");
+        Gdx.app.log(TAG, "created " + lineSet.size() + " lines");
 
         return lineSet;
     }
@@ -91,7 +91,7 @@ public class PatternGenerator {
 
         Set<Line> lines = new HashSet<>(lineSet);
         Set<Thread> threads = new HashSet<>();
-        Gdx.app.debug(TAG, "colliding " + lines.size() + " lines");
+        Gdx.app.log(TAG, "colliding " + lines.size() + " lines");
 
         lines.removeIf(line -> {
             for (Line line2 : lines) {
@@ -105,6 +105,7 @@ public class PatternGenerator {
                         collision.lines.add(line2);
                         line.collisions.add(collision);
                         line2.collisions.add(collision);
+                        
                         Gdx.app.debug(TAG,
                                 "found collision at: " + collision.position + " between line1: " + line.start + " to "
                                         + line.end + " and line2: " + line2.start + " to " + line2.end);
@@ -125,12 +126,7 @@ public class PatternGenerator {
             return true;
         });
 
-        // do {
-        //     threads.removeIf(thread -> {
-        //         return !thread.isAlive();
-        //     });
-        // } while (!threads.isEmpty());
-        Gdx.app.debug(TAG, "Collision calculations finished, found: " + collisionSet.size() + " collisions");
+        Gdx.app.log(TAG, "Collision calculations finished, found: " + collisionSet.size() + " collisions");
     }
 
     private static <T> T findOrCreateNew(NavigableSet<T> set, T a) {
@@ -171,7 +167,7 @@ public class PatternGenerator {
 
         Gdx.app.debug(TAG, "creating tile for first collision: " + firstCollision.position);
         createTile(firstCollision, 100, Vector2.Zero, Vector2.Zero, null, null, Vector2.Zero, Vector2.Zero,0);
-        Gdx.app.debug(TAG, "tile set created in: " + (System.currentTimeMillis() - t1) + "ms");
+        Gdx.app.log(TAG, "tile set created in: " + (System.currentTimeMillis() - t1) + "ms");
 
         return tiles;
     }
@@ -179,13 +175,13 @@ public class PatternGenerator {
 
     private void createTile(Collision collision, float sideLength, Vector2 point1, Vector2 point2, Tile lastTile, Collision lastCollision, Vector2 point3, Vector2 point4, int retries)
             throws Exception {
-        Gdx.app.debug(TAG, "\n  creating tile for collision: " + collision.position + " with angles: "
+        Gdx.app.log(TAG, "\n  creating tile for collision: " + collision.position + " with angles: "
                 + collision.getAngles().length + " point1: " + point1 + " point2: " + point2);
 
         if (collision.getAngles().length < 4) // this should throw error not return
             return;
         if(retries > 3){
-            Gdx.app.debug(TAG, "too many failed attempts, skipping tile");
+            Gdx.app.log(TAG, "too many failed attempts, skipping tile");
             throw new Exception();
             //return;
         }

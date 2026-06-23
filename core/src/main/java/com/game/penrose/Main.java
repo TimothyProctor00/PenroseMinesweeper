@@ -48,12 +48,19 @@ public class Main implements ApplicationListener {
     private Stage stage;
     private PatternGenerator pg;
     private boolean hideTiles;
+    private Logger logger;
+    private Thread loggingThread;
 
     private int shownTiles;
 
     @Override
     public void create() {
+        logger = new Logger("logs.txt");
+        loggingThread = new Thread(logger);
+        Gdx.app.setApplicationLogger(logger);
         Gdx.app.setLogLevel(Application.LOG_DEBUG);
+        loggingThread.start();
+
         batch = new PolygonSpriteBatch();
         Pixmap pixmap = new Pixmap(1, 1, Format.RGBA8888);
         pixmap.setColor(Color.WHITE);
@@ -71,7 +78,7 @@ public class Main implements ApplicationListener {
 
         pg = new PatternGenerator();
 
-        int amount = 9;
+        int amount = 11;
         
         pg.addLineRow(0, 100, 0, 0, amount, circle);
         pg.addLineRow(36, 100, 0, 0, amount,circle);
@@ -83,7 +90,6 @@ public class Main implements ApplicationListener {
         try {
             tileSet = new TileSet(pg.createTileSet());
         } catch (Exception e) {
-  
             e.printStackTrace();
         }
 
@@ -225,13 +231,14 @@ public class Main implements ApplicationListener {
         if(Gdx.input.isKeyJustPressed(Input.Keys.B)) {
             shownTiles += 10;
             Math.clamp(shownTiles, 0, tileSet.size());
-            System.out.println(shownTiles);
+            //System.out.println(shownTiles);
         }
 
         if(Gdx.input.isKeyJustPressed(Input.Keys.V)) {
             shownTiles -= 10;
             Math.clamp(shownTiles, 0, tileSet.size());
             System.out.println(shownTiles);
+            //Gdx.app.debug("Main", "" + shownTiles);
         }
     }
 

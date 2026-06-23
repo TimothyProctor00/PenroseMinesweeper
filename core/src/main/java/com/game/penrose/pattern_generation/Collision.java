@@ -36,7 +36,7 @@ public class Collision implements Comparable<Collision> {
 
     @Override
     public boolean equals(Object obj) {
-        return position.epsilonEquals(((Collision) obj).position, .0001f);
+        return position.epsilonEquals(((Collision) obj).position, .001f);
     }
 
     @Override
