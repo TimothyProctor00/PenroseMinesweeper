@@ -78,7 +78,7 @@ public class Main implements ApplicationListener {
 
         pg = new PatternGenerator();
 
-        int amount = 19;
+        int amount = 5;
         
         try {
             pg.addLineRow(0, 100, 0, 0, amount, circle);
@@ -94,7 +94,7 @@ public class Main implements ApplicationListener {
         try {
             tileSet = new TileSet(pg.createTileSet());
         } catch (Exception e) {
-            e.printStackTrace();
+            Gdx.app.error("main", "error", e);
         }
 
         TilePainter.colorByArea(tileSet, Color.FOREST, ColorFunctions.oklabLinearHue(-0.15f));
