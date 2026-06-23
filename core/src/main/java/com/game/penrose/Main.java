@@ -78,14 +78,18 @@ public class Main implements ApplicationListener {
 
         pg = new PatternGenerator();
 
-        int amount = 11;
+        int amount = 19;
         
-        pg.addLineRow(0, 100, 0, 0, amount, circle);
-        pg.addLineRow(36, 100, 0, 0, amount,circle);
-        pg.addLineRow(36 * 2 ,100,0,0,amount, circle);
-        pg.addLineRow(36 * 3, 100, 0, 0, amount, circle);
-        pg.addLineRow(36 * 4, 100, 0, 0, amount, circle);
-        pg.colide();
+        try {
+            pg.addLineRow(0, 100, 0, 0, amount, circle);
+            pg.addLineRow(36, 100, 0, 0, amount,circle);
+            pg.addLineRow(36 * 2 ,100,0,0,amount, circle);
+            pg.addLineRow(36 * 3, 100, 0, 0, amount, circle);
+            pg.addLineRow(36 * 4, 100, 0, 0, amount, circle);
+            pg.colide();
+        } catch (Exception e) {
+            Gdx.app.error("main", "error", e);
+        }
 
         try {
             tileSet = new TileSet(pg.createTileSet());

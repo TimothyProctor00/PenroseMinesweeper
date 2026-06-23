@@ -3,8 +3,10 @@ package com.game.penrose.pattern_generation;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.NavigableSet;
 import java.util.Set;
 import java.util.TreeSet;
@@ -67,6 +69,10 @@ public class PatternGenerator {
             if (intersectRayCircle(lineOrigin, lineDirection, bounds, lineStartPoint)
                     && intersectRayCircle(lineOrigin, lineDirection.scl(-1), bounds, lineEndPoint)) {
 
+                //Gdx.app.debug(TAG, "" + (Float.isNaN(lineStartPoint.x)  || Float.isNaN(lineEndPoint.x)));
+                if(lineStartPoint.idt(lineEndPoint) || Float.isNaN(lineStartPoint.x)  || Float.isNaN(lineEndPoint.x)) continue;
+                
+
                 Line line = new Line(new Vector2(lineStartPoint.x, lineStartPoint.y),
                         new Vector2(lineEndPoint.x, lineEndPoint.y), angle);
                 lineSet.add(line);
@@ -87,7 +93,45 @@ public class PatternGenerator {
         return lineSet;
     }
 
-    public void colide() {
+
+
+    private void cullDuplicateCollisions(){
+        Gdx.app.log(TAG, "Looking for duplicate collisions.");
+        int dupsFound = 0;
+
+        for (Line line : lineSet) {
+            Map<Line,Collision> intersectedLines = new HashMap<>();
+            Set<Collision> cols = new HashSet<>(line.collisions);
+
+            for (Collision col : cols) {
+                for (Line line2 : col.lines) {
+                    if(line2 != line){
+
+                        if(!intersectedLines.keySet().contains(line2)) intersectedLines.put(line2, col);
+                        else {
+
+                            var col2 = intersectedLines.get(line2);
+                            Collision removed = null;
+                            if(col2.lines.size() > col.lines.size()){
+                                removed = col;
+                            } else removed = col2;
+
+                            Gdx.app.debug(TAG, "Removing duplicate collision: " + removed.position);
+                            collisionSet.remove(removed);
+                            line.collisions.remove(removed);
+                            line2.collisions.remove(removed);
+                            dupsFound++;
+                        }
+                    }
+                }
+            }
+        }
+
+        Gdx.app.log(TAG, dupsFound + " duplicate collisions found and removed.");
+    }
+
+    public void colide() { //slow at the moment
+        long t1 = System.currentTimeMillis();
 
         Set<Line> lines = new HashSet<>(lineSet);
         Set<Thread> threads = new HashSet<>();
@@ -125,8 +169,9 @@ public class PatternGenerator {
 
             return true;
         });
+        cullDuplicateCollisions();
 
-        Gdx.app.log(TAG, "Collision calculations finished, found: " + collisionSet.size() + " collisions");
+        Gdx.app.log(TAG, "Collision calculations finished, found: " + collisionSet.size() + " collisions (" + (System.currentTimeMillis() - t1) + "ms)");
     }
 
     private static <T> T findOrCreateNew(NavigableSet<T> set, T a) {
@@ -155,8 +200,10 @@ public class PatternGenerator {
             intersection.set(direction).scl(len - (float) Math.sqrt(r2 - dst2)).add(origin);
         }
 
-        return true;
+        return !(intersection.x == Float.NaN || intersection.y == Float.NaN);
     }
+
+
 
     public Collection<Tile> createTileSet() throws Exception {
         Long t1 = System.currentTimeMillis();
