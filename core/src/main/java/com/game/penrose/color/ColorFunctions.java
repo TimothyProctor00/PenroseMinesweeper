@@ -11,7 +11,6 @@ public class ColorFunctions {
             @Override
             public Color[] defineColors(int size, Color baseColor) {
                 float base = ColorTools.fromColor(baseColor);
-                //float r = Math.clamp(range, 0, 1);
 
                 Color[] colors = new Color[size];
                 for (int i = 0; i < size; i++) {
@@ -27,6 +26,23 @@ public class ColorFunctions {
         };
     }
 
+    public static ColorFunction oklabLCH(ChannelFunction lFunct, ChannelFunction cFunct, ChannelFunction hFunct) {
+        return (int size, Color baseColor) -> {
+            float base = ColorTools.fromColor(baseColor);
+            Color[] colors = new Color[size];
+
+            for (int i = 0; i < size; i++) {
+                float hue = hFunct.channelValue(ColorTools.oklabHue(base), i, size);
+                float chroma = cFunct.channelValue(ColorTools.chroma(base), i, size);
+                float lightness = lFunct.channelValue(ColorTools.lightness(base), i, size);
+
+                colors[i] = ColorTools.toColor(new Color(), ColorTools.oklabByHCL(hue, chroma, lightness, 1));
+            }
+
+            return colors;
+        };
+    }
+
     private static float normalize(float value, float upperLimit) {
         float result = value;
         
@@ -37,6 +53,20 @@ public class ColorFunctions {
         }
 
         return result;
+    }
+
+    public static ChannelFunction linear(float range){
+        return (float baseValue, int index, int size) -> {
+            float increment = range / size;
+            float start = normalize(baseValue - range / 2, 1);
+            return normalize(start + increment * index, 1);
+        };
+    }
+
+    public static ChannelFunction constant(){
+        return (float baseValue, int index, int size) -> {
+            return baseValue;
+        };
     }
     
 }

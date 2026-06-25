@@ -10,7 +10,7 @@ import com.game.penrose.mesh.Tile;
 import com.game.penrose.mesh.TileSet;
 
 public class TilePainter {
-    private static String TAG = TilePainter.class.getSimpleName();
+    private static final String TAG = TilePainter.class.getSimpleName();
 
     public static void colorByComparator(TileSet tiles, Color baseColor, ColorFunction colorFunction, Comparator<Tile> comparator) {
         var uniqueTiles = new TreeSet<Tile>(comparator);

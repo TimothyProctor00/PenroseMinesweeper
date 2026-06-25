@@ -78,13 +78,13 @@ public class Main implements ApplicationListener {
 
         pg = new PatternGenerator();
 
-        int amount = 5;
+        int amount = 6;
         
         try {
             pg.addLineRow(0, 100, 0, 0, amount, circle);
             pg.addLineRow(36, 100, 0, 0, amount,circle);
-            pg.addLineRow(36 * 2 ,100,0,0,amount, circle);
-            pg.addLineRow(36 * 3, 100, 0, 0, amount, circle);
+            pg.addLineRow(36 * 2 ,100,50,0,amount, circle);
+            pg.addLineRow(36 * 3, 100, -50, 0, amount, circle);
             pg.addLineRow(36 * 4, 100, 0, 0, amount, circle);
             pg.colide();
         } catch (Exception e) {
@@ -97,7 +97,7 @@ public class Main implements ApplicationListener {
             Gdx.app.error("main", "error", e);
         }
 
-        TilePainter.colorByArea(tileSet, Color.FOREST, ColorFunctions.oklabLinearHue(-0.15f));
+        TilePainter.colorByArea(tileSet, Color.FOREST, ColorFunctions.oklabLCH(ColorFunctions.linear(.25f), ColorFunctions.constant(), ColorFunctions.linear(-.15f)));
 
         shownTiles = tileSet.size();
         //float[] vertices = { 100f, 100f, 200f, 100f, 200f, 200f, 100f, 200f };
