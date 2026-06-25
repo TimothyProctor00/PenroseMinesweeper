@@ -13,6 +13,7 @@ import com.badlogic.gdx.files.FileHandle;
 public class Logger implements ApplicationLogger, Runnable {
     private final FileHandle logFile;
 	private final List<Log> queue = Collections.synchronizedList(new LinkedList<>());
+	private final Thread parentThread;
 
 	protected class Log {
 		protected String message;
@@ -24,9 +25,10 @@ public class Logger implements ApplicationLogger, Runnable {
         }
 	}
 
-    public Logger(String fileName) {
+    public Logger(String fileName, Thread parentThread) {
         logFile = Gdx.files.local(fileName); 
 		logFile.writeString("", false);
+		this.parentThread = parentThread;
     }
 
     @Override
@@ -96,6 +98,8 @@ public class Logger implements ApplicationLogger, Runnable {
 					System.out.println(message);
 					ex.printStackTrace();
 				}
+			} else if(parentThread.getState() == Thread.State.TERMINATED){
+				System.exit(200);
 			}
 		}
 	}

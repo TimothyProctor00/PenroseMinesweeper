@@ -55,7 +55,7 @@ public class Main implements ApplicationListener {
 
     @Override
     public void create() {
-        logger = new Logger("logs.txt");
+        logger = new Logger("logs.txt", Thread.currentThread());
         loggingThread = new Thread(logger);
         Gdx.app.setApplicationLogger(logger);
         Gdx.app.setLogLevel(Application.LOG_DEBUG);
