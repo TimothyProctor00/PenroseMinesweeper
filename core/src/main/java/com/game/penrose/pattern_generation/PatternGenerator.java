@@ -1,5 +1,6 @@
 package com.game.penrose.pattern_generation;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
@@ -10,6 +11,7 @@ import java.util.Map;
 import java.util.NavigableSet;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Stream;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
@@ -130,7 +132,7 @@ public class PatternGenerator {
         Gdx.app.log(TAG, dupsFound + " duplicate collisions found and removed.");
     }
 
-    public void colide() { //slow at the moment
+    public void colide() { // TODO create thread dispatcher class that manages and limits number of threads
         long t1 = System.currentTimeMillis();
 
         Set<Line> lines = new HashSet<>(lineSet);
@@ -139,7 +141,7 @@ public class PatternGenerator {
 
         lines.removeIf(line -> {
             for (Line line2 : lines) {
-                Thread thread = new Thread(() -> {
+                // Thread thread = new Thread(() -> {
                     Vector2 intersection = new Vector2();
 
                     if (Intersector.intersectSegments(line.start, line.end, line2.start, line2.end, intersection)) {
@@ -153,25 +155,69 @@ public class PatternGenerator {
                         Gdx.app.debug(TAG,
                                 "found collision at: " + collision.position + " between line1: " + line.start + " to "
                                         + line.end + " and line2: " + line2.start + " to " + line2.end);
-                        Gdx.app.debug(TAG, "line1 collisions: " + line.collisions.size() + " line2 collisions: "
-                                + line2.collisions.size() + " collision lines: " + collision.lines.size());
+                        // Gdx.app.debug(TAG, "line1 collisions: " + line.collisions.size() + " line2 collisions: "
+                        //         + line2.collisions.size() + " collision lines: " + collision.lines.size());
 
                     } 
-                });
-                thread.start();
-                threads.add(thread);
+                // });
+                // thread.start();
+                // threads.add(thread);
             }
-            do {
-                threads.removeIf(thread -> {
-                    return !thread.isAlive();
-                });
-            } while (!threads.isEmpty());
+            // do {
+            //     threads.removeIf(thread -> {
+            //         return !thread.isAlive();
+            //     });
+            // } while (!threads.isEmpty());
+            
 
             return true;
         });
         cullDuplicateCollisions();
 
         Gdx.app.log(TAG, "Collision calculations finished, found: " + collisionSet.size() + " collisions (" + (System.currentTimeMillis() - t1) + "ms)");
+    }
+
+    public boolean constrain(int lower, int upper) {
+        if(collisionSet.size() < lower) return false;
+        if(collisionSet.size() <= upper) return true;
+        long t1 = System.currentTimeMillis();
+        int initialSize = collisionSet.size();
+        Gdx.app.log(TAG, "Constraining number of collisions to " + upper + " (currently " + initialSize + ")");
+
+         //.sorted((Collision o1,Collision o2) -> {
+        //     Float dst1 = Math.abs(o1.position.dst2(0, 0));
+        //     Float dst2 = Math.abs(o2.position.dst2(0, 0));
+
+        //     return dst2.compareTo(dst1);
+        // });
+        do { 
+            Stream<Collision> stream = collisionSet.parallelStream();
+            var removeList = Collections.synchronizedList(new ArrayList<Collision>());
+            stream.forEach((Collision col) -> {
+                boolean edgeCol = true;
+                for (Line line : col.lines) {
+                    if(line.collisions.first() != col && line.collisions.last() != col) edgeCol = false;
+                }
+    
+                if(edgeCol){
+                    for (Line line : col.lines) {
+                        line.collisions.remove(col);
+                    }
+                    removeList.add(col);
+                }
+            });
+            //collisionSet.removeAll(removeList);
+            removeList.forEach((Collision col) -> {
+                if(collisionSet.size() > upper){
+                    collisionSet.remove(col);
+                }
+            });
+
+        } while (collisionSet.size() > upper);
+
+        Gdx.app.log(TAG, "Removed " + (initialSize - collisionSet.size()) + " collisions, number of collisions is now " + collisionSet.size() + " (" + (System.currentTimeMillis() - t1) + "ms)");
+
+        return true;
     }
 
     private static <T> T findOrCreateNew(NavigableSet<T> set, T a) {

@@ -67,6 +67,7 @@ public class Main implements ApplicationListener {
         pixmap.drawPixel(0, 0);
         texture = new Texture(pixmap);
         pixmap.dispose();
+        
         TextureRegion region = new TextureRegion(texture, 0, 0, 1, 1);
         sd = new ShapeDrawer(batch, region);
         camera = new OrthographicCamera();
@@ -78,26 +79,29 @@ public class Main implements ApplicationListener {
 
         pg = new PatternGenerator();
 
-        int amount = 6;
-        
+        int amount = 7;
+        float disorder = 0;
         try {
-            pg.addLineRow(0, 100, 0, 0, amount, circle);
-            pg.addLineRow(36, 100, 0, 0, amount,circle);
-            pg.addLineRow(36 * 2 ,100,50,0,amount, circle);
-            pg.addLineRow(36 * 3, 100, -50, 0, amount, circle);
-            pg.addLineRow(36 * 4, 100, 0, 0, amount, circle);
+            pg.addLineRow(0, 100, 50, disorder, amount, circle);
+            pg.addLineRow(36, 100, 0, disorder, amount,circle);
+            pg.addLineRow(36 * 2 ,100,50,disorder,amount, circle);
+            pg.addLineRow(36 * 3, 100, -50, disorder, amount, circle);
+            pg.addLineRow(36 * 4, 100, 0, disorder, amount, circle);
             pg.colide();
+
+            pg.constrain(150, 500);
         } catch (Exception e) {
             Gdx.app.error("main", "error", e);
-        }
 
+        }
+        
         try {
             tileSet = new TileSet(pg.createTileSet());
         } catch (Exception e) {
             Gdx.app.error("main", "error", e);
         }
 
-        TilePainter.colorByArea(tileSet, Color.FOREST, ColorFunctions.oklabLCH(ColorFunctions.linear(.25f), ColorFunctions.constant(), ColorFunctions.linear(-.15f)));
+        TilePainter.colorByArea(tileSet, Color.FOREST, ColorFunctions.oklabLCH(ColorFunctions.linear(.25f), ColorFunctions.linear(.5f), ColorFunctions.linear(-.15f)));
 
         shownTiles = tileSet.size();
         //float[] vertices = { 100f, 100f, 200f, 100f, 200f, 200f, 100f, 200f };
