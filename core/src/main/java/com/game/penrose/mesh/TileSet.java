@@ -24,12 +24,12 @@ public class TileSet extends HashSet<Tile> {
 
     public TilePalette palette;
 
-    public TileSet(Vector2 position) {
-        super();
+    // public TileSet(Vector2 position) {
+    //     super();
 
-        TAG = TAG + " " + this.hashCode();
-        update();
-    }
+    //     TAG = TAG + " " + this.hashCode();
+    //     update();
+    // }
 
     public TileSet(Collection<Tile> c) {
         super(c);
