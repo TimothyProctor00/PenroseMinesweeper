@@ -462,6 +462,11 @@ public class Tile extends Polygon {
         this.active = active;
     }
 
+    public boolean toggleActive(){
+        this.active = !this.active;
+        return this.active;
+    }
+
     public boolean isMined() {
         return mined;
     }

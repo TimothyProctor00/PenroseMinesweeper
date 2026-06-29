@@ -14,6 +14,7 @@ import com.badlogic.gdx.graphics.g2d.PolygonSpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Circle;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
@@ -37,7 +38,7 @@ public class Main implements ApplicationListener {
     ShapeDrawer sd;
     // Batch batch;
     private Texture texture;
-    //private ExtendViewport viewport;
+    // private ExtendViewport viewport;
     private FitViewport viewport;
     private PolygonSpriteBatch batch;
     Tile poly;
@@ -67,11 +68,11 @@ public class Main implements ApplicationListener {
         pixmap.drawPixel(0, 0);
         texture = new Texture(pixmap);
         pixmap.dispose();
-        
+
         TextureRegion region = new TextureRegion(texture, 0, 0, 1, 1);
         sd = new ShapeDrawer(batch, region);
         camera = new OrthographicCamera();
-        //viewport = new ExtendViewport(640, 480, camera);
+        // viewport = new ExtendViewport(640, 480, camera);
         viewport = new FitViewport(640, 480, camera);
         hideTiles = false;
 
@@ -83,8 +84,8 @@ public class Main implements ApplicationListener {
         float disorder = 0;
         try {
             pg.addLineRow(0, 100, 50, disorder, amount, circle);
-            pg.addLineRow(36, 100, 0, disorder, amount,circle);
-            pg.addLineRow(36 * 2 ,100,50,disorder,amount, circle);
+            pg.addLineRow(36, 100, 0, disorder, amount, circle);
+            pg.addLineRow(36 * 2, 100, 50, disorder, amount, circle);
             pg.addLineRow(36 * 3, 100, -50, disorder, amount, circle);
             pg.addLineRow(36 * 4, 100, 0, disorder, amount, circle);
             pg.colide();
@@ -94,32 +95,34 @@ public class Main implements ApplicationListener {
             Gdx.app.error("main", "error", e);
 
         }
-        
+
         try {
             tileSet = new TileSet(pg.createTileSet());
         } catch (Exception e) {
             Gdx.app.error("main", "error", e);
         }
 
-        TilePainter.colorByArea(tileSet, Color.FOREST, ColorFunctions.oklabLCH(ColorFunctions.linear(.25f), ColorFunctions.linear(.5f), ColorFunctions.linear(-.15f)));
+        TilePainter.colorByArea(tileSet, Color.FOREST, ColorFunctions.oklabLCH(ColorFunctions.linear(.25f),
+                ColorFunctions.linear(.5f), ColorFunctions.linear(-.15f)));
 
         shownTiles = tileSet.size();
-        //float[] vertices = { 100f, 100f, 200f, 100f, 200f, 200f, 100f, 200f };
+        // float[] vertices = { 100f, 100f, 200f, 100f, 200f, 200f, 100f, 200f };
         float[] vertices = { 100f, 100f, 200f, 200f, 100f, 200f };
-        //poly = new Tile(vertices, Color.BLUE);
+        // poly = new Tile(vertices, Color.BLUE);
         // tile = new Tile(vertices);
         meshLoader = new MeshLoader();
 
         // try {
-        //     //tileSet = meshLoader.loadFromSVG(new File("C:\\git repots\\PenroseMinesweeper\\assets\\9vjqJqzS"));
-        //     tileSet = meshLoader.loadFromSVG(new File("C:\\git repots\\PenroseMinesweeper\\assets\\9vjqJqzS.svg"));
-        //     meshLoader.saveToSVG(tileSet, new File("C:\\git repots\\PenroseMinesweeper\\assets", "save_to_svg_test"));
+        // //tileSet = meshLoader.loadFromSVG(new File("C:\\git
+        // repots\\PenroseMinesweeper\\assets\\9vjqJqzS"));
+        // tileSet = meshLoader.loadFromSVG(new File("C:\\git
+        // repots\\PenroseMinesweeper\\assets\\9vjqJqzS.svg"));
+        // meshLoader.saveToSVG(tileSet, new File("C:\\git
+        // repots\\PenroseMinesweeper\\assets", "save_to_svg_test"));
         // } catch (Exception e) {
-        //     // TODO Auto-generated catch block
-        //     e.printStackTrace();
+        // // TODO Auto-generated catch block
+        // e.printStackTrace();
         // }
-
-        
 
     }
 
@@ -152,102 +155,136 @@ public class Main implements ApplicationListener {
                 float scrollSpeedMult = 100;
 
                 viewport.setWorldSize(
-                    viewport.getWorldWidth() + amountY * scrollSpeedMult,
-                    viewport.getWorldHeight() + amountY * scrollSpeedMult
-                );
+                        viewport.getWorldWidth() + amountY * scrollSpeedMult,
+                        viewport.getWorldHeight() + amountY * scrollSpeedMult);
 
                 viewport.apply();
-                return true; 
+                return true;
             }
-            
+
             @Override
             public boolean keyDown(int keycode) {
                 return true;
             }
+
+            @Override
+            public boolean touchDown(int screenX, int screenY, int pointer, int button) {
+                if (button == Input.Buttons.LEFT) {
+                    Vector3 worldCoordinates = new Vector3(Gdx.input.getX(), Gdx.input.getY(), 0);
+                    viewport.unproject(worldCoordinates);
+                    Vector2 mousePos = new Vector2(worldCoordinates.x, worldCoordinates.y);
+                    Gdx.app.debug("main", "clicked:" + mousePos);
+
+                    var clickedTile = tileSet.findTileAtPoint(mousePos);
+                    if (clickedTile != null) {
+                        clickedTile.toggleActive();
+                        Gdx.app.debug("main",
+                                "Clicked tile: " + clickedTile + " set active to " + clickedTile.isActive());
+                    }
+                    return true;
+                }
+
+                return false;
+            }
+
         });
 
         int moveSpeedMult = 10;
         float rotationSpeed = 1f;
         float scaleSpeed = .001f;
 
-        //move camera
-        if(Gdx.input.isKeyPressed(Input.Keys.W))
+        // move camera
+        if (Gdx.input.isKeyPressed(Input.Keys.W))
             camera.translate(0, moveSpeedMult);
 
-        if(Gdx.input.isKeyPressed(Input.Keys.A))
+        if (Gdx.input.isKeyPressed(Input.Keys.A))
             camera.translate(-1 * moveSpeedMult, 0);
 
-        if(Gdx.input.isKeyPressed(Input.Keys.S))
+        if (Gdx.input.isKeyPressed(Input.Keys.S))
             camera.translate(0, -1 * moveSpeedMult);
 
-        if(Gdx.input.isKeyPressed(Input.Keys.D))
+        if (Gdx.input.isKeyPressed(Input.Keys.D))
             camera.translate(moveSpeedMult, 0);
 
-        //tranlate tile
-        if(Gdx.input.isKeyPressed(Input.Keys.RIGHT)){
-            //tileSet.translate(new Vector2(moveSpeedMult, 0));
+        // tranlate tile
+        if (Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
+            // tileSet.translate(new Vector2(moveSpeedMult, 0));
         }
 
-        if(Gdx.input.isKeyPressed(Input.Keys.LEFT)){
-            //tileSet.translate(new Vector2(-1 * moveSpeedMult, 0));
+        if (Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
+            // tileSet.translate(new Vector2(-1 * moveSpeedMult, 0));
         }
 
-        if(Gdx.input.isKeyPressed(Input.Keys.UP)){
-            //tileSet.translate(new Vector2(0, moveSpeedMult));
+        if (Gdx.input.isKeyPressed(Input.Keys.UP)) {
+            // tileSet.translate(new Vector2(0, moveSpeedMult));
         }
-        if(Gdx.input.isKeyPressed(Input.Keys.DOWN)){
+        if (Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
             tileSet.translate(new Vector2(0, -1 * moveSpeedMult));
         }
 
-        //rotate tile
-        if(Gdx.input.isKeyPressed(Input.Keys.RIGHT_BRACKET)){
-            //tileSet.rotate(-1*rotationSpeed);
-            //poly.rotate(-1*rotationSpeed);
+        // rotate tile
+        if (Gdx.input.isKeyPressed(Input.Keys.RIGHT_BRACKET)) {
+            // tileSet.rotate(-1*rotationSpeed);
+            // poly.rotate(-1*rotationSpeed);
         }
 
-        if(Gdx.input.isKeyPressed(Input.Keys.LEFT_BRACKET)){
-            //tileSet.rotate(rotationSpeed);
-            //poly.rotate(rotationSpeed);
+        if (Gdx.input.isKeyPressed(Input.Keys.LEFT_BRACKET)) {
+            // tileSet.rotate(rotationSpeed);
+            // poly.rotate(rotationSpeed);
         }
 
-        //scale tile
-        if(Gdx.input.isKeyPressed(Input.Keys.EQUALS)){
-            //tileSet.scale(scaleSpeed);
-            //poly.scale(scaleSpeed);
+        // scale tile
+        if (Gdx.input.isKeyPressed(Input.Keys.EQUALS)) {
+            // tileSet.scale(scaleSpeed);
+            // poly.scale(scaleSpeed);
         }
-        if(Gdx.input.isKeyPressed(Input.Keys.MINUS)){
-            //tileSet.scale(-1*scaleSpeed);
-            //poly.scale(-1 * scaleSpeed);
+        if (Gdx.input.isKeyPressed(Input.Keys.MINUS)) {
+            // tileSet.scale(-1*scaleSpeed);
+            // poly.scale(-1 * scaleSpeed);
         }
 
-        if(Gdx.input.isKeyJustPressed(Input.Keys.H)){
+        if (Gdx.input.isKeyJustPressed(Input.Keys.H)) {
             hideTiles = !hideTiles;
         }
 
-        if(Gdx.input.isKeyJustPressed(Input.Keys.M)) {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.M)) {
             shownTiles++;
             Math.clamp(shownTiles, 0, tileSet.size());
             System.out.println(shownTiles);
         }
 
-        if(Gdx.input.isKeyJustPressed(Input.Keys.N)) {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.N)) {
             shownTiles--;
             Math.clamp(shownTiles, 0, tileSet.size());
             System.out.println(shownTiles);
         }
 
-        if(Gdx.input.isKeyJustPressed(Input.Keys.B)) {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.B)) {
             shownTiles += 10;
             Math.clamp(shownTiles, 0, tileSet.size());
-            //System.out.println(shownTiles);
+            // System.out.println(shownTiles);
         }
 
-        if(Gdx.input.isKeyJustPressed(Input.Keys.V)) {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.V)) {
             shownTiles -= 10;
             Math.clamp(shownTiles, 0, tileSet.size());
             System.out.println(shownTiles);
-            //Gdx.app.debug("Main", "" + shownTiles);
+            // Gdx.app.debug("Main", "" + shownTiles);
         }
+
+        if (Gdx.input.isKeyJustPressed(Input.Buttons.LEFT)) {
+            Vector3 worldCoordinates = new Vector3(Gdx.input.getX(), Gdx.input.getY(), 0);
+            camera.unproject(worldCoordinates);
+            Vector2 mousePos = new Vector2(worldCoordinates.x, worldCoordinates.y);
+            Gdx.app.debug("main", "clicked:" + mousePos);
+
+            var clickedTile = tileSet.findTileAtPoint(mousePos);
+            if (clickedTile != null) {
+                clickedTile.toggleActive();
+                Gdx.app.debug("main", "Clicked tile: " + clickedTile + " set active to " + clickedTile.isActive());
+            }
+        }
+
     }
 
     public void logic() {
@@ -264,12 +301,10 @@ public class Main implements ApplicationListener {
         batch.setProjectionMatrix(viewport.getCamera().combined);
         batch.begin();
 
-        
-
-        //sd.setColor(Color.WHITE);
-        //sd.polygon(tileSet.boundary, 20, JoinType.SMOOTH);
+        // sd.setColor(Color.WHITE);
+        // sd.polygon(tileSet.boundary, 20, JoinType.SMOOTH);
         sd.setColor(Color.BLACK);
-        sd.circle(0, 0, 500,50);
+        sd.circle(0, 0, 500, 50);
 
         for (Line line : pg.getLineSet()) {
             sd.setColor(Color.BLACK);
@@ -287,7 +322,11 @@ public class Main implements ApplicationListener {
         if (tileSet != null && !hideTiles) {
             for (Tile tile : tileSet) {
                 if (tile.hashCode() <= shownTiles) {
-                    sd.setColor(tile.getColor());
+                    if (tile.isActive()) {
+                        sd.setColor(tile.getColor());
+                    } else
+                        sd.setColor(Color.WHITE);
+
                     sd.filledPolygon(tile.getVertices());
                     sd.setColor(Color.BLACK);
                     sd.polygon(tile.getVertices(), 5, JoinType.SMOOTH);
@@ -300,7 +339,6 @@ public class Main implements ApplicationListener {
         // sd.filledCircle(poly.getX(), poly.getY(), 10);
         // sd.setColor(Color.BLUE);
         // sd.filledCircle(poly.getOriginX(), poly.getOriginY(), 10);
-
 
         batch.end();
     }

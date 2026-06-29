@@ -1,45 +1,59 @@
 package com.game.penrose.mesh;
 
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.function.Predicate;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.math.Vector2;
 
 public class TileGrid implements Collection<Tile> {
     private final HashMap<Sector, HashSet<Tile>> table = new HashMap<>();
     private final float GRID_SIZE = 200;
     private int size = 0;
+    private final String TAG = TileGrid.class.getSimpleName();
 
     protected class Sector {
         protected final Integer[] position;
 
         protected Sector(float x, float y) {
-            this.position = new Integer[] {(int) Math.floor(x / GRID_SIZE), (int) Math.floor(y / GRID_SIZE)};
+            this.position = new Integer[] { (int) Math.floor(x / GRID_SIZE), (int) Math.floor(y / GRID_SIZE) };
         }
 
-        protected Sector(int x, int y){
-            this.position = new Integer[] {x,y};
+        protected Sector(int x, int y) {
+            this.position = new Integer[] { x, y };
         }
 
         @Override
-        public int hashCode(){
-            return Arrays.deepHashCode(position);
+        public int hashCode() {
+            final int prime = 31;
+            int result = 1;
+            result = prime * result + position[0];
+            result = prime * result + position[1];
+            return result;
         }
 
         @Override
         public boolean equals(Object obj) {
-            if(obj.getClass() != this.getClass()) return false;
-            return super.equals(obj);
+            if (obj.getClass() != Sector.class)
+                return false;
+            return Objects.equals(((Sector) obj).position[0], this.position[0]) && Objects.equals(((Sector) obj).position[1], this.position[1]);
         }
+
+        @Override
+        public String toString() {
+            return "[" + position[0] + ", " + position[1] + "]: " + hashCode();
+        }
+
     }
 
-    public TileGrid(Collection<? extends Tile> c){
+    public TileGrid(Collection<? extends Tile> c) {
         addAll(c);
+        Gdx.app.debug(TAG, "Initialized TileGrid with " + size() + " tiles in " + table.size() + " sectors.");
     }
 
     public TileGrid() {
@@ -51,21 +65,25 @@ public class TileGrid implements Collection<Tile> {
         boolean result;
 
         if (table.containsKey(sector)) {
+            //Gdx.app.debug(TAG, "Adding tile to existing sector: " + sector);
             result = table.get(sector).add(tile);
         } else {
+            //Gdx.app.debug(TAG, "Adding tile to new sector: " + sector);
             HashSet<Tile> subset = new HashSet<>();
             result = subset.add(tile);
             table.put(sector, subset);
         }
 
-        if(result) size++;
+        if (result)
+            size++;
         return result;
     }
 
-    protected boolean addSubset(Sector sector, HashSet<Tile> subset){
-        if(table.containsKey(sector)) return false;
+    protected boolean addSubset(Sector sector, HashSet<Tile> subset) {
+        if (table.containsKey(sector))
+            return false;
         table.put(sector, subset);
-
+        this.size += subset.size();
         return true;
     }
 
@@ -73,18 +91,21 @@ public class TileGrid implements Collection<Tile> {
         return new Sector(pos.x, pos.y);
     }
 
-    public TileGrid getSearchSpace(Vector2 pos, int size){
+    public TileGrid getSearchSpace(Vector2 pos, int size) {
 
         Sector centerSector = new Sector(pos.x, pos.y);
-        int[] centerPos = new int[] {centerSector.position[0],centerSector.position[1]};
+        int[] centerPos = new int[] { centerSector.position[0], centerSector.position[1] };
         TileGrid searchSpace = new TileGrid();
+        Gdx.app.debug(TAG,"getting searchspace for pos: " + pos + " with size: " + size + " center sector: " + centerSector);
 
         for (int i = centerPos[0] - size; i <= centerPos[0] + size; i++) {
-            for (int j = centerPos[1] + size; j <= centerPos[1] + size; j++) {
+            for (int j = centerPos[1] - size; j <= centerPos[1] + size; j++) {
                 var sector = new Sector(i, j);
                 HashSet<Tile> subset = table.get(sector);
+
                 if (subset != null) {
-                    searchSpace.addSubset(sector,subset);
+                    //Gdx.app.debug(TAG, "Adding subset (" + subset.size() + ") at sector: " + sector);
+                    searchSpace.addSubset(sector, subset);
                 }
             }
         }
@@ -96,7 +117,7 @@ public class TileGrid implements Collection<Tile> {
     public int size() {
         // int size = 0;
         // for (var subset : table.entrySet()) {
-        //     size += subset.getValue().size();
+        // size += subset.getValue().size();
         // }
         return size;
     }
@@ -108,7 +129,8 @@ public class TileGrid implements Collection<Tile> {
 
     @Override
     public boolean contains(Object o) {
-        if(o.getClass() != this.getClass()) return false;
+        if (o.getClass() != this.getClass())
+            return false;
         return table.get(getSectorKey(((Tile) o).getCenter())).contains(o);
     }
 
@@ -126,7 +148,8 @@ public class TileGrid implements Collection<Tile> {
 
             @Override
             public Tile next() {
-                if (tileIterator == null || !tileIterator.hasNext()) tileIterator = subsetIterator.next().getValue().iterator();
+                if (tileIterator == null || !tileIterator.hasNext())
+                    tileIterator = subsetIterator.next().getValue().iterator();
                 return tileIterator.next();
             }
 
@@ -148,11 +171,13 @@ public class TileGrid implements Collection<Tile> {
 
     @Override
     public boolean remove(Object o) {
-        if(o.getClass() != this.getClass()) return false;
-        if(table.get(getSectorKey(((Tile) o).getCenter())).remove(o)) {
+        if (o.getClass() != this.getClass())
+            return false;
+        if (table.get(getSectorKey(((Tile) o).getCenter())).remove(o)) {
             size--;
             return true;
-        } return false;
+        }
+        return false;
     }
 
     @Override

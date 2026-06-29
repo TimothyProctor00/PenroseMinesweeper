@@ -300,10 +300,15 @@ public class TileSet extends TileGrid {
     }
 
     public Tile findTileAtPoint(Vector2 point) {
-        for (Tile tile : this.getSearchSpace(point, 1)) {
-            if (tile.contains(point))
+        long t1 = System.currentTimeMillis();
+        var searchSpace = this.getSearchSpace(point, 1);
+        for (Tile tile : searchSpace) {
+            if (tile.contains(point)){
+                Gdx.app.debug(TAG, "found tile in " + (System.currentTimeMillis() - t1) + "ms");
                 return tile;
+            }
         }
+        Gdx.app.debug(TAG, "tile not found (" + (System.currentTimeMillis() - t1) + "ms) searched " + searchSpace.size() + " tiles");
         return null;
     }
 
