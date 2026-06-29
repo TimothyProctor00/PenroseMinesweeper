@@ -2,7 +2,6 @@ package com.game.penrose.mesh;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashSet;
 import java.util.LinkedHashSet;
 
 import com.badlogic.gdx.Gdx;
@@ -12,15 +11,15 @@ import com.badlogic.gdx.math.Vector2;
 import com.game.penrose.color.TilePalette;
 import com.game.penrose.helpers.Helper;
 
-public class TileSet extends HashSet<Tile> {
+public class TileSet extends TileGrid {
 
     private String TAG = TileSet.class.getSimpleName();
-    Vector2 position;
+    private Vector2 position;
 
     public Polygon boundary;
-    private LinkedHashSet<Vector2> boundaryPoints = new LinkedHashSet<>();
-    private LinkedHashSet<Tile> boundaryTiles = new LinkedHashSet<>();
-    private LinkedHashSet<Vector2> sortedBoundaryPoints = new LinkedHashSet<>();
+    private final LinkedHashSet<Vector2> boundaryPoints = new LinkedHashSet<>();
+    private final LinkedHashSet<Tile> boundaryTiles = new LinkedHashSet<>();
+    private final LinkedHashSet<Vector2> sortedBoundaryPoints = new LinkedHashSet<>();
 
     public TilePalette palette;
 
@@ -59,22 +58,19 @@ public class TileSet extends HashSet<Tile> {
             int numOfBoundaryPoints = 0;
 
             // System.out.println(" tile:");
-            for (int i = 0; i < points.length; i++) {
+            for (Vector2 point : points) {
                 // System.out.println(" " + points[i]);
                 boolean isBoundary = false;
-
                 for (int j = 0; j < testAngles; j++) {
-                    Vector2 startPoint = new Vector2(points[i].x + 1, points[i].y);
-                    Vector2 testPoint = startPoint.rotateAroundDeg(points[i], j * 360 / testAngles);
-
+                    Vector2 startPoint = new Vector2(point.x + 1, point.y);
+                    Vector2 testPoint = startPoint.rotateAroundDeg(point, j * 360 / testAngles);
                     Tile tileFound = findTileAtPoint(testPoint);
                     if (tileFound == null) {
                         isBoundary = true;
                     }
                 }
-
                 if (isBoundary) {
-                    boundaryPoints.add(points[i]);
+                    boundaryPoints.add(point);
                     numOfBoundaryPoints++;
                 }
             }
@@ -304,7 +300,7 @@ public class TileSet extends HashSet<Tile> {
     }
 
     public Tile findTileAtPoint(Vector2 point) {
-        for (Tile tile : this) {
+        for (Tile tile : this.getSearchSpace(point, 1)) {
             if (tile.contains(point))
                 return tile;
         }
