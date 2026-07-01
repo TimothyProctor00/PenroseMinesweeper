@@ -5,16 +5,22 @@ import java.util.Set;
 import java.util.TreeSet;
 
 import com.badlogic.gdx.math.Vector2;
+import com.game.penrose.helpers.Helper;
 
 public class Collision implements Comparable<Collision> {
     // public String id;
+    private final float EPSILON = .0001f;
     public Vector2 position;
     private static final String TAG = Collision.class.getSimpleName();
     public Set<Line> lines = new HashSet<>();
 
     public Collision(Vector2 position) {
         // this.id = id;
+        //float x = (float) Math.round(position.x * 1000) / 1000f;
+
         this.position = new Vector2((float) Math.round(position.x * 1000) / 1000f,(float) Math.round(position.y * 1000) / 1000f);
+        //EPSILON = Math.ulp(position.x > position.y ? position.x : position.y) * 1;
+        //this.position = position.cpy();
         // this.rays.add(currentRay);
     }
 
@@ -36,12 +42,12 @@ public class Collision implements Comparable<Collision> {
 
     @Override
     public boolean equals(Object obj) {
-        return position.epsilonEquals(((Collision) obj).position, .0001f);
+        return position.epsilonEquals(((Collision) obj).position, EPSILON);
     }
 
     @Override
     public int hashCode() {
-        return position.hashCode();
+        return Helper.roundVector(position.cpy(), EPSILON).hashCode();
     }
 
     @Override

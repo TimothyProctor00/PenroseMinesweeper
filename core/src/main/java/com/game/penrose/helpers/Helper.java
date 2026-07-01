@@ -123,4 +123,12 @@ public abstract class Helper {
         return new Vector2(MathUtils.cosDeg(angle), MathUtils.sinDeg(angle));
     }
 
+    public static Vector2 roundVector(Vector2 vector, float epsilon){
+        float precision = 1 / epsilon;
+        float x = (float) Math.round(vector.x * precision) / precision;
+        float y = (float) Math.round(vector.y * precision) / precision;
+
+        return vector.set(x, y);
+    }
+
 }

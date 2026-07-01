@@ -51,6 +51,7 @@ public class Main implements ApplicationListener {
     private boolean hideTiles;
     private Logger logger;
     private Thread loggingThread;
+    private Circle circle;
 
     private int shownTiles;
 
@@ -76,30 +77,38 @@ public class Main implements ApplicationListener {
         viewport = new FitViewport(640, 480, camera);
         hideTiles = false;
 
-        Circle circle = new Circle(new Vector2(0, 0), 1000);
+        circle = new Circle(new Vector2(0, 0), 1000);
+        var circle2 = new Circle(new Vector2(0, 0), 800);
 
         pg = new PatternGenerator();
 
-        int amount = 7;
+        int amount = 8;
         float disorder = 0;
+        float offset = 100;
         try {
-            pg.addLineRow(0, 100, 50, disorder, amount, circle);
-            pg.addLineRow(36, 100, 0, disorder, amount, circle);
-            pg.addLineRow(36 * 2, 100, 50, disorder, amount, circle);
-            pg.addLineRow(36 * 3, 100, -50, disorder, amount, circle);
-            pg.addLineRow(36 * 4, 100, 0, disorder, amount, circle);
+            pg.addLineGrid( 10, 0, offset, disorder, amount, circle);
+            //pg.addLineGrid(5, 40, offset, disorder, 2, circle);
             pg.colide();
 
-            pg.constrain(150, 500);
+            pg.constrain(150, 1000);
         } catch (Exception e) {
-            Gdx.app.error("main", "error", e);
-
+            Gdx.app.log("main", "error", e);
+            // try {
+            //     e.printStackTrace(new PrintWriter(Gdx.files.local("exc.txt").file()));
+            // } catch (FileNotFoundException e1) {
+            //     e1.printStackTrace();
+            // }
         }
 
         try {
             tileSet = new TileSet(pg.createTileSet());
         } catch (Exception e) {
-            Gdx.app.error("main", "error", e);
+            Gdx.app.log("main", "error", e);
+            // try {
+            //     e.printStackTrace(new PrintWriter(Gdx.files.local("exc.txt").file()));
+            // } catch (FileNotFoundException e1) {
+            //     e1.printStackTrace();
+            // }
         }
 
         TilePainter.colorByArea(tileSet, Color.FOREST, ColorFunctions.oklabLCH(ColorFunctions.linear(.25f),
@@ -179,7 +188,7 @@ public class Main implements ApplicationListener {
                     if (clickedTile != null) {
                         clickedTile.toggleActive();
                         Gdx.app.debug("main",
-                                "Clicked tile: " + clickedTile + " set active to " + clickedTile.isActive());
+                                "Clicked tile: " + clickedTile + " area: " + clickedTile.area() + ", set active to " + clickedTile.isActive());
                     }
                     return true;
                 }
@@ -292,28 +301,23 @@ public class Main implements ApplicationListener {
     }
 
     public void draw() {
-        ScreenUtils.clear(Color.GRAY);
-
-        // Gdx.gl.glBlendEquation( GL20.GL_FUNC_ADD );
-        // Gdx.gl.glBlendFunc( GL20.GL_SRC_ALPHA, GL20.GL_ONE );
+        ScreenUtils.clear(Color.BLACK);
 
         viewport.apply();
         batch.setProjectionMatrix(viewport.getCamera().combined);
         batch.begin();
 
-        // sd.setColor(Color.WHITE);
-        // sd.polygon(tileSet.boundary, 20, JoinType.SMOOTH);
-        sd.setColor(Color.BLACK);
-        sd.circle(0, 0, 500, 50);
+        sd.setColor(Color.WHITE);
+        sd.circle(0, 0, circle.radius, 50);
 
         for (Line line : pg.getLineSet()) {
-            sd.setColor(Color.BLACK);
+            sd.setColor(Color.WHITE);
             sd.line(line.start, line.end, 10);
         }
 
         for (Collision collision : pg.getCollisions()) {
             sd.setColor(Color.RED);
-            sd.filledCircle(collision.position, 10);
+            sd.filledCircle(collision.position, 2);
         }
 
         sd.setColor(Color.BLUE);
@@ -333,12 +337,6 @@ public class Main implements ApplicationListener {
                 }
             }
         }
-
-        // sd.setColor(Color.RED);
-        // sd.filledPolygon(poly.getTransformedVertices());
-        // sd.filledCircle(poly.getX(), poly.getY(), 10);
-        // sd.setColor(Color.BLUE);
-        // sd.filledCircle(poly.getOriginX(), poly.getOriginY(), 10);
 
         batch.end();
     }

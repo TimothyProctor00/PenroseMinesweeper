@@ -32,7 +32,11 @@ public class Line implements Comparable<Line> {
         this.direction = dir;
         //this.color = color;
 
-        collisions = Collections.synchronizedNavigableSet(new TreeSet<>());
+        collisions = Collections.synchronizedNavigableSet(new TreeSet<>((Collision o1, Collision o2) -> {
+            Float dst1 = this.start.dst2(o1.position);
+            Float dst2 = this.start.dst2(o2.position);
+            return dst1.compareTo(dst2);
+        }));
     }
 
     @Override

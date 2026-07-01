@@ -67,7 +67,7 @@ public class TilePainter {
 
     public static void colorByArea(TileSet tiles, Color baseColor, ColorFunction colorFunction) {
         colorByComparator(tiles, baseColor, colorFunction, (Tile o1, Tile o2) -> {
-            float precision = 10;
+            float precision = 1;
             Float area1 = (float) Math.round(o1.area() * precision) / precision;
             Float area2 = (float) Math.round(o2.area() * precision) / precision;
 
