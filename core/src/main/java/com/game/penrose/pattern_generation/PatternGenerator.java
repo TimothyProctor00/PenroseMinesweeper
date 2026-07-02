@@ -31,9 +31,9 @@ public class PatternGenerator {
 
     private final NavigableSet<Collision> collisionSet = Collections
             .synchronizedNavigableSet(new TreeSet<>((Collision o1, Collision o2) -> {
-                // float errorAprox = Math.ulp(o1.position.x > o1.position.y ? o1.position.x :
-                // o1.position.y) * 1;
-                if (o1.position.epsilonEquals(o2.position, .0001f))
+                //float errorAprox = Math.ulp(o1.position.x > o1.position.y ? o1.position.x : o1.position.y) * 1;
+                // o1.position.epsilonEquals(o2.position, errorAprox)
+                if (o1.equals(o2))
                     return 0;
                 if (o1.position.x > o2.position.x)
                     return 1;
@@ -100,7 +100,7 @@ public class PatternGenerator {
         return lineSet;
     }
 
-    public void addLineGrid(int folds,float twist, float offset, float disorder, int amount, Circle bounds) {
+    public void addLineGrid(int folds, float twist, float offset, float disorder, int amount, Circle bounds) {
         float angleInterval = 180 / folds;
         for (int i = 0; i < folds; i++) {
             addLineRow(angleInterval * i + twist, offset, 0, disorder, amount, bounds);
@@ -290,7 +290,7 @@ public class PatternGenerator {
         Gdx.app.log(TAG, "\n  creating tile for collision: " + collision.position + " with angles: "
                 + collision.getAngles().length + " point1: " + point1 + " point2: " + point2);
 
-        if (collision.getAngles().length < 4) // this should throw error not return
+        if (collision.getAngles().length < 4) 
             return;
         if (retries > 3) {
             Gdx.app.log(TAG, "too many failed attempts, skipping tile");
@@ -411,6 +411,8 @@ public class PatternGenerator {
                     .abs(Helper.normalizeAngle(tileAngles + 90) - Helper.normalizeAngle(collisionAngles + 90)) > 90) {
                 Gdx.app.debug(TAG, "Tile placed on wrong, side retrying tile creation, angle between tiles: "
                         + tileAngles + " angle between collisions: " + collisionAngles);
+                
+                //System.gc();
                 createTile(collision, sideLength, point3, point4, lastTile, lastCollision, point1, point2, retries + 1);
                 return;
             }
@@ -452,26 +454,34 @@ public class PatternGenerator {
                 }
             }
 
-            if (next != null && !finishedCollisions.contains(next)) {
-                Gdx.app.debug(TAG, "(next collision) creating tile for line angle: " + line.getAngle());
-
-                if (line.getAngle() <= 90 || revWinding) {
-                    createTile(next, sideLength, nextPoint1, nextPoint2, tile, collision, prevPoint1, prevPoint2, 0);
-                } else {
-                    Gdx.app.debug(TAG, "inverted");
-                    createTile(next, sideLength, prevPoint1, prevPoint2, tile, collision, nextPoint1, nextPoint2, 0);
+            try {
+                if (next != null && !finishedCollisions.contains(next)) {
+                    Gdx.app.debug(TAG, "(next collision) creating tile for line angle: " + line.getAngle());
+    
+                    if (line.getAngle() <= 90 || revWinding) {
+                        createTile(next, sideLength, nextPoint1, nextPoint2, tile, collision, prevPoint1, prevPoint2, 0);
+                    } else {
+                        Gdx.app.debug(TAG, "inverted");
+                        createTile(next, sideLength, prevPoint1, prevPoint2, tile, collision, nextPoint1, nextPoint2, 0);
+                    }
                 }
+            } catch (StackOverflowError e) {
+                Gdx.app.error(TAG, "Stack over flow, skipping tile");
             }
 
-            if (prev != null && !finishedCollisions.contains(prev)) {
-                Gdx.app.debug(TAG, "(prev collision) creating tile for line angle: " + line.getAngle());
-
-                if (line.getAngle() <= 90 || revWinding) {
-                    createTile(prev, sideLength, prevPoint1, prevPoint2, tile, collision, nextPoint1, nextPoint2, 0);
-                } else {
-                    Gdx.app.debug(TAG, "inverted");
-                    createTile(prev, sideLength, nextPoint1, nextPoint2, tile, collision, prevPoint1, prevPoint2, 0);
+            try {
+                if (prev != null && !finishedCollisions.contains(prev)) {
+                    Gdx.app.debug(TAG, "(prev collision) creating tile for line angle: " + line.getAngle());
+    
+                    if (line.getAngle() <= 90 || revWinding) {
+                        createTile(prev, sideLength, prevPoint1, prevPoint2, tile, collision, nextPoint1, nextPoint2, 0);
+                    } else {
+                        Gdx.app.debug(TAG, "inverted");
+                        createTile(prev, sideLength, nextPoint1, nextPoint2, tile, collision, prevPoint1, prevPoint2, 0);
+                    }
                 }
+            } catch (StackOverflowError e) {
+                Gdx.app.error(TAG, "Stack over flow, skipping tile");
             }
 
         }

@@ -44,7 +44,15 @@ public class Line implements Comparable<Line> {
         if (obj.getClass() != this.getClass())
             return false;
 
-        return ((Line) obj).start == start && ((Line) obj).end == end;
+        return ((Line) obj).start.epsilonEquals(start) && ((Line) obj).end.epsilonEquals(end);
+    }
+
+    @Override public int hashCode() {
+        final int prime = 71;
+		int result = 1;
+		result = prime * result + this.start.hashCode();
+		result = prime * result + this.end.hashCode();
+		return result;
     }
 
     @Override

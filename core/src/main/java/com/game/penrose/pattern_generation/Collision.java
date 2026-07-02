@@ -9,7 +9,7 @@ import com.game.penrose.helpers.Helper;
 
 public class Collision implements Comparable<Collision> {
     // public String id;
-    private final float EPSILON = .0001f;
+    private final float EPSILON; // = .0001f;
     public Vector2 position;
     private static final String TAG = Collision.class.getSimpleName();
     public Set<Line> lines = new HashSet<>();
@@ -19,7 +19,8 @@ public class Collision implements Comparable<Collision> {
         //float x = (float) Math.round(position.x * 1000) / 1000f;
 
         this.position = new Vector2((float) Math.round(position.x * 1000) / 1000f,(float) Math.round(position.y * 1000) / 1000f);
-        //EPSILON = Math.ulp(position.x > position.y ? position.x : position.y) * 1;
+        EPSILON = Math.ulp(position.x > position.y ? position.x : position.y) * 10;
+        //EPSILON = .0001f;
         //this.position = position.cpy();
         // this.rays.add(currentRay);
     }
@@ -42,6 +43,9 @@ public class Collision implements Comparable<Collision> {
 
     @Override
     public boolean equals(Object obj) {
+        if (obj.getClass() != this.getClass())
+            return false;
+
         return position.epsilonEquals(((Collision) obj).position, EPSILON);
     }
 

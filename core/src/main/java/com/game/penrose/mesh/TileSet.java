@@ -11,7 +11,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.game.penrose.color.TilePalette;
 import com.game.penrose.helpers.Helper;
 
-public class TileSet extends TileGrid {
+public final class TileSet extends TileGrid {
 
     private String TAG = TileSet.class.getSimpleName();
     private Vector2 position;
@@ -33,6 +33,7 @@ public class TileSet extends TileGrid {
     public TileSet(Collection<Tile> c) {
         super(c);
         TAG = TAG + " " + Integer.toHexString(this.hashCode());
+        calcNeighbors();
         //update();
     }
 
@@ -310,6 +311,12 @@ public class TileSet extends TileGrid {
         }
         Gdx.app.debug(TAG, "tile not found (" + (System.currentTimeMillis() - t1) + "ms) searched " + searchSpace.size() + " tiles");
         return null;
+    }
+
+    public void calcNeighbors() {
+        for (Tile tile : this) {
+            tile.findNeighbors(this);
+        }
     }
 
     public Vector2 translateTo(Vector2 target) {

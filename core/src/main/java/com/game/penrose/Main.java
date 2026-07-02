@@ -15,17 +15,17 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Circle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Vector3;
-import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.game.penrose.color.ColorFunctions;
 import com.game.penrose.color.TilePainter;
-import com.game.penrose.mesh.MeshLoader;
 import com.game.penrose.mesh.Tile;
 import com.game.penrose.mesh.TileSet;
 import com.game.penrose.pattern_generation.Collision;
 import com.game.penrose.pattern_generation.Line;
 import com.game.penrose.pattern_generation.PatternGenerator;
+import com.github.tommyettinger.colorful.oklab.ColorTools;
+import com.github.tommyettinger.colorful.oklab.Palette;
 
 import space.earlygrey.shapedrawer.JoinType;
 import space.earlygrey.shapedrawer.ShapeDrawer;
@@ -35,18 +35,18 @@ import space.earlygrey.shapedrawer.ShapeDrawer;
  * platforms.
  */
 public class Main implements ApplicationListener {
-    ShapeDrawer sd;
+    private ShapeDrawer sd;
     // Batch batch;
     private Texture texture;
     // private ExtendViewport viewport;
     private FitViewport viewport;
     private PolygonSpriteBatch batch;
-    Tile poly;
-    private Tile tile;
-    private MeshLoader meshLoader;
+    // private Tile poly;
+    // private Tile tile;
+    // private MeshLoader meshLoader;
     private TileSet tileSet;
     private OrthographicCamera camera;
-    private Stage stage;
+    // private Stage stage;
     private PatternGenerator pg;
     private boolean hideTiles;
     private Logger logger;
@@ -78,16 +78,17 @@ public class Main implements ApplicationListener {
         hideTiles = false;
 
         circle = new Circle(new Vector2(0, 0), 1000);
-        var circle2 = new Circle(new Vector2(0, 0), 800);
+        //var circle2 = new Circle(new Vector2(0, 0), 200);
 
         pg = new PatternGenerator();
 
-        int amount = 8;
+        int amount = 9;
         float disorder = 0;
-        float offset = 100;
+        float offset = 50;
         try {
-            pg.addLineGrid( 10, 0, offset, disorder, amount, circle);
-            //pg.addLineGrid(5, 40, offset, disorder, 2, circle);
+            pg.addLineGrid( 4, 0, offset, disorder, amount, circle);
+            //pg.addLineGrid(5, 40, offset, 0, 3, circle);
+            pg.addLineRow(90, offset, 0, disorder, 10, circle);
             pg.colide();
 
             pg.constrain(150, 1000);
@@ -111,15 +112,15 @@ public class Main implements ApplicationListener {
             // }
         }
 
-        TilePainter.colorByArea(tileSet, Color.FOREST, ColorFunctions.oklabLCH(ColorFunctions.linear(.25f),
+        TilePainter.colorByArea(tileSet, ColorTools.toColor(new Color(),Palette.CHERRY_SYRUP), ColorFunctions.oklabLCH(ColorFunctions.linear(.25f),
                 ColorFunctions.linear(.5f), ColorFunctions.linear(-.15f)));
 
         shownTiles = tileSet.size();
         // float[] vertices = { 100f, 100f, 200f, 100f, 200f, 200f, 100f, 200f };
-        float[] vertices = { 100f, 100f, 200f, 200f, 100f, 200f };
+        //float[] vertices = { 100f, 100f, 200f, 200f, 100f, 200f };
         // poly = new Tile(vertices, Color.BLUE);
         // tile = new Tile(vertices);
-        meshLoader = new MeshLoader();
+        //meshLoader = new MeshLoader();
 
         // try {
         // //tileSet = meshLoader.loadFromSVG(new File("C:\\git

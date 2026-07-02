@@ -96,7 +96,7 @@ public class TileGrid implements Collection<Tile> {
         Sector centerSector = new Sector(pos.x, pos.y);
         int[] centerPos = new int[] { centerSector.position[0], centerSector.position[1] };
         TileGrid searchSpace = new TileGrid();
-        Gdx.app.debug(TAG,"getting searchspace for pos: " + pos + " with size: " + size + " center sector: " + centerSector);
+        //Gdx.app.debug(TAG,"getting searchspace for pos: " + pos + " with size: " + size + " center sector: " + centerSector);
 
         for (int i = centerPos[0] - size; i <= centerPos[0] + size; i++) {
             for (int j = centerPos[1] - size; j <= centerPos[1] + size; j++) {

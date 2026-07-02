@@ -1,5 +1,6 @@
 package com.game.penrose.helpers;
 
+import java.math.BigDecimal;
 import java.util.NavigableSet;
 import java.util.Set;
 
@@ -129,6 +130,21 @@ public abstract class Helper {
         float y = (float) Math.round(vector.y * precision) / precision;
 
         return vector.set(x, y);
+    }
+
+    public static BigDecimal bigDst2 (BigDecimal x1, BigDecimal y1, BigDecimal x2, BigDecimal y2) {
+		final BigDecimal x_d = x2.subtract(x1);
+		final BigDecimal y_d = y2.subtract(y1);
+        return  x_d.multiply(x_d).add(y_d.multiply(y_d));
+		//return x_d * x_d + y_d * y_d;
+	}
+
+    public static BigDecimal bigDot (BigDecimal x1, BigDecimal y1, BigDecimal x2, BigDecimal y2) {
+        return x1.multiply(x2).add(y1.multiply(y2));
+	}
+
+    public static BigDecimal[] vectorToBigDecimals(Vector2 vector){
+        return new BigDecimal[] {new BigDecimal(vector.x), new BigDecimal(vector.y)};
     }
 
 }

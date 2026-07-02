@@ -22,8 +22,8 @@ public class Tile extends Polygon {
     private final int hash;
     private boolean mined = false;
     private boolean active = true;
-    private ArrayList<Tile> neighbors;
-    private ArrayList<Tile> adjacent;
+    private ArrayList<Tile> neighbors = new ArrayList<>();
+    private ArrayList<Tile> adjacent = new ArrayList<>();
     //private Vector2 position;
     private Vector2 center;
     private Vector2[] vertVectors;
@@ -47,8 +47,8 @@ public class Tile extends Polygon {
     }
 
     public void findNeighbors(TileGrid mesh) {
-        neighbors.clear();
-        adjacent.clear();
+        if (!neighbors.isEmpty()) neighbors.clear();
+        if (!adjacent.isEmpty()) adjacent.clear();
 
         for (Tile t : mesh.getSearchSpace(getCenter(), 1)) {
             Vector2[] verts = t.getVertVectors();
