@@ -51,6 +51,7 @@ public class TileGrid implements Collection<Tile> {
 
     }
 
+    @SuppressWarnings("OverridableMethodCallInConstructor")
     public TileGrid(Collection<? extends Tile> c) {
         addAll(c);
         Gdx.app.debug(TAG, "Initialized TileGrid with " + size() + " tiles in " + table.size() + " sectors.");

@@ -294,8 +294,8 @@ public class PatternGenerator {
             return;
         if (retries > 3) {
             Gdx.app.log(TAG, "too many failed attempts, skipping tile");
-            throw new Exception();
-            // return;
+            //throw new Exception();
+            return;
         }
 
         // Thread thread = new Thread( () -> {

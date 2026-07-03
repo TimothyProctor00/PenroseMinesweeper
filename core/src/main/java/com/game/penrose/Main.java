@@ -84,16 +84,16 @@ public class Main implements ApplicationListener {
 
         int amount = 9;
         float disorder = 0;
-        float offset = 50;
+        float offset = 100;
         try {
-            pg.addLineGrid( 4, 0, offset, disorder, amount, circle);
+            pg.addLineGrid( 7, 0, offset, disorder, amount, circle);
             //pg.addLineGrid(5, 40, offset, 0, 3, circle);
-            pg.addLineRow(90, offset, 0, disorder, 10, circle);
+            //pg.addLineRow(90, offset, 0, disorder, 10, circle);
             pg.colide();
 
             pg.constrain(150, 1000);
         } catch (Exception e) {
-            Gdx.app.log("main", "error", e);
+            Gdx.app.log("main", e.getMessage(), e);
             // try {
             //     e.printStackTrace(new PrintWriter(Gdx.files.local("exc.txt").file()));
             // } catch (FileNotFoundException e1) {
@@ -104,7 +104,7 @@ public class Main implements ApplicationListener {
         try {
             tileSet = new TileSet(pg.createTileSet());
         } catch (Exception e) {
-            Gdx.app.log("main", "error", e);
+            Gdx.app.log("main", e.getMessage(), e);
             // try {
             //     e.printStackTrace(new PrintWriter(Gdx.files.local("exc.txt").file()));
             // } catch (FileNotFoundException e1) {
@@ -338,6 +338,9 @@ public class Main implements ApplicationListener {
                 }
             }
         }
+
+        sd.setColor(Color.WHITE);
+        sd.polygon(tileSet.boundary, 5);
 
         batch.end();
     }

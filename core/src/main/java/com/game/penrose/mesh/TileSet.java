@@ -2,7 +2,11 @@ package com.game.penrose.mesh;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.LinkedHashSet;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Stream;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.math.Polygon;
@@ -17,7 +21,7 @@ public final class TileSet extends TileGrid {
     private Vector2 position;
 
     public Polygon boundary;
-    private final LinkedHashSet<Vector2> boundaryPoints = new LinkedHashSet<>();
+    private final Set<Vector2> boundaryPoints = Collections.synchronizedSet(new LinkedHashSet<>());
     private final LinkedHashSet<Tile> boundaryTiles = new LinkedHashSet<>();
     private final LinkedHashSet<Vector2> sortedBoundaryPoints = new LinkedHashSet<>();
 
@@ -34,23 +38,23 @@ public final class TileSet extends TileGrid {
         super(c);
         TAG = TAG + " " + Integer.toHexString(this.hashCode());
         calcNeighbors();
-        //update();
+        update();
     }
 
     public final void calcAggregatePosition() {
         float[] vertices;
 
-        if (boundary == null) {
-            vertices = Helper.vectorArrayToFloatArray((Vector2[]) getBoundaryPoints().toArray());
+        if (boundaryPoints.isEmpty()) {
+            vertices = Helper.vectorArrayToFloatArray(getBoundaryPoints().toArray(Vector2[]::new));
         } else {
-            vertices = boundary.getVertices();
+            vertices = Helper.vectorArrayToFloatArray(boundaryPoints.toArray(Vector2[]::new));
         }
 
         Rectangle rect = (new Polygon(vertices)).getBoundingRectangle();
         this.position = new Vector2(rect.x + rect.width / 2f, rect.y + rect.height / 2f);
     }
 
-    private LinkedHashSet<Vector2> getBoundaryPoints() {
+    private Set<Vector2> getBoundaryPoints() {
         Gdx.app.debug(TAG, "Scanning boundary points for " + size() + " tiles");
 
         for (Tile tile : this) {
@@ -61,12 +65,19 @@ public final class TileSet extends TileGrid {
             // System.out.println(" tile:");
             for (Vector2 point : points) {
                 // System.out.println(" " + points[i]);
+                int searchSize = 1;
+                if(points.length > 10) {
+                    searchSize = 2;
+                    Gdx.app.debug(TAG, "large polygon, increasing search size");
+                }
                 boolean isBoundary = false;
+
                 for (int j = 0; j < testAngles; j++) {
                     Vector2 startPoint = new Vector2(point.x + 1, point.y);
                     Vector2 testPoint = startPoint.rotateAroundDeg(point, j * 360 / testAngles);
-                    Tile tileFound = findTileAtPoint(testPoint);
-                    if (tileFound == null) {
+                    Vector2 testPoint2 = startPoint.rotateAroundDeg(point, j * 360 / testAngles + 1);
+                    //Tile tileFound = findTileAtPoint(testPoint);
+                    if (findTileAtPoint(testPoint, searchSize) == null && findTileAtPoint(testPoint2, searchSize) == null) {
                         isBoundary = true;
                     }
                 }
@@ -79,8 +90,8 @@ public final class TileSet extends TileGrid {
             if (numOfBoundaryPoints >= 2) {
                 // tile.setColor(Color.WHITE);
                 boundaryTiles.add(tile);
-                Gdx.app.debug(TAG,
-                        "Boundary tile detected: " + tile + " with " + numOfBoundaryPoints + " candidate points");
+                // Gdx.app.debug(TAG,
+                //         "Boundary tile detected: " + tile + " with " + numOfBoundaryPoints + " candidate points");
             }
         }
 
@@ -90,6 +101,23 @@ public final class TileSet extends TileGrid {
         // log.log(Level.FINER, () -> "number of boundary points: " +
         // boundaryPoints.size());
         return boundaryPoints;
+    }
+
+    private void findBoundaryPoints() {
+        
+        Stream<Tile> stream = this.parallelStream();
+        stream.forEach((Tile tile) -> {
+            var vertices = tile.getVertVectors();
+            var aproxCenter = aproxCenter();
+
+            for (Vector2 vert : vertices){
+                Float angle = (float) Math.toDegrees(Math.atan2(vert.y - aproxCenter.y, vert.x - aproxCenter.x));
+                var testPoint = Helper.vectorFromAngleFast(angle).add(vert);
+                if (findTileAtPoint(testPoint) == null){
+                    boundaryPoints.add(vert);
+                }
+            }
+        });
     }
 
     public boolean isBouandaryPoint(Vector2 point) {
@@ -196,6 +224,19 @@ public final class TileSet extends TileGrid {
         return sortedBoundaryPoints;
     }
 
+    public void calcBoundaryFast() {
+        TreeSet<Vector2> sbp = new TreeSet<>((Vector2 o1, Vector2 o2) -> {
+            Float angle1 = (float) Math.toDegrees(Math.atan2(o1.y - position.y, o1.x - position.x));
+            Float angle2 = (float) Math.toDegrees(Math.atan2(o2.y - position.y, o2.x - position.x));
+
+            return angle1.compareTo(angle2);
+        });
+        sbp.addAll(boundaryPoints);
+
+        Vector2[] sbpArray = sbp.toArray(new Vector2[sbp.size()]);
+        boundary = new Polygon(Helper.vectorArrayToFloatArray(sbpArray));
+    }
+
     private boolean isShared(Vector2 point, Collection<Tile> tiles) {
         int sharingTiles = 0;
         for (Tile tile : tiles) {
@@ -221,13 +262,15 @@ public final class TileSet extends TileGrid {
         Gdx.app.debug(TAG, "Update started with " + size() + " tiles and position=" + position);
         
         try {
-            calcBoundary();
+            //calcBoundary();
             //altBoundaryCalculation();
+            findBoundaryPoints();
             calcAggregatePosition();
+            calcBoundaryFast();
+            //calcCenter();
             setOrigin();
         } catch (Exception e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
+            Gdx.app.error(TAG, "error", e);
         }
 
         Gdx.app.debug(TAG, "Update finished in " + (System.currentTimeMillis() - t1) + " ms; boundary="
@@ -301,15 +344,19 @@ public final class TileSet extends TileGrid {
     }
 
     public Tile findTileAtPoint(Vector2 point) {
-        long t1 = System.currentTimeMillis();
-        var searchSpace = this.getSearchSpace(point, 1);
+        return findTileAtPoint(point, 1);
+    }
+
+    public Tile findTileAtPoint(Vector2 point, int searchSize) {
+        //long t1 = System.currentTimeMillis();
+        var searchSpace = this.getSearchSpace(point, searchSize);
         for (Tile tile : searchSpace) {
             if (tile.contains(point)){
-                Gdx.app.debug(TAG, "found tile in " + (System.currentTimeMillis() - t1) + "ms");
+                // Gdx.app.debug(TAG, "found tile in " + (System.currentTimeMillis() - t1) + "ms");
                 return tile;
             }
         }
-        Gdx.app.debug(TAG, "tile not found (" + (System.currentTimeMillis() - t1) + "ms) searched " + searchSpace.size() + " tiles");
+        // Gdx.app.debug(TAG, "tile not found (" + (System.currentTimeMillis() - t1) + "ms) searched " + searchSpace.size() + " tiles");
         return null;
     }
 
@@ -390,10 +437,21 @@ public final class TileSet extends TileGrid {
         }
 
         Rectangle rect = (new Polygon(
-                Helper.vectorArrayToFloatArray(boundaryPoints.toArray(new Vector2[boundaryPoints.size()]))))
+                Helper.vectorArrayToFloatArray(boundaryPoints.toArray(Vector2[]::new))))
                 .getBoundingRectangle();
 
         return rect;
+    }
+
+    private Vector2 aproxCenter() {
+        // if(boundary == null) throw new Exception("Attempted to calculate center position before boundary was calculated");
+        // boundary.getCentroid(position);
+        //position = (new Polygon(Helper.vectorArrayToFloatArray(boundaryPoints.toArray(Vector2[]::new)))).getCentroid(position);
+
+        Tile tile = this.parallelStream().filter((Tile t) -> {
+            return t.hashCode() == 1;
+        }).findFirst().get();
+        return tile.getCenter();
     }
 
 }
