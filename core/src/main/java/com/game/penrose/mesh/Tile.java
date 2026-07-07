@@ -2,8 +2,11 @@ package com.game.penrose.mesh;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.TreeSet;
 
 import org.w3c.dom.Document;
@@ -14,6 +17,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.math.Vector2;
 import com.game.penrose.color.TilePalette;
+import com.game.penrose.helpers.Constants;
 import com.game.penrose.helpers.Helper;
 
 public class Tile extends Polygon {
@@ -22,13 +26,14 @@ public class Tile extends Polygon {
     private final int hash;
     private boolean mined = false;
     private boolean active = true;
-    private ArrayList<Tile> neighbors = new ArrayList<>();
+    private HashSet<Tile> neighbors = new HashSet<>();
     private ArrayList<Tile> adjacent = new ArrayList<>();
     //private Vector2 position;
     private Vector2 center;
     private Vector2[] vertVectors;
     private int colorId = -1;
     private TilePalette palette = null;
+    private int nearbyMines = -1;
 
     public Tile(float[] vertices, Color color, int id) {
         super(vertices);
@@ -46,11 +51,11 @@ public class Tile extends Polygon {
 
     }
 
-    public void findNeighbors(TileGrid mesh) {
-        if (!neighbors.isEmpty()) neighbors.clear();
+    public void findNeighbors(TileGrid tileSet) {
+        if (!neighbors.isEmpty()) return;
         if (!adjacent.isEmpty()) adjacent.clear();
 
-        for (Tile t : mesh.getSearchSpace(getCenter(), 1)) {
+        for (Tile t : tileSet.getSearchSpace(getCenter(), 1)) {
             Vector2[] verts = t.getVertVectors();
             int sharedVertices = 0;
 
@@ -58,8 +63,10 @@ public class Tile extends Polygon {
                 for (Vector2 vertVector : vertVectors) {
                     if (vertVector.epsilonEquals(vert)) {
                         sharedVertices++;
-                        if (!neighbors.contains(t))
-                            neighbors.add(t);
+                        neighbors.add(t);
+                        if (t.area() < Constants.MIN_MINEABLE_SIZE) {
+                            neighbors.addAll(t.getNeighbors(tileSet));
+                        }
                         break;
                     }
                 }
@@ -71,6 +78,13 @@ public class Tile extends Polygon {
                 }
             }
         }
+    }
+
+    public Collection<Tile> getNeighbors(TileGrid tileSet) {
+        if (!neighbors.isEmpty()) {
+            findNeighbors(tileSet);
+        }
+        return neighbors;
     }
 
     public boolean isVertex(Vector2 point) {
@@ -473,6 +487,23 @@ public class Tile extends Polygon {
 
     public void setMined(boolean mined) {
         this.mined = mined;
+    }
+
+    
+
+    public int getNearbyMines() {
+        if (nearbyMines == -1 && !neighbors.isEmpty()) {
+            nearbyMines = 0;
+
+            for (Tile tile : neighbors) {
+                if (tile.isMined()) {
+                    nearbyMines++;
+                } 
+            }
+            Gdx.app.debug(TAG + " " + hash, "Found " + nearbyMines + "mines nearby");
+        } 
+
+        return nearbyMines;
     }
 
     

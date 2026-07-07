@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 import com.badlogic.gdx.Gdx;
@@ -13,6 +14,7 @@ import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.game.penrose.color.TilePalette;
+import com.game.penrose.helpers.Constants;
 import com.game.penrose.helpers.Helper;
 
 public final class TileSet extends TileGrid {
@@ -37,7 +39,8 @@ public final class TileSet extends TileGrid {
     public TileSet(Collection<Tile> c) {
         super(c);
         TAG = TAG + " " + Integer.toHexString(this.hashCode());
-        calcNeighbors();
+        //calcNeighbors();
+        minesweeperPrep(.20625f, findNeighbors());
         update();
     }
 
@@ -360,13 +363,13 @@ public final class TileSet extends TileGrid {
         return null;
     }
 
-    public void calcNeighbors() {
-        for (Tile tile : this) {
-            tile.findNeighbors(this);
-        }
-    }
+    // public void calcNeighbors() {
+    //     for (Tile tile : this) {
+    //         tile.findNeighbors(this);
+    //     }
+    // }
 
-    public Vector2 translateTo(Vector2 target) {
+    public Vector2 translateTo(Vector2 target) { // TODO refactor
         return translate(target.sub(position));
     }
 
@@ -452,6 +455,36 @@ public final class TileSet extends TileGrid {
             return t.hashCode() == 1;
         }).findFirst().get();
         return tile.getCenter();
+    }
+
+    @SafeVarargs
+    public final int minesweeperPrep(float mineChance, Consumer<Tile>... consumers) {
+        int mines = 0;
+        float c = Math.clamp(mineChance, 0, 1);
+        for (Tile tile : this) {
+            if(Math.random() <= c && tile.area() > Constants.MIN_MINEABLE_SIZE) {
+                tile.setMined(true);
+                mines++;
+            }
+
+            for (Consumer<Tile> consumer : consumers) {
+                consumer.accept(tile);
+            }
+        }
+        Gdx.app.log(TAG, "Added " + mines + " mines to " + size() + " tiles.");
+        return mines;
+    }
+
+    public Consumer<Tile> findNeighbors() {
+        TileSet tiles = this;
+        return new Consumer<Tile>() {
+            // TileSet tiles = this;
+            @Override
+            public void accept(Tile t) {
+                t.findNeighbors(tiles);
+            }
+            
+        };
     }
 
 }

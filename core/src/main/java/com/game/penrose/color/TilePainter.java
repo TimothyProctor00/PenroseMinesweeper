@@ -75,4 +75,16 @@ public class TilePainter {
         });
     }
 
+    public static void colorByMined(TileSet tiles, Color baseColor, ColorFunction colorFunction) {
+        colorByComparator(tiles, baseColor, colorFunction, (Tile o1, Tile o2) -> {
+            Float f1 = 0f, f2 = 0f;
+            if (o1.isMined()) {
+                f1 = 1f;
+            } if (o2.isMined()) {
+                f2 = 1f;
+            }
+            return f1.compareTo(f2);
+        });
+    }
+
 }

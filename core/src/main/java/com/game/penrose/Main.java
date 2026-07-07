@@ -130,7 +130,7 @@ public class Main implements ApplicationListener {
         // meshLoader.saveToSVG(tileSet, new File("C:\\git
         // repots\\PenroseMinesweeper\\assets", "save_to_svg_test"));
         // } catch (Exception e) {
-        // // TODO Auto-generated catch block
+        // 
         // e.printStackTrace();
         // }
 
