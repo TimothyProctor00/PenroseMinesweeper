@@ -21,6 +21,7 @@ import com.game.penrose.color.ColorFunctions;
 import com.game.penrose.color.TilePainter;
 import com.game.penrose.mesh.Tile;
 import com.game.penrose.mesh.TileSet;
+import com.game.penrose.mesh.TileSetView;
 import com.game.penrose.pattern_generation.Collision;
 import com.game.penrose.pattern_generation.Line;
 import com.game.penrose.pattern_generation.PatternGenerator;
@@ -52,6 +53,7 @@ public class Main implements ApplicationListener {
     private Logger logger;
     private Thread loggingThread;
     private Circle circle;
+    private TileSetView tsv;
 
     private int shownTiles;
 
@@ -69,6 +71,7 @@ public class Main implements ApplicationListener {
         pixmap.drawPixel(0, 0);
         texture = new Texture(pixmap);
         pixmap.dispose();
+        tsv = new TileSetView(batch);
 
         TextureRegion region = new TextureRegion(texture, 0, 0, 1, 1);
         sd = new ShapeDrawer(batch, region);
@@ -78,26 +81,26 @@ public class Main implements ApplicationListener {
         hideTiles = false;
 
         circle = new Circle(new Vector2(0, 0), 1000);
-        //var circle2 = new Circle(new Vector2(0, 0), 200);
+        // var circle2 = new Circle(new Vector2(0, 0), 200);
 
         pg = new PatternGenerator();
 
-        int amount = 9;
+        int amount = 8;
         float disorder = 0;
-        float offset = 100;
+        float offset = 50;
         try {
-            pg.addLineGrid( 7, 0, offset, disorder, amount, circle);
-            //pg.addLineGrid(5, 40, offset, 0, 3, circle);
-            //pg.addLineRow(90, offset, 0, disorder, 10, circle);
+            pg.addLineGrid(5, 0, offset, disorder, amount, circle);
+            // pg.addLineGrid(5, 40, offset, 0, 3, circle);
+            // pg.addLineRow(90, offset, 0, disorder, 10, circle);
             pg.colide();
 
             pg.constrain(150, 1000);
         } catch (Exception e) {
             Gdx.app.log("main", e.getMessage(), e);
             // try {
-            //     e.printStackTrace(new PrintWriter(Gdx.files.local("exc.txt").file()));
+            // e.printStackTrace(new PrintWriter(Gdx.files.local("exc.txt").file()));
             // } catch (FileNotFoundException e1) {
-            //     e1.printStackTrace();
+            // e1.printStackTrace();
             // }
         }
 
@@ -106,21 +109,22 @@ public class Main implements ApplicationListener {
         } catch (Exception e) {
             Gdx.app.log("main", e.getMessage(), e);
             // try {
-            //     e.printStackTrace(new PrintWriter(Gdx.files.local("exc.txt").file()));
+            // e.printStackTrace(new PrintWriter(Gdx.files.local("exc.txt").file()));
             // } catch (FileNotFoundException e1) {
-            //     e1.printStackTrace();
+            // e1.printStackTrace();
             // }
         }
 
-        TilePainter.colorByArea(tileSet, ColorTools.toColor(new Color(),Palette.CHERRY_SYRUP), ColorFunctions.oklabLCH(ColorFunctions.linear(.25f),
-                ColorFunctions.linear(.5f), ColorFunctions.linear(-.15f)));
+        TilePainter.colorByMined(tileSet, ColorTools.toColor(new Color(), Palette.CHERRY_SYRUP),
+                ColorFunctions.oklabLCH(ColorFunctions.linear(-.25f),
+                        ColorFunctions.linear(.5f), ColorFunctions.linear(-.15f)));
 
         shownTiles = tileSet.size();
         // float[] vertices = { 100f, 100f, 200f, 100f, 200f, 200f, 100f, 200f };
-        //float[] vertices = { 100f, 100f, 200f, 200f, 100f, 200f };
+        // float[] vertices = { 100f, 100f, 200f, 200f, 100f, 200f };
         // poly = new Tile(vertices, Color.BLUE);
         // tile = new Tile(vertices);
-        //meshLoader = new MeshLoader();
+        // meshLoader = new MeshLoader();
 
         // try {
         // //tileSet = meshLoader.loadFromSVG(new File("C:\\git
@@ -130,7 +134,7 @@ public class Main implements ApplicationListener {
         // meshLoader.saveToSVG(tileSet, new File("C:\\git
         // repots\\PenroseMinesweeper\\assets", "save_to_svg_test"));
         // } catch (Exception e) {
-        // 
+        //
         // e.printStackTrace();
         // }
 
@@ -189,7 +193,8 @@ public class Main implements ApplicationListener {
                     if (clickedTile != null) {
                         clickedTile.toggleActive();
                         Gdx.app.debug("main",
-                                "Clicked tile: " + clickedTile + " area: " + clickedTile.area() + ", set active to " + clickedTile.isActive());
+                                "Clicked tile: " + clickedTile + " area: " + clickedTile.area() + ", set active to "
+                                        + clickedTile.isActive() + ", number of neighbors is " + clickedTile.getNeighbors(tileSet).size());
                     }
                     return true;
                 }
@@ -200,8 +205,8 @@ public class Main implements ApplicationListener {
         });
 
         int moveSpeedMult = 10;
-        float rotationSpeed = 1f;
-        float scaleSpeed = .001f;
+        // float rotationSpeed = 1f;
+        // float scaleSpeed = .001f;
 
         // move camera
         if (Gdx.input.isKeyPressed(Input.Keys.W))
@@ -324,23 +329,27 @@ public class Main implements ApplicationListener {
         sd.setColor(Color.BLUE);
         sd.filledCircle(0, 0, 20);
 
+        // if (tileSet != null && !hideTiles) {
+        // for (Tile tile : tileSet) {
+        // if (tile.hashCode() <= shownTiles) {
+        // if (tile.isActive()) {
+        // sd.setColor(tile.getColor());
+        // } else
+        // sd.setColor(Color.WHITE);
+
+        // sd.filledPolygon(tile.getVertices());
+        // sd.setColor(Color.BLACK);
+        // sd.polygon(tile.getVertices(), 5, JoinType.SMOOTH);
+        // }
+        // }
+        // }
+
+        // sd.setColor(Color.WHITE);
+        // sd.polygon(tileSet.boundary, 5);
+
         if (tileSet != null && !hideTiles) {
-            for (Tile tile : tileSet) {
-                if (tile.hashCode() <= shownTiles) {
-                    if (tile.isActive()) {
-                        sd.setColor(tile.getColor());
-                    } else
-                        sd.setColor(Color.WHITE);
-
-                    sd.filledPolygon(tile.getVertices());
-                    sd.setColor(Color.BLACK);
-                    sd.polygon(tile.getVertices(), 5, JoinType.SMOOTH);
-                }
-            }
+            tsv.draw(tileSet);
         }
-
-        sd.setColor(Color.WHITE);
-        sd.polygon(tileSet.boundary, 5);
 
         batch.end();
     }
@@ -360,5 +369,6 @@ public class Main implements ApplicationListener {
         // Destroy application's resources here.
         texture.dispose();
         batch.dispose();
+        tsv.dispose();
     }
 }

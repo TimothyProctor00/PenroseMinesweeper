@@ -51,41 +51,7 @@ public class Tile extends Polygon {
 
     }
 
-    public void findNeighbors(TileGrid tileSet) {
-        if (!neighbors.isEmpty()) return;
-        if (!adjacent.isEmpty()) adjacent.clear();
-
-        for (Tile t : tileSet.getSearchSpace(getCenter(), 1)) {
-            Vector2[] verts = t.getVertVectors();
-            int sharedVertices = 0;
-
-            for (Vector2 vert : verts) {
-                for (Vector2 vertVector : vertVectors) {
-                    if (vertVector.epsilonEquals(vert)) {
-                        sharedVertices++;
-                        neighbors.add(t);
-                        if (t.area() < Constants.MIN_MINEABLE_SIZE) {
-                            neighbors.addAll(t.getNeighbors(tileSet));
-                        }
-                        break;
-                    }
-                }
-                // if tile shares 2 points in common its adjacent.
-                if (sharedVertices == 2) {
-                    if (!adjacent.contains(t))
-                        adjacent.add(t);
-                    break;
-                }
-            }
-        }
-    }
-
-    public Collection<Tile> getNeighbors(TileGrid tileSet) {
-        if (!neighbors.isEmpty()) {
-            findNeighbors(tileSet);
-        }
-        return neighbors;
-    }
+    
 
     public boolean isVertex(Vector2 point) {
         for (Vector2 vertVector : vertVectors) {
@@ -489,7 +455,42 @@ public class Tile extends Polygon {
         this.mined = mined;
     }
 
-    
+    public void findNeighbors(TileGrid tileSet) {
+        if (!neighbors.isEmpty()) return;
+        if (!adjacent.isEmpty()) adjacent.clear();
+
+        for (Tile t : tileSet.getSearchSpace(getCenter(), 1)) {
+            if (t == this) continue;
+            Vector2[] verts = t.getVertVectors();
+            int sharedVertices = 0;
+
+            for (Vector2 vert : verts) {
+                for (Vector2 vertVector : vertVectors) {
+                    if (vertVector.epsilonEquals(vert, 1f)) {
+                        sharedVertices++;
+                        neighbors.add(t);
+                        if (t.area() < Constants.MIN_MINEABLE_SIZE) {
+                            neighbors.addAll(t.getNeighbors(tileSet));
+                        }
+                        break;
+                    }
+                }
+                // if tile shares 2 points in common its adjacent.
+                if (sharedVertices == 2) {
+                    if (!adjacent.contains(t))
+                        adjacent.add(t);
+                    break;
+                }
+            }
+        }
+    }
+
+    public Collection<Tile> getNeighbors(TileGrid tileSet) {
+        // if (neighbors.isEmpty()) {
+        //     findNeighbors(tileSet);
+        // }
+        return neighbors;
+    }
 
     public int getNearbyMines() {
         if (nearbyMines == -1 && !neighbors.isEmpty()) {
@@ -500,9 +501,8 @@ public class Tile extends Polygon {
                     nearbyMines++;
                 } 
             }
-            Gdx.app.debug(TAG + " " + hash, "Found " + nearbyMines + "mines nearby");
+            Gdx.app.debug(TAG + " " + hash, "Found " + nearbyMines + " mines nearby");
         } 
-
         return nearbyMines;
     }
 
