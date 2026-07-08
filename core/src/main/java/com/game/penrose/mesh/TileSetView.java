@@ -45,14 +45,11 @@ public class TileSetView implements Disposable {
     public void draw(TileSet tiles) {
         for (Tile tile : tiles) {
             if (tile.isActive()) {
-                // if (tile.hashCode() <= shownTiles) {
-
                 sd.setColor(tile.getColor());
-
                 sd.filledPolygon(tile.getVertices());
                 sd.setColor(Color.BLACK);
                 sd.polygon(tile.getVertices(), 5, JoinType.SMOOTH);
-                // }
+
             } else {
                 sd.setColor(Color.GRAY);
                 sd.filledPolygon(tile.getVertices());
@@ -65,6 +62,7 @@ public class TileSetView implements Disposable {
                     // font.getData().setScale(FONT_SCALE);
                     font.draw(batch, "" + tile.getNearbyMines(), center.x, center.y);
                 }
+
             }
         }
         sd.setColor(Color.WHITE);
@@ -74,6 +72,7 @@ public class TileSetView implements Disposable {
     @Override
     public void dispose() {
         font.dispose();
+        // TODO dispose texture
     }
 
 }
