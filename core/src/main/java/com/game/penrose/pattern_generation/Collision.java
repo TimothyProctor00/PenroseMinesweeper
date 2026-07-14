@@ -5,7 +5,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 import com.badlogic.gdx.math.Vector2;
-import com.game.penrose.helpers.Helper;
+import com.game.penrose.global.Helper;
 
 public class Collision implements Comparable<Collision> {
     // public String id;

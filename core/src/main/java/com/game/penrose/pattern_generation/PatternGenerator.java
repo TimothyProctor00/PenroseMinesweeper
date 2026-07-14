@@ -20,7 +20,7 @@ import com.badlogic.gdx.math.Circle;
 import com.badlogic.gdx.math.Intersector;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.FloatArray;
-import com.game.penrose.helpers.Helper;
+import com.game.penrose.global.Helper;
 import com.game.penrose.mesh.Tile;
 
 public class PatternGenerator {

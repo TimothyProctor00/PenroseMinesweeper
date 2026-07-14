@@ -6,7 +6,7 @@ import java.util.TreeSet;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.math.Vector2;
-import com.game.penrose.helpers.Helper;
+import com.game.penrose.global.Helper;
 
 public class Line implements Comparable<Line> {
     public final Vector2 start, end, direction;
