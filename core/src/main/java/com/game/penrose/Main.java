@@ -194,7 +194,7 @@ public class Main implements ApplicationListener {
                         clickedTile.toggleActive();
                         Gdx.app.debug("main",
                                 "Clicked tile: " + clickedTile + " area: " + clickedTile.area() + ", set active to "
-                                        + clickedTile.isActive() + ", number of neighbors is " + clickedTile.getNeighbors(tileSet).size());
+                                        + clickedTile.isActive() + ", number of neighbors is " + clickedTile.getNeighbors().size());
                     }
                     return true;
                 }

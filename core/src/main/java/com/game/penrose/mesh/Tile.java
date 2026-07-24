@@ -26,6 +26,9 @@ public class Tile extends Polygon {
     private final int hash;
     private boolean mined = false;
     private boolean active = true;
+    private boolean flagged = false;
+    
+
     private HashSet<Tile> neighbors = new HashSet<>();
     private ArrayList<Tile> adjacent = new ArrayList<>();
     //private Vector2 position;
@@ -434,6 +437,14 @@ public class Tile extends Polygon {
         return super.equals(obj);
     }
 
+    public boolean isFlagged() {
+        return flagged;
+    }
+
+    public void setFlagged(boolean flagged) {
+        this.flagged = flagged;
+    }
+
     public boolean isActive() {
         return active;
     }
@@ -470,7 +481,7 @@ public class Tile extends Polygon {
                         sharedVertices++;
                         neighbors.add(t);
                         if (t.area() < Constants.MIN_MINEABLE_SIZE) {
-                            neighbors.addAll(t.getNeighbors(tileSet));
+                            neighbors.addAll(t.getNeighbors());
                         }
                         break;
                     }
@@ -485,11 +496,12 @@ public class Tile extends Polygon {
         }
     }
 
-    public Collection<Tile> getNeighbors(TileGrid tileSet) {
+    @SuppressWarnings("unchecked")
+    public Collection<Tile> getNeighbors() {
         // if (neighbors.isEmpty()) {
         //     findNeighbors(tileSet);
         // }
-        return neighbors;
+        return (Collection<Tile>) neighbors.clone();
     }
 
     public int getNearbyMines() {
