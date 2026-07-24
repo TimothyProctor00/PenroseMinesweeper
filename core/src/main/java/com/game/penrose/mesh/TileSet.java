@@ -1,6 +1,7 @@
 package com.game.penrose.mesh;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashSet;
@@ -457,6 +458,24 @@ public final class TileSet extends TileGrid {
         return tile.getCenter();
     }
 
+    public int layMines(float mineChance, Tile... excludedTiles) {
+        int mines = 0;
+        var excludedList = Arrays.asList(excludedTiles);
+        float c = Math.clamp(mineChance, 0, 1);
+        for (Tile tile : this) {
+            if(excludedList.contains(tile)) continue;
+
+            if(Math.random() <= c && tile.area() > Constants.MIN_MINEABLE_SIZE) {
+                tile.setMined(true);
+                mines++;
+            } else {
+                tile.setMined(false);
+            }
+        }
+        Gdx.app.log(TAG, "Added " + mines + " mines to " + size() + " tiles.");
+        return mines;
+    }
+
     @SafeVarargs
     public final int minesweeperPrep(float mineChance, Consumer<Tile>... consumers) {
         int mines = 0;
@@ -475,7 +494,7 @@ public final class TileSet extends TileGrid {
         return mines;
     }
 
-    public Consumer<Tile> findNeighbors() {
+    public Consumer<Tile> findNeighbors() { //TODO make independent.
         TileSet tiles = this;
         return new Consumer<Tile>() {
             // TileSet tiles = this;
@@ -486,5 +505,7 @@ public final class TileSet extends TileGrid {
             
         };
     }
+
+
 
 }

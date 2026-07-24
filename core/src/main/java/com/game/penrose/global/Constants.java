@@ -2,4 +2,6 @@ package com.game.penrose.global;
 
 public abstract class Constants {
     public final static float MIN_MINEABLE_SIZE = 0;
+    public final static float DEFAULT_MINE_CHANCE = .20625f;
+    public final static boolean GEN_MINES_BEFORE_CLICK = false;
 }
