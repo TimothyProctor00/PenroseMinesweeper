@@ -85,7 +85,7 @@ public class Main implements ApplicationListener {
 
         pg = new PatternGenerator();
 
-        int amount = 8;
+        int amount = 9;
         float disorder = 0;
         float offset = 50;
         try {
@@ -115,7 +115,7 @@ public class Main implements ApplicationListener {
             // }
         }
 
-        TilePainter.colorByMined(tileSet, ColorTools.toColor(new Color(), Palette.CHERRY_SYRUP),
+        TilePainter.colorByArea(tileSet, ColorTools.toColor(new Color(), Palette.CHERRY_SYRUP),
                 ColorFunctions.oklabLCH(ColorFunctions.linear(-.25f),
                         ColorFunctions.linear(.5f), ColorFunctions.linear(-.15f)));
 

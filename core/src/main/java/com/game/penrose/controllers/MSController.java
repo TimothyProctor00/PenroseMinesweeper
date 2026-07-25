@@ -16,7 +16,7 @@ public class MSController {
     private int mines = 0, flags = 0, correctFlags = 0;
 
 
-    private abstract class EndEvent  extends Throwable{
+    private abstract class EndEvent extends Throwable{
         private final long time = System.currentTimeMillis() - t1;
 
         public long getTime() {

@@ -1,6 +1,7 @@
 package com.game.penrose.pattern_generation;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -20,6 +21,7 @@ import com.badlogic.gdx.math.Circle;
 import com.badlogic.gdx.math.Intersector;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.FloatArray;
+import com.game.penrose.global.Constants;
 import com.game.penrose.global.Helper;
 import com.game.penrose.mesh.Tile;
 
@@ -255,16 +257,37 @@ public class PatternGenerator {
     }
 
     private static boolean intersectRayCircle(Vector2 origin, Vector2 direction, Circle circle, Vector2 intersection) {
-        Vector2 center = new Vector2(circle.x, circle.y);
+        if (Constants.PRECISE_COLL_CALCULATIONS) return intersectRayCirclePrecise(origin, direction, circle, intersection);
         if (!circle.contains(origin))
             return false;
 
+        Vector2 center = new Vector2(circle.x, circle.y);
         float len = direction.dot(circle.x - origin.x, circle.y - origin.y);
         float dst2 = center.dst2(origin.x + direction.x * len, origin.y + direction.y * len);
         float r2 = circle.radius * circle.radius;
 
         if (intersection != null) {
             intersection.set(direction).scl(len - (float) Math.sqrt(r2 - dst2)).add(origin);
+        }
+
+        return !(intersection.x == Float.NaN || intersection.y == Float.NaN);
+    }
+
+    private static boolean intersectRayCirclePrecise(Vector2 origin, Vector2 direction, Circle circle, Vector2 intersection) {
+        if (!circle.contains(origin)) return false;
+
+        var bigOrigin = Helper.vectorToBigDecimals(origin);
+        var bigdir = Helper.vectorToBigDecimals(direction);
+        BigDecimal[] bigCir = {new BigDecimal(circle.x), new BigDecimal(circle.y)};
+
+        BigDecimal len = Helper.bigDot(bigdir[0], bigdir[1], bigCir[0].subtract(bigOrigin[0]), bigCir[1].subtract(bigOrigin[1]));
+        BigDecimal dst2 = Helper.bigDst2(bigCir[0], bigCir[1], bigdir[0].multiply(len).add(bigOrigin[0]), bigdir[1].multiply(len).add(bigOrigin[1]));
+        BigDecimal r = new BigDecimal(circle.radius);
+        BigDecimal r2 = r.multiply(r);
+
+        if (intersection != null) {
+            var scalor = len.subtract(r2.subtract(dst2).sqrt(new MathContext(7)));
+            intersection.set(direction).scl(scalor.floatValue()).add(origin);
         }
 
         return !(intersection.x == Float.NaN || intersection.y == Float.NaN);
