@@ -111,6 +111,7 @@ public final class TileSet extends TileGrid {
         
         Stream<Tile> stream = this.parallelStream();
         stream.forEach((Tile tile) -> {
+            if (!tile.isBoundaryTile()) return;
             var vertices = tile.getVertVectors();
             var aproxCenter = aproxCenter();
 

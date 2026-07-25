@@ -24,6 +24,9 @@ public class Tile extends Polygon {
     private static final String TAG = Tile.class.getSimpleName();
     private Color color;
     private final int hash;
+    private final boolean boundaryTile;
+    
+
     private boolean mined = false;
     private boolean active = true;
     private boolean flagged = false;
@@ -39,7 +42,12 @@ public class Tile extends Polygon {
     private int nearbyMines = -1;
 
     public Tile(float[] vertices, Color color, int id) {
+        this(vertices,color,id,false);
+    }
+
+    public Tile(float[] vertices, Color color, int id, boolean boundaryTile) {
         super(vertices);
+        this.boundaryTile = boundaryTile;
         this.color = color;
         // this.id = id;
         //this.position = new Vector2(getX(), getY());
@@ -329,6 +337,10 @@ public class Tile extends Polygon {
     @Deprecated
     public Vector2 getPosition() {
         return getCenter();
+    }
+
+    public boolean isBoundaryTile() {
+        return boundaryTile;
     }
 
     public Vector2[] getVertVectors() {

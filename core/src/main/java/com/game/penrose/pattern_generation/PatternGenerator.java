@@ -424,7 +424,7 @@ public class PatternGenerator {
 
         } while (retry);
 
-        Tile tile = new Tile(Helper.vectorArrayToFloatArray(verts), Color.CYAN, tiles.size() + 1);
+        Tile tile = new Tile(Helper.vectorArrayToFloatArray(verts), Color.CYAN, tiles.size() + 1, isBoundary(collision));
 
         if (lastCollision != null && lastTile != null) { // test if tile placed on wrong side
             float tileAngles = Helper.getAngle(tile.getCentroid(new Vector2()), lastTile.getCentroid(new Vector2()));
@@ -515,6 +515,16 @@ public class PatternGenerator {
 
     }
 
+    private boolean isBoundary(Collision collision) {
+        boolean result = false;
+        for (var line : collision.lines) {
+            if (line.collisions.first().equals(collision) || line.collisions.last().equals(collision)) {
+                result = true;
+            }
+        }
+        return result;
+    }
+    
     private String getAngleOfVerts(Vector2[] verts, Vector2 center) {
         String result = "";
 
