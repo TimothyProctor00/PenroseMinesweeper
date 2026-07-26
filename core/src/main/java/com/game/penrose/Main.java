@@ -16,7 +16,9 @@ import com.badlogic.gdx.math.Circle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.game.penrose.color.ColorFunctions;
 import com.game.penrose.color.TilePainter;
 import com.game.penrose.mesh.Tile;
@@ -39,8 +41,8 @@ public class Main implements ApplicationListener {
     private ShapeDrawer sd;
     // Batch batch;
     private Texture texture;
-    // private ExtendViewport viewport;
-    private FitViewport viewport;
+    private ScreenViewport viewport;
+    //private FitViewport viewport;
     private PolygonSpriteBatch batch;
     // private Tile poly;
     // private Tile tile;
@@ -77,7 +79,8 @@ public class Main implements ApplicationListener {
         sd = new ShapeDrawer(batch, region);
         camera = new OrthographicCamera();
         // viewport = new ExtendViewport(640, 480, camera);
-        viewport = new FitViewport(640, 480, camera);
+        viewport = new ScreenViewport(camera);
+        
         hideTiles = false;
 
         circle = new Circle(new Vector2(0, 0), 1000);
@@ -85,12 +88,12 @@ public class Main implements ApplicationListener {
 
         pg = new PatternGenerator();
 
-        int amount = 9;
+        int amount = 10;
         float disorder = 0;
         float offset = 50;
         try {
-            pg.addLineGrid(5, 0, offset, disorder, amount, circle);
-            // pg.addLineGrid(5, 40, offset, 0, 3, circle);
+            pg.addLineGrid(8, 0, offset, disorder, amount, circle);
+            pg.addLineGrid(5, 0, offset, 0, 3, circle);
             // pg.addLineRow(90, offset, 0, disorder, 10, circle);
             pg.colide();
 
@@ -115,9 +118,9 @@ public class Main implements ApplicationListener {
             // }
         }
 
-        TilePainter.colorByArea(tileSet, ColorTools.toColor(new Color(), Palette.CHERRY_SYRUP),
+        TilePainter.colorByArea(tileSet, ColorTools.toColor(new Color(), Palette.BLUE_EYE),
                 ColorFunctions.oklabLCH(ColorFunctions.linear(-.25f),
-                        ColorFunctions.linear(.5f), ColorFunctions.linear(-.15f)));
+                        ColorFunctions.linear(.45f), ColorFunctions.linear(-.15f)));
 
         shownTiles = tileSet.size();
         // float[] vertices = { 100f, 100f, 200f, 100f, 200f, 200f, 100f, 200f };
@@ -151,6 +154,9 @@ public class Main implements ApplicationListener {
 
         // Resize your application here. The parameters represent the new window size.
         viewport.update(width, height);
+        // viewport.setWorldSize(width,height);
+        
+        // viewport.apply();
     }
 
     @Override
@@ -169,8 +175,8 @@ public class Main implements ApplicationListener {
                 float scrollSpeedMult = 100;
 
                 viewport.setWorldSize(
-                        viewport.getWorldWidth() + amountY * scrollSpeedMult,
-                        viewport.getWorldHeight() + amountY * scrollSpeedMult);
+                        viewport.getWorldWidth() + amountY * scrollSpeedMult * viewport.getWorldWidth() * .001f,
+                        viewport.getWorldHeight() + amountY * scrollSpeedMult * viewport.getWorldHeight() * .001f);
 
                 viewport.apply();
                 return true;

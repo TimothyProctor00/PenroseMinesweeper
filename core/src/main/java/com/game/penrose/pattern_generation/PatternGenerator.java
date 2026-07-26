@@ -144,8 +144,8 @@ public class PatternGenerator {
         }
 
         Gdx.app.log(TAG, dupsFound + " duplicate collisions found and removed.");
-        if (dupsFound > 0)
-            cullDuplicateCollisions();
+        // if (dupsFound > 0)
+        //     cullDuplicateCollisions();
     }
 
     public void colide() { // TODO create thread dispatcher class that manages and limits number of threads
