@@ -21,6 +21,7 @@ public class TilePainter {
         var tilePalette = new TilePalette() {
             private final String TAG = TilePalette.class.getSimpleName();
             private final Color[] colors = colorFunction.defineColors(uniqueTiles.size(), baseColor);
+            //private final Color color = baseColor;
 
             @Override
             public Color getColor(int colorID) {
@@ -35,7 +36,13 @@ public class TilePainter {
 
                 return colors[colorID];
             }
+
+            @Override
+            public Color getBaseColor() {
+                return baseColor;
+            }
         };
+        tiles.palette = tilePalette;
 
         var threads = new ArrayList<Thread>();
         int i = 0;

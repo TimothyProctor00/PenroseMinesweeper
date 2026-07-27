@@ -43,7 +43,7 @@ public class ColorFunctions {
         };
     }
 
-    private static float normalize(float value, float upperLimit) {
+    public static float normalize(float value, float upperLimit) {
         float result = value;
         
         if(value < 0) {

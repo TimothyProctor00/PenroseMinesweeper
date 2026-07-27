@@ -2,6 +2,7 @@ package com.game.penrose.mesh;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.GL30;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Pixmap.Format;
 import com.badlogic.gdx.graphics.Texture;
@@ -11,7 +12,10 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator.FreeTypeFontParameter;
 import com.badlogic.gdx.utils.Disposable;
+import com.game.penrose.color.ColorFunctions;
 import com.game.penrose.global.Constants;
+import com.game.penrose.global.Helper;
+import com.github.tommyettinger.colorful.oklab.ColorTools;
 
 import space.earlygrey.shapedrawer.JoinType;
 import space.earlygrey.shapedrawer.ShapeDrawer;
@@ -38,23 +42,30 @@ public class TileSetView implements Disposable {
         FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("assets\\ui\\RaelaGrotesqueRegular-e9476.ttf"));
         FreeTypeFontParameter parameter = new FreeTypeFontParameter();
         parameter.size = FONT_SCALE;
+        
         font = generator.generateFont(parameter); 
         generator.dispose(); 
+
+        
+        
     }
 
     public void draw(TileSet tiles) {
+        Color borderColor = getBorderColor(tiles);
+
         for (Tile tile : tiles) {
             if (tile.isActive()) {
                 sd.setColor(tile.getColor());
                 sd.filledPolygon(tile.getVertices());
-                sd.setColor(Color.BLACK);
-                sd.polygon(tile.getVertices(), 5, JoinType.SMOOTH);
+                // sd.setColor(Color.WHITE);
+                // sd.polygon(tile.getVertices(), 5, JoinType.SMOOTH);
+                
 
             } else {
                 sd.setColor(Color.GRAY);
                 sd.filledPolygon(tile.getVertices());
-                sd.setColor(Color.BLACK);
-                sd.polygon(tile.getVertices(), 5, JoinType.SMOOTH);
+                // sd.setColor(Color.BLACK);
+                // sd.polygon(tile.getVertices(), 5, JoinType.SMOOTH);
 
                 if (tile.getNearbyMines() > 0 && tile.area() >= Constants.MIN_MINEABLE_SIZE) {
                     var center = tile.getCenter();
@@ -65,14 +76,47 @@ public class TileSetView implements Disposable {
 
             }
         }
-        sd.setColor(Color.WHITE);
+
+        for (Tile tile : tiles) {
+            sd.setColor(borderColor);
+            sd.polygon(tile.getVertices(), 3, JoinType.SMOOTH);
+        }
+
+        sd.setColor(getBoundaryColor(tiles));
         sd.polygon(tiles.boundary, 5);
+
+        
     }
 
     @Override
     public void dispose() {
         font.dispose();
         // TODO dispose texture
+    }
+
+    private Color getBorderColor(TileSet tiles){
+        // Color baseColor = tiles.palette.getBaseColor();
+        // float bcFloat = ColorTools.fromColor(baseColor);
+
+        // bcFloat = ColorTools.lighten(bcFloat,.15f);
+
+        // return ColorTools.toOklabColor(new Color(), bcFloat);
+
+        Color baseColor = tiles.palette.getBaseColor();
+        var hsv = baseColor.toHsv(new float[3]);
+        return baseColor.cpy().fromHsv(
+            ColorFunctions.normalize(hsv[0] + 0, 360),
+            ColorFunctions.normalize(hsv[1] + 0, 1),
+            ColorFunctions.normalize(hsv[2] + .1f, 1)
+        );
+    }
+
+    private Color getBoundaryColor(TileSet tiles) {
+        Color baseColor = tiles.palette.getBaseColor();
+        var hsv = baseColor.toHsv(new float[3]);
+        return baseColor.cpy().fromHsv(ColorFunctions.normalize(hsv[0] + 180, 360),hsv[1],hsv[2]);
+        //return Color.WHITE;
+
     }
 
 }

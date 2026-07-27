@@ -38,9 +38,11 @@ import space.earlygrey.shapedrawer.ShapeDrawer;
  * platforms.
  */
 public class Main implements ApplicationListener {
+    private static final int BG_SIZE = 40000;
     private ShapeDrawer sd;
     // Batch batch;
     private Texture texture;
+    private Texture bg;
     private ScreenViewport viewport;
     //private FitViewport viewport;
     private PolygonSpriteBatch batch;
@@ -56,8 +58,10 @@ public class Main implements ApplicationListener {
     private Thread loggingThread;
     private Circle circle;
     private TileSetView tsv;
+    
 
     private int shownTiles;
+    private Color bgColor;
 
     @Override
     public void create() {
@@ -83,21 +87,24 @@ public class Main implements ApplicationListener {
         
         hideTiles = false;
 
+        bg = new Texture(Gdx.files.internal("assets/BG4.png"));
+        
+
         circle = new Circle(new Vector2(0, 0), 1000);
         // var circle2 = new Circle(new Vector2(0, 0), 200);
 
         pg = new PatternGenerator();
 
-        int amount = 10;
+        int amount = 9;
         float disorder = 0;
         float offset = 50;
         try {
             pg.addLineGrid(8, 0, offset, disorder, amount, circle);
-            pg.addLineGrid(5, 0, offset, 0, 3, circle);
+            //pg.addLineGrid(5, 0, offset, 0, 3, circle);
             // pg.addLineRow(90, offset, 0, disorder, 10, circle);
             pg.colide();
 
-            pg.constrain(150, 1000);
+            //pg.constrain(150, 1000);
         } catch (Exception e) {
             Gdx.app.log("main", e.getMessage(), e);
             // try {
@@ -118,29 +125,14 @@ public class Main implements ApplicationListener {
             // }
         }
 
-        TilePainter.colorByArea(tileSet, ColorTools.toColor(new Color(), Palette.BLUE_EYE),
+        TilePainter.colorByArea(tileSet, ColorTools.toColor(new Color(), Palette.ARMY_GREEN),
                 ColorFunctions.oklabLCH(ColorFunctions.linear(-.25f),
                         ColorFunctions.linear(.45f), ColorFunctions.linear(-.15f)));
 
         shownTiles = tileSet.size();
-        // float[] vertices = { 100f, 100f, 200f, 100f, 200f, 200f, 100f, 200f };
-        // float[] vertices = { 100f, 100f, 200f, 200f, 100f, 200f };
-        // poly = new Tile(vertices, Color.BLUE);
-        // tile = new Tile(vertices);
-        // meshLoader = new MeshLoader();
-
-        // try {
-        // //tileSet = meshLoader.loadFromSVG(new File("C:\\git
-        // repots\\PenroseMinesweeper\\assets\\9vjqJqzS"));
-        // tileSet = meshLoader.loadFromSVG(new File("C:\\git
-        // repots\\PenroseMinesweeper\\assets\\9vjqJqzS.svg"));
-        // meshLoader.saveToSVG(tileSet, new File("C:\\git
-        // repots\\PenroseMinesweeper\\assets", "save_to_svg_test"));
-        // } catch (Exception e) {
-        //
-        // e.printStackTrace();
-        // }
-
+        
+        bgColor = tileSet.palette.getBaseColor().cpy();
+        bgColor.a = .5f;
     }
 
     @Override
@@ -313,45 +305,31 @@ public class Main implements ApplicationListener {
     }
 
     public void draw() {
-        ScreenUtils.clear(Color.BLACK);
+        ScreenUtils.clear(tileSet.palette.getBaseColor());
 
         viewport.apply();
         batch.setProjectionMatrix(viewport.getCamera().combined);
         batch.begin();
 
-        sd.setColor(Color.WHITE);
-        sd.circle(0, 0, circle.radius, 50);
-
-        for (Line line : pg.getLineSet()) {
-            sd.setColor(Color.WHITE);
-            sd.line(line.start, line.end, 10);
-        }
-
-        for (Collision collision : pg.getCollisions()) {
-            sd.setColor(Color.RED);
-            sd.filledCircle(collision.position, 2);
-        }
-
-        sd.setColor(Color.BLUE);
-        sd.filledCircle(0, 0, 20);
-
-        // if (tileSet != null && !hideTiles) {
-        // for (Tile tile : tileSet) {
-        // if (tile.hashCode() <= shownTiles) {
-        // if (tile.isActive()) {
-        // sd.setColor(tile.getColor());
-        // } else
+        batch.setColor(bgColor);
+        batch.draw(bg,0 - BG_SIZE /2, 0 - BG_SIZE /2, BG_SIZE, BG_SIZE);
+        // batch.draw(bg,BG_SIZE/2 - BG_SIZE /2, 0 - BG_SIZE /2, BG_SIZE, BG_SIZE);
+        batch.draw(bg,BG_SIZE - BG_SIZE /2, 0 - BG_SIZE /2, BG_SIZE, BG_SIZE);
         // sd.setColor(Color.WHITE);
+        // sd.circle(0, 0, circle.radius, 50);
 
-        // sd.filledPolygon(tile.getVertices());
-        // sd.setColor(Color.BLACK);
-        // sd.polygon(tile.getVertices(), 5, JoinType.SMOOTH);
-        // }
-        // }
+        // for (Line line : pg.getLineSet()) {
+        //     sd.setColor(Color.WHITE);
+        //     sd.line(line.start, line.end, 10);
         // }
 
-        // sd.setColor(Color.WHITE);
-        // sd.polygon(tileSet.boundary, 5);
+        // for (Collision collision : pg.getCollisions()) {
+        //     sd.setColor(Color.RED);
+        //     sd.filledCircle(collision.position, 2);
+        // }
+
+        // sd.setColor(Color.BLUE);
+        // sd.filledCircle(0, 0, 20);
 
         if (tileSet != null && !hideTiles) {
             tsv.draw(tileSet);
@@ -376,5 +354,6 @@ public class Main implements ApplicationListener {
         texture.dispose();
         batch.dispose();
         tsv.dispose();
+        bg.dispose();
     }
 }
