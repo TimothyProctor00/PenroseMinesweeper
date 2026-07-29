@@ -16,14 +16,20 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.scenes.scene2d.utils.UIUtils;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.game.penrose.Main;
 import com.game.penrose.global.UITools;
 
 public class MainMenu extends ScreenAdapter {
 
-    Stage stage = new Stage(new ScreenViewport());
-    Table table = new Table();
-    VerticalGroup buttonPane = new VerticalGroup();
-    Texture bg = new Texture("assets\\BG3.png");
+    private Stage stage = new Stage(new ScreenViewport());
+    private Table table = new Table();
+    private VerticalGroup buttonPane = new VerticalGroup();
+    private Texture bg = new Texture("assets\\BG3.png");
+    private Main game;
+
+    public MainMenu(Main game) {
+        this.game = game;
+    }
 
     @Override
     public void show() {
@@ -34,6 +40,7 @@ public class MainMenu extends ScreenAdapter {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 System.out.println("New Game");
+                game.setScreen(new DifficultySelect(game));
             }
         }));
 
@@ -41,6 +48,7 @@ public class MainMenu extends ScreenAdapter {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 System.out.println("Exit");
+                System.exit(200);
             }
         }));
 

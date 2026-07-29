@@ -26,6 +26,7 @@ import com.game.penrose.global.Helper;
 import com.game.penrose.mesh.Tile;
 
 public class PatternGenerator {
+    private final Circle bounds;
     private String TAG = PatternGenerator.class.getSimpleName();
     private Set<Line> lineSet = Collections.synchronizedSet(new HashSet<>());
     private LinkedHashSet<Tile> tiles = new LinkedHashSet<>();
@@ -53,12 +54,11 @@ public class PatternGenerator {
     //private final NavigableSet<RayReference> rayReferenceSet = Collections.synchronizedNavigableSet(new TreeSet<>());
     private final NavigableSet<Collision> finishedCollisions = Collections.synchronizedNavigableSet(new TreeSet<>());
 
-    public PatternGenerator() {
-
+    public PatternGenerator(Circle bounds) {
+        this.bounds = bounds;
     }
 
-    public Set<Line> addLineRow(float angle, float offset, float shift, float disorder, int amount,
-            Circle bounds) {
+    public Set<Line> addLineRow(float angle, float offset, float shift, float disorder, int amount) {
         Gdx.app.log(TAG, "adding row of lines: (" + amount + " lines)" + " angle: " + angle + " offset: " + offset
                 + " shift: " + shift + " disorder: " + disorder + " bounds: " + bounds);
 
@@ -102,10 +102,10 @@ public class PatternGenerator {
         return lineSet;
     }
 
-    public void addLineGrid(int folds, float twist, float offset, float disorder, int amount, Circle bounds) {
+    public void addLineGrid(int folds, float twist, float offset, float disorder, int amount) {
         float angleInterval = 180 / folds;
         for (int i = 0; i < folds; i++) {
-            addLineRow(angleInterval * i + twist, offset, 0, disorder, amount, bounds);
+            addLineRow(angleInterval * i + twist, offset, 0, disorder, amount);
         }
     }
 

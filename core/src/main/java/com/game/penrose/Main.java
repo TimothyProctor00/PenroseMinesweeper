@@ -5,6 +5,7 @@ import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
+import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
@@ -43,7 +44,11 @@ public class Main extends Game {
     @Override
     public void create() {
         //batch = new SpriteBatch();
-        this.setScreen(new MainMenu());
+        this.setScreen(new MainMenu(this));
     }
+
+    // public static void switchScreen(Screen screen) {
+    //     this.setScreen(screen);
+    // }
     
 }

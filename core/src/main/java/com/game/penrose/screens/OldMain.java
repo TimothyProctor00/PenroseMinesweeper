@@ -100,13 +100,13 @@ public class OldMain implements Screen{
         bg = new Texture(Gdx.files.internal("assets/BG4.png"));
         circle = new Circle(new Vector2(0, 0), 1000);
 
-        pg = new PatternGenerator();
+        pg = new PatternGenerator(circle);
 
         int amount = 9;
         float disorder = 0;
         float offset = 50;
         try {
-            pg.addLineGrid(8, 0, offset, disorder, amount, circle);
+            pg.addLineGrid(8, 0, offset, disorder, amount);
             // pg.addLineGrid(5, 0, offset, 0, 3, circle);
             // pg.addLineRow(90, offset, 0, disorder, 10, circle);
             pg.colide();
