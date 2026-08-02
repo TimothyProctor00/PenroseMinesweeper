@@ -151,6 +151,10 @@ public class PatternGenerator {
     public void colide() { // TODO create thread dispatcher class that manages and limits number of threads
         long t1 = System.currentTimeMillis();
 
+        if (collisionSet.size() > 0) {
+            collisionSet.clear();
+        }
+
         Set<Line> lines = new HashSet<>(lineSet);
         Set<Thread> threads = new HashSet<>();
         Gdx.app.log(TAG, "colliding " + lines.size() + " lines");

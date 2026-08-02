@@ -134,7 +134,7 @@ public class OldMain implements Screen{
 
         TilePainter.colorByArea(tileSet, ColorTools.toColor(new Color(), Palette.ARMY_GREEN),
                 ColorFunctions.oklabLCH(ColorFunctions.linear(-.25f),
-                        ColorFunctions.linear(.45f), ColorFunctions.linear(-.15f)));
+                        ColorFunctions.linear(.45f), ColorFunctions.linear(-.15f)), 0);
 
         shownTiles = tileSet.size();
 

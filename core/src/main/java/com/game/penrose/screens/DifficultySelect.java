@@ -14,6 +14,7 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.game.penrose.Main;
 import com.game.penrose.controllers.Loaders;
 import com.game.penrose.global.Constants;
+import com.game.penrose.global.Helper;
 import com.game.penrose.global.UITools;
 
 public class DifficultySelect extends ScreenAdapter {
@@ -35,6 +36,7 @@ public class DifficultySelect extends ScreenAdapter {
         buttonPane.addActor(UITools.defaultTextButton("Easy", new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
+                Main.baseColor = Helper.randomColor();
                 game.setScreen(new LoadingScreen(game, Loaders.loadGameDifficulty(Constants.Difficulty.easy)));
             }
         }));
@@ -42,6 +44,7 @@ public class DifficultySelect extends ScreenAdapter {
         buttonPane.addActor(UITools.defaultTextButton("Medium", new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
+                Main.baseColor = Helper.randomColor();
                 game.setScreen(new LoadingScreen(game, Loaders.loadGameDifficulty(Constants.Difficulty.medium)));
             }
         }));
@@ -49,6 +52,7 @@ public class DifficultySelect extends ScreenAdapter {
         buttonPane.addActor(UITools.defaultTextButton("Hard", new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
+                Main.baseColor = Helper.randomColor();
                 game.setScreen(new LoadingScreen(game, Loaders.loadGameDifficulty(Constants.Difficulty.hard)));
             }
         }));

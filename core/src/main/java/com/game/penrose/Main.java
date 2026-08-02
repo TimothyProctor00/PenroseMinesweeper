@@ -26,6 +26,7 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.game.penrose.color.ColorFunctions;
 import com.game.penrose.color.TilePainter;
+import com.game.penrose.global.Helper;
 import com.game.penrose.mesh.TileSet;
 import com.game.penrose.mesh.TileSetView;
 import com.game.penrose.pattern_generation.PatternGenerator;
@@ -40,6 +41,7 @@ import space.earlygrey.shapedrawer.ShapeDrawer;
  * platforms.
  */
 public class Main extends Game {
+    public static Color baseColor = Helper.randomColor();
 
     @Override
     public void create() {

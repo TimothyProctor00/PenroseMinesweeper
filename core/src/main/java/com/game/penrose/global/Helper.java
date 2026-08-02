@@ -4,9 +4,11 @@ import java.math.BigDecimal;
 import java.util.NavigableSet;
 import java.util.Set;
 
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.math.Vector2;
+import com.github.tommyettinger.colorful.hsluv.ColorTools;
 
 public abstract class Helper {
 
@@ -145,6 +147,31 @@ public abstract class Helper {
 
     public static BigDecimal[] vectorToBigDecimals(Vector2 vector){
         return new BigDecimal[] {new BigDecimal(vector.x), new BigDecimal(vector.y)};
+    }
+
+    public static float randomFloatBetween(float min,float max){
+        double i = Math.random();
+        return (float) i * (max - min) + min;
+    }
+
+    public static double randomDoubleBetween(float min,float max){
+        double i = Math.random();
+        return i * (max - min) + min;
+    }
+
+    public static int randomIntBetween(float min,float max){
+        return Math.round(randomFloatBetween(min, max));
+    }
+
+    public static Color randomColor() {
+        float colorFloat = ColorTools.floatGetHSL(
+            randomFloatBetween(0, 1),
+            randomFloatBetween(.75f, 1),
+            randomFloatBetween(.4f, .6f),
+            1
+        );
+
+        return ColorTools.toColor(new Color(), colorFloat);
     }
 
 }

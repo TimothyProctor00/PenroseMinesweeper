@@ -55,6 +55,30 @@ public class ColorFunctions {
         return result;
     }
 
+    public static float getChannelCompliment(float channelValue) {
+        return normalize(channelValue + .5f, 1);
+    }
+
+    public static float getComplimendt(float color) {
+        float hue = ColorTools.oklabHue(color);
+        float sat = ColorTools.oklabSaturation(color);
+        float lightness = ColorTools.oklabLightness(color);
+        
+        hue = normalize(hue + .5f, 1);
+
+        return ColorTools.oklabByHSL(hue, sat, lightness, 1);
+    }
+
+    private static interface Changer {
+        public abstract float change(float color);
+    }
+
+    private static Changer getCompliment() {
+        return (float value) -> {
+            return normalize(value + .5f, 1);
+        };
+    }
+
     public static ChannelFunction linear(float range){
         return (float baseValue, int index, int size) -> {
             float increment = range / size;
@@ -68,5 +92,28 @@ public class ColorFunctions {
             return baseValue;
         };
     }
+
+    public static ChannelFunction linearWithCompliment(float range) {
+        // return (float baseValue, int index, int size) -> {
+        //     return baseValue;
+        // };
+
+        return split(linear(range), linear(range), .5f, getCompliment());
+    }
+
+    private static ChannelFunction split(ChannelFunction first, ChannelFunction second, float splitFraction, Changer changer) {
+        return (float baseValue, int index, int size) -> {
+            int splitPoint = (int) Math.ceil(size * splitFraction);
+            if (index <= splitPoint) {
+                return first.channelValue(baseValue, index, splitPoint);
+            } else {
+                if (changer == null) return second.channelValue(baseValue, index % splitPoint, size - splitPoint);
+                return second.channelValue(changer.change(baseValue), index % splitPoint, size - splitPoint);
+            }
+
+        };
+    }
+
+
     
 }
