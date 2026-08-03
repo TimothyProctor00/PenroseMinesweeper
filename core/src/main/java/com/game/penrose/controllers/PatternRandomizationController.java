@@ -16,7 +16,7 @@ public class PatternRandomizationController {
         private float angle = Helper.randomFloatBetween(0, 180);
         private float offset = 50;
         private float shift = Helper.randomFloatBetween(0, 180);
-        private float disorder = Helper.randomFloatBetween(0, offset/2);
+        private float disorder = 0; //Helper.randomFloatBetween(0, offset/2);
         private int amount = Helper.randomIntBetween(1, 15);
 
         @Override
@@ -47,7 +47,7 @@ public class PatternRandomizationController {
     public class LineGrid implements LineGenerator {
         private float angle = Helper.randomFloatBetween(0, 180);
         private float offset = 50;
-        private float disorder = Helper.randomFloatBetween(0, offset/2);
+        private float disorder = 0; //Helper.randomFloatBetween(0, offset/2);
         private int amount = Helper.randomIntBetween(1, 15);
         private int folds = Helper.randomIntBetween(2, 15);
 
@@ -57,8 +57,8 @@ public class PatternRandomizationController {
         }
 
         @Override
-        public LineRow newInstance() {
-            return new LineRow();
+        public LineGrid newInstance() {
+            return new LineGrid();
         }
 
         @Override

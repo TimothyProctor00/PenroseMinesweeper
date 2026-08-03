@@ -3,6 +3,7 @@ package com.game.penrose.controllers;
 import java.util.ArrayList;
 
 import com.game.penrose.color.ColorFunction;
+import com.game.penrose.global.Helper;
 
 public class Raffle<T extends com.game.penrose.controllers.Raffle.RaffleItem> {
     private ArrayList<RaffleItem> hat = new ArrayList<>();
@@ -19,7 +20,7 @@ public class Raffle<T extends com.game.penrose.controllers.Raffle.RaffleItem> {
         if(tickets <= 0) return;
         if(tickets == 1) hat.add(item);
         else {
-            for (int i = 1; i < hat.size(); i++) {
+            for (int i = 0; i < tickets; i++) {
                 hat.add(item.newInstance());
             }
         }
@@ -27,10 +28,11 @@ public class Raffle<T extends com.game.penrose.controllers.Raffle.RaffleItem> {
 
     @SuppressWarnings("unchecked")
     public T pull() {
-        int index = Math.round((float) Math.random() * hat.size()) - 1;
-        if(index < 0) index = 0;
-        T result = (T) hat.get(index);
-        hat.remove(index);
+        //int index = Math.round((float) Math.random() * hat.size()) - 1;
+        //int index = Helper.randomIntBetween(0, hat.size());
+        //if(index < 0) index = 0;
+        T result = peek();
+        hat.remove(result);
         return result;
     }
 
@@ -38,9 +40,10 @@ public class Raffle<T extends com.game.penrose.controllers.Raffle.RaffleItem> {
         hat.clear();
     }
 
+    @SuppressWarnings("unchecked")
     public T peek() {
-        int index = Math.round((float) Math.random() * hat.size()) - 1;
-        if(index < 0) index = 0;
+        int index = Helper.randomIntBetween(0, hat.size() - 1);
+        //if(index < 0) index = 0;
         T result = (T) hat.get(index);
         return result;
     }

@@ -1,5 +1,10 @@
 package com.game.penrose.screens;
 
+import java.util.HashMap;
+import java.util.Map;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
@@ -7,6 +12,7 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.PolygonSpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.game.penrose.Main;
@@ -24,6 +30,7 @@ public class ActiveGame extends ScreenAdapter {
     private OrthographicCamera camera;
     private ScreenViewport viewport;
     private MSController minesweeper;
+    private ScreenInputAdapter controls = new ScreenInputAdapter();
 
     public ActiveGame(Main game, TileSet board) {
         this.game = game;
@@ -39,6 +46,7 @@ public class ActiveGame extends ScreenAdapter {
         camera = new OrthographicCamera();
         viewport = new ScreenViewport(camera);
 
+        Gdx.input.setInputProcessor(controls);
         minesweeper = new MSController(board);
 
     }
@@ -46,7 +54,11 @@ public class ActiveGame extends ScreenAdapter {
     @Override
     public void render(float delta) {
         super.render(delta);
+        draw();
 
+    }
+
+    private void draw() {
         ScreenUtils.clear(board.palette.getBaseColor());
 
         viewport.apply();
@@ -59,5 +71,94 @@ public class ActiveGame extends ScreenAdapter {
 
         tsv.draw(board);
         batch.end();
+    }
+
+    @Override
+    public void resize(int width, int height) {
+        super.resize(width, height);
+
+        viewport.update(width, height);
+    }
+
+    @Override
+    public void dispose() {
+        super.dispose();
+
+        batch.dispose();
+        tsv.dispose();
+
+    }
+
+    private class ScreenInputAdapter extends InputAdapter {
+        private ClickInfo clickInfo = null;
+
+        private class ClickInfo {
+            public int[] position;
+            public final long clickTime = System.currentTimeMillis();
+            public int button;
+            public boolean dragged = false;
+            private final float DRAG_SCALE = 1f;
+
+            public ClickInfo(int x, int y, int button) {
+                this.position = new int[] {x, y};
+                this.button = button;
+            }
+
+            public long timeHeld() {
+                return System.currentTimeMillis() - clickTime;
+            }
+
+            public float dragDistance(int x, int y) {
+                var startPos = new Vector2(position[0], position[1]);
+                var currentPos = new Vector2(x, y);
+                return startPos.dst(currentPos);
+            }
+
+            public int[] amountDragged(int x, int y) {
+                return new int[] {x - position[0], y - position[1]};
+            }
+
+            public Vector2 dragVector(int x, int y) {
+                return new Vector2((x - position[0]) * -1 * DRAG_SCALE, (y - position[1]) * DRAG_SCALE);
+            }
+
+        }
+
+        @Override
+        public boolean touchDown(int screenX, int screenY, int pointer, int button) {
+            clickInfo = new ClickInfo(screenX, screenY, button);
+
+            return super.touchDown(screenX, screenY, pointer, button);
+        }
+
+        @Override
+        public boolean touchUp(int screenX, int screenY, int pointer, int button) {
+            if (!clickInfo.dragged) {
+                
+            }
+            clickInfo = null;
+            return super.touchUp(screenX, screenY, pointer, button);
+        }
+
+        @Override
+        public boolean touchDragged(int screenX, int screenY, int pointer) {
+            camera.translate(clickInfo.dragVector(screenX, screenY));
+
+            if (clickInfo.dragDistance(screenX, screenY) > 10) clickInfo.dragged = true;
+            clickInfo.position = new int[] {screenX, screenY};
+            return super.touchDragged(screenX, screenY, pointer);
+        }
+
+        @Override
+        public boolean scrolled(float amountX, float amountY) {
+
+            float scrollSpeedMult = 100;
+
+                viewport.setWorldSize(
+                        viewport.getWorldWidth() + amountY * scrollSpeedMult * viewport.getWorldWidth() * .001f,
+                        viewport.getWorldHeight() + amountY * scrollSpeedMult * viewport.getWorldHeight() * .001f);
+            //viewport.apply();
+            return true;
+        }
     }
 }

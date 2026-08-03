@@ -17,7 +17,12 @@ public class TilePainter {
         var uniqueTiles = new TreeSet<Tile>(comparator);
         uniqueTiles.addAll(tiles);
 
-        Gdx.app.log(TAG, "Creating color palette with " + uniqueTiles.size() + " colors");
+        if (colorLimit > 0 && colorLimit < uniqueTiles.size()) {
+            Gdx.app.log(TAG, "Creating color palette with " + colorLimit + " colors");
+        } else {
+            Gdx.app.log(TAG, "Creating color palette with " + uniqueTiles.size() + " colors");
+        }
+        
 
         Color[] colorArray;
         if(uniqueTiles.size() > colorLimit && colorLimit > 0) {
@@ -41,7 +46,7 @@ public class TilePainter {
 
                 if (colorID >= colors.length) {
                     //return colors[colorID % colors.length];
-                    return colors[colorID / colors.length];
+                    return colors[(colorID / colors.length) % colors.length ];
                 }
 
                 return colors[colorID];
