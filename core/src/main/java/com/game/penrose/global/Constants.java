@@ -7,7 +7,7 @@ public abstract class Constants {
     public final static boolean PRECISE_COLL_CALCULATIONS = true;
 
     public enum Difficulty {easy, medium, hard;}
-    public final static int[] EASY_CONSTRAINTS = {150, 200};
-    public final static int[] MEDIUM_CONSTRAINTS = {450, 500};
-    public final static int[] HARD_CONSTRAINTS = {950, 1000};
+    public final static int[] EASY_CONSTRAINTS = {150, 300};
+    public final static int[] MEDIUM_CONSTRAINTS = {450, 700};
+    public final static int[] HARD_CONSTRAINTS = {900, 1000};
 }

@@ -1,14 +1,14 @@
 package com.game.penrose.controllers;
 
-import java.util.Collection;
-
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.math.Circle;
 import com.game.penrose.Main;
 import com.game.penrose.controllers.PatternRandomizationController.LineGenerator;
 import com.game.penrose.global.Constants;
 import com.game.penrose.global.Constants.Difficulty;
-import com.game.penrose.mesh.Tile;
+import com.game.penrose.mesh.TileGrid;
 import com.game.penrose.mesh.TileSet;
+import com.game.penrose.mesh.TileSetTests;
 import com.game.penrose.pattern_generation.PatternGenerator;
 import com.game.penrose.screens.ActiveGame;
 
@@ -36,6 +36,7 @@ public class Loaders {
     }
 
     public static class LoadGameDifficulty extends ActiveGameLoader {
+        private String TAG = LoadGameDifficulty.class.getSimpleName();
         private int[] constraints = new int[2];
         private PatternGenerator pg;
         private PatternRandomizationController prc;
@@ -66,45 +67,58 @@ public class Loaders {
         }
 
         @Override
+        @SuppressWarnings("UseSpecificCatch")
         public void run() {
+            boolean retry;
             do { 
-                loadState.setProgress(1, "Generating grid");
-                
-                pg = new PatternGenerator(new Circle(0,0, 2000));
-                prc = new PatternRandomizationController();
-    
-                LineGenerator lg;
-                int i = 1;
-                boolean b = false;
-                do {
-                    b = false;
-                    lg = prc.getLineGenerator();
-                    lg.addLines(pg, i);
-                    if (!lg.genAlone() && i < 1) {
-                        b = true;
+                retry = false;
+                try { 
+                    loadState.setProgress(1, "Generating grid");
+                    
+                    pg = new PatternGenerator(new Circle(0,0, 2000));
+                    prc = new PatternRandomizationController();
+                    
+                    LineGenerator lg;
+                    int i = 1;
+                    boolean b = false;
+                    do {
+                        b = false;
+                        lg = prc.getLineGenerator();
+                        lg.addLines(pg, i);
+                        if (!lg.genAlone() && i < 1) {
+                            b = true;
+                            i++;
+                            continue;
+                        }
+                        
+                        pg.colide();
                         i++;
+                    } while (b || !pg.constrain(constraints[0], constraints[1]));
+                    
+                    loadState.setProgress(2, "Creating tiles from grid");
+                    TileGrid tiles = null;
+                    
+                    tiles = pg.createTileSet(); // TODO make output tilegrid
+                    
+                    
+                    if(TileSetTests.selfIntersect(tiles)) {
+                        retry = true;
                         continue;
                     }
-    
-                    pg.colide();
-                    i++;
-                } while (b || !pg.constrain(constraints[0], constraints[1]));
-    
-                loadState.setProgress(2, "Creating tiles from grid");
-                Collection<Tile> tiles = null;
-                try {
-                    tiles = pg.createTileSet(); // TODO make output tilegrid
-                } catch (Exception e) {
-                    e.printStackTrace();
+                    
+                    
+                    loadState.setProgress(3, "Initializing board");
+                    board = new TileSet(tiles);
+                    
+                    loadState.setProgress(4, "Generating color pallete");
+                    ColorRandomizationController crc = new ColorRandomizationController(Main.baseColor);
+                    crc.applyRandomPallette(board);
+
+                } catch (Throwable ex) {
+                    Gdx.app.error(TAG, ex.getMessage(), ex);
+                    retry = true;
                 }
-    
-                loadState.setProgress(3, "Initializing board");
-                board = new TileSet(tiles);
-    
-                loadState.setProgress(4, "Generating color pallete");
-                ColorRandomizationController crc = new ColorRandomizationController(Main.baseColor);
-                crc.applyRandomPallette(board);
-            } while (false);
+            } while (retry);
 
             loadState.finished = true;
         }

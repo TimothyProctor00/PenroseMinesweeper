@@ -1,17 +1,11 @@
 package com.game.penrose.screens;
 
-import java.util.HashMap;
-import java.util.Map;
-
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.ScreenAdapter;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.graphics.Pixmap;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.PolygonSpriteBatch;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
@@ -19,8 +13,6 @@ import com.game.penrose.Main;
 import com.game.penrose.controllers.MSController;
 import com.game.penrose.mesh.TileSet;
 import com.game.penrose.mesh.TileSetView;
-
-import space.earlygrey.shapedrawer.ShapeDrawer;
 
 public class ActiveGame extends ScreenAdapter {
     private Main game;
@@ -54,6 +46,7 @@ public class ActiveGame extends ScreenAdapter {
     @Override
     public void render(float delta) {
         super.render(delta);
+        processControls();
         draw();
 
     }
@@ -89,6 +82,14 @@ public class ActiveGame extends ScreenAdapter {
 
     }
 
+    public void processControls() {
+
+        if (Gdx.input.isButtonJustPressed(Input.Keys.B)) {
+            System.out.println("button pressed");
+            game.setScreen(new MainMenu(game));
+        }
+    }
+
     private class ScreenInputAdapter extends InputAdapter {
         private ClickInfo clickInfo = null;
 
@@ -100,7 +101,7 @@ public class ActiveGame extends ScreenAdapter {
             private final float DRAG_SCALE = 1f;
 
             public ClickInfo(int x, int y, int button) {
-                this.position = new int[] {x, y};
+                this.position = new int[] { x, y };
                 this.button = button;
             }
 
@@ -115,7 +116,7 @@ public class ActiveGame extends ScreenAdapter {
             }
 
             public int[] amountDragged(int x, int y) {
-                return new int[] {x - position[0], y - position[1]};
+                return new int[] { x - position[0], y - position[1] };
             }
 
             public Vector2 dragVector(int x, int y) {
@@ -134,7 +135,7 @@ public class ActiveGame extends ScreenAdapter {
         @Override
         public boolean touchUp(int screenX, int screenY, int pointer, int button) {
             if (!clickInfo.dragged) {
-                
+
             }
             clickInfo = null;
             return super.touchUp(screenX, screenY, pointer, button);
@@ -144,8 +145,9 @@ public class ActiveGame extends ScreenAdapter {
         public boolean touchDragged(int screenX, int screenY, int pointer) {
             camera.translate(clickInfo.dragVector(screenX, screenY));
 
-            if (clickInfo.dragDistance(screenX, screenY) > 10) clickInfo.dragged = true;
-            clickInfo.position = new int[] {screenX, screenY};
+            if (clickInfo.dragDistance(screenX, screenY) > 10)
+                clickInfo.dragged = true;
+            clickInfo.position = new int[] { screenX, screenY };
             return super.touchDragged(screenX, screenY, pointer);
         }
 
@@ -154,11 +156,22 @@ public class ActiveGame extends ScreenAdapter {
 
             float scrollSpeedMult = 100;
 
-                viewport.setWorldSize(
-                        viewport.getWorldWidth() + amountY * scrollSpeedMult * viewport.getWorldWidth() * .001f,
-                        viewport.getWorldHeight() + amountY * scrollSpeedMult * viewport.getWorldHeight() * .001f);
-            //viewport.apply();
+            viewport.setWorldSize(
+                    viewport.getWorldWidth() + amountY * scrollSpeedMult * viewport.getWorldWidth() * .001f,
+                    viewport.getWorldHeight() + amountY * scrollSpeedMult * viewport.getWorldHeight() * .001f);
+            // viewport.apply();
             return true;
         }
+
+        @Override
+        public boolean keyDown(int keycode) {
+            if (keycode == Input.Keys.ESCAPE) {
+                System.out.println("button pressed");
+                game.setScreen(new MainMenu(game));
+            }
+
+            return super.keyDown(keycode);
+        }
+
     }
 }

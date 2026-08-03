@@ -2,9 +2,7 @@ package com.game.penrose.pattern_generation;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -13,7 +11,6 @@ import java.util.Map;
 import java.util.NavigableSet;
 import java.util.Set;
 import java.util.TreeSet;
-import java.util.stream.Stream;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
@@ -24,6 +21,7 @@ import com.badlogic.gdx.utils.FloatArray;
 import com.game.penrose.global.Constants;
 import com.game.penrose.global.Helper;
 import com.game.penrose.mesh.Tile;
+import com.game.penrose.mesh.TileGrid;
 
 public class PatternGenerator {
     private final Circle bounds;
@@ -205,8 +203,8 @@ public class PatternGenerator {
                 + (System.currentTimeMillis() - t1) + "ms)");
     }
 
-    // @Deprecated
-    // public boolean constrain(int lower, int upper) {
+    
+    // public boolean constrainUneven(int lower, int upper) {
     //     if (collisionSet.size() < lower)
     //         return false;
     //     if (collisionSet.size() <= upper)
@@ -215,13 +213,16 @@ public class PatternGenerator {
     //     int initialSize = collisionSet.size();
     //     Gdx.app.log(TAG, "Constraining number of collisions to " + upper + " (currently " + initialSize + ")");
 
+    //     int i = 0;
     //     do {
-    //         Stream<Collision> stream = collisionSet.parallelStream().sorted((Collision o1, Collision o2) -> {
+    //         i++;
+    //         Stream<Collision> stream = collisionSet.stream().sorted((Collision o1, Collision o2) -> {
     //             Float dst1 = Math.abs(o1.position.dst2(0, 0));
     //             Float dst2 = Math.abs(o2.position.dst2(0, 0));
 
     //             return dst2.compareTo(dst1);
     //         });
+    //         @SuppressWarnings("Convert2Diamond")
     //         var removeList = Collections.synchronizedList(new ArrayList<Collision>());
     //         stream.forEach((Collision col) -> {
     //             boolean edgeCol = true;
@@ -244,13 +245,48 @@ public class PatternGenerator {
     //             }
     //         });
 
-    //     } while (collisionSet.size() > upper);
+    //     } while (collisionSet.size() > upper && i < 5);
 
     //     Gdx.app.log(TAG, "Removed " + (initialSize - collisionSet.size()) + " collisions, number of collisions is now "
     //             + collisionSet.size() + " (" + (System.currentTimeMillis() - t1) + "ms)");
 
     //     return true;
     // }
+
+    public boolean constrainUneven(int lower, int upper) {
+        if (collisionSet.size() < lower)
+            return false;
+        if (collisionSet.size() <= upper)
+            return true;
+        long t1 = System.currentTimeMillis();
+        int initialSize = collisionSet.size();
+        Gdx.app.log(TAG, "Constraining number of collisions to " + upper + " (currently " + initialSize + ")");
+
+        TreeSet<Collision> cols = new TreeSet<>((Collision o1, Collision o2) -> {
+            Float dst1 = Math.abs(o1.position.dst2(0, 0));
+            Float dst2 = Math.abs(o2.position.dst2(0, 0));
+            int result = dst2.compareTo(dst1);
+
+            //if(result == 1) result = o1.compareTo(o2);
+
+            return result;
+        });
+
+        cols.addAll(collisionSet);
+
+        while (collisionSet.size() > upper) {
+            var removed = cols.removeFirst();
+            for (Line line : removed.lines) {
+                line.collisions.remove(removed);
+            }
+            collisionSet.remove(removed);
+        }
+
+        Gdx.app.log(TAG, "Removed " + (initialSize - collisionSet.size()) + " collisions, number of collisions is now "
+                + collisionSet.size() + " (" + (System.currentTimeMillis() - t1) + "ms)");
+
+        return true;
+    }
 
     public boolean constrain(int lower, int upper) {
         if (collisionSet.size() < lower)
@@ -264,23 +300,31 @@ public class PatternGenerator {
         TreeSet<Collision> cols = new TreeSet<>((Collision o1, Collision o2) -> {
             Float dst1 = Math.abs(o1.position.dst2(0, 0));
             Float dst2 = Math.abs(o2.position.dst2(0, 0));
+            int result = dst2.compareTo(dst1);
 
-            return dst2.compareTo(dst1);
+            if(result == 1) result = o1.compareTo(o2);
+
+            return result;
         });
         cols.addAll(collisionSet);
 
-        int target = (lower + upper) / 2;
-        int i = 0;
+        int target = lower; //(lower + upper) / 2;
+        //int i = 0;
         float radius = -1;
-        for (Collision col : cols) {
-            i++;
+        // for (Collision col : cols) {
+        //     i++;
 
-            if (i == target) {
-                radius = Vector2.Zero.dst(col.position) + 1;
+        //     if (i == target) {
+        //         radius = Vector2.Zero.dst(col.position);
                 
-                break;
-            }
+        //         break;
+        //     }
+        // }
+        while (cols.size() > target) { 
+            cols.removeFirst();
         }
+        radius = Vector2.Zero.dst(cols.pollFirst().position) ;
+        
         Gdx.app.log(TAG,"determined circle radius: " + radius + " target: " + target);
 
         Circle circle = new Circle(Vector2.Zero, radius);
@@ -289,6 +333,7 @@ public class PatternGenerator {
                 for (Line line : col.lines) {
                     line.collisions.remove(col);
                 }
+                //Gdx.app.log(TAG, "removing: " + col.position + " distance from center: " + Vector2.Zero.dst(col.position));
                 return true;
             }
             return false;
@@ -297,7 +342,7 @@ public class PatternGenerator {
         Gdx.app.log(TAG, "Removed " + (initialSize - collisionSet.size()) + " collisions, number of collisions is now "
                 + collisionSet.size() + " (" + (System.currentTimeMillis() - t1) + "ms)");
 
-        return true;
+        return constrainUneven(lower, upper);
     }
 
     private static <T> T findOrCreateNew(NavigableSet<T> set, T a) {
@@ -355,7 +400,7 @@ public class PatternGenerator {
         return !(intersection.x == Float.NaN || intersection.y == Float.NaN);
     }
 
-    public Collection<Tile> createTileSet() throws Exception {
+    public TileGrid createTileSet() throws Exception {
         Long t1 = System.currentTimeMillis();
         Gdx.app.log(TAG, "Creating tileset from collisions");
 
@@ -367,7 +412,7 @@ public class PatternGenerator {
         createTile(firstCollision, 100, Vector2.Zero, Vector2.Zero, null, null, Vector2.Zero, Vector2.Zero, 0);
         Gdx.app.log(TAG, "tile set created in: " + (System.currentTimeMillis() - t1) + "ms");
 
-        return tiles;
+        return new TileGrid(tiles);
     }
 
     private void createTile(Collision collision, float sideLength, Vector2 point1, Vector2 point2, Tile lastTile,
@@ -555,7 +600,7 @@ public class PatternGenerator {
                     }
                 }
             } catch (StackOverflowError e) {
-                Gdx.app.error(TAG, "Stack over flow, skipping tile");
+                //Gdx.app.error(TAG, "Stack over flow, skipping tile");
             }
 
             try {
@@ -572,7 +617,7 @@ public class PatternGenerator {
                     }
                 }
             } catch (StackOverflowError e) {
-                Gdx.app.error(TAG, "Stack over flow, skipping tile");
+                //Gdx.app.error(TAG, "Stack over flow, skipping tile");
             }
 
         }
