@@ -101,7 +101,7 @@ public class Loaders {
                     tiles = pg.createTileSet(); // TODO make output tilegrid
                     
                     
-                    if(TileSetTests.selfIntersect(tiles)) {
+                    if(TileSetTests.selfIntersect(tiles) /*|| TileSetTests.holesExist(tiles, pg)*/) {
                         retry = true;
                         continue;
                     }
@@ -109,6 +109,11 @@ public class Loaders {
                     
                     loadState.setProgress(3, "Initializing board");
                     board = new TileSet(tiles);
+
+                    if(TileSetTests.boundayMiscalc(board)) {
+                        retry = true;
+                        continue;
+                    }
                     
                     loadState.setProgress(4, "Generating color pallete");
                     ColorRandomizationController crc = new ColorRandomizationController(Main.baseColor);

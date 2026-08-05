@@ -7,7 +7,7 @@ import com.badlogic.gdx.utils.FloatArray;
 import com.game.penrose.pattern_generation.PatternGenerator;
 
 public abstract class TileSetTests {
-    
+
     public static boolean selfIntersect(TileGrid tiles) {
 
         for (Tile tile : tiles) {
@@ -16,9 +16,11 @@ public abstract class TileSetTests {
             poly.setOrigin(center.x, center.y);
             poly.scale(-.01f);
 
-            for (Tile tile2 : tiles.getSearchSpace(center, 1)) {   
-                if(tile.equals(tile2)) continue; 
-                if (Intersector.intersectPolygons(new FloatArray(poly.getTransformedVertices()), new FloatArray(tile2.getTransformedVertices()))) {
+            for (Tile tile2 : tiles.getSearchSpace(center, 1)) {
+                if (tile.equals(tile2))
+                    continue;
+                if (Intersector.intersectPolygons(new FloatArray(poly.getTransformedVertices()),
+                        new FloatArray(tile2.getTransformedVertices()))) {
                     return true;
                 }
             }
@@ -29,5 +31,19 @@ public abstract class TileSetTests {
 
     public static boolean holesExist(TileGrid tiles, PatternGenerator pg) {
         return tiles.size() == pg.getCollisions().size();
+    }
+
+    public static boolean boundayMiscalc(TileSet tiles) {
+        var poly = new Polygon(tiles.boundary.getVertices());
+        var center = poly.getCentroid(new Vector2());
+        poly.setOrigin(center.x, center.y);
+        poly.scale(.1f);
+        for (Tile tile : tiles) {
+            if (Intersector.intersectPolygonEdges(new FloatArray(poly.getTransformedVertices()),
+                    new FloatArray(tile.getTransformedVertices()))) {
+                return true;
+            }
+        }
+        return false;
     }
 }

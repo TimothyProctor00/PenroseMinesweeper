@@ -41,6 +41,8 @@ public class ActiveGame extends ScreenAdapter {
         Gdx.input.setInputProcessor(controls);
         minesweeper = new MSController(board);
 
+        camera.translate(board.boundary.getCentroid(new Vector2()));
+
     }
 
     @Override
