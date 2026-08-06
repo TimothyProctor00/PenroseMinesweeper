@@ -3,28 +3,24 @@ package com.game.penrose.screens;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.Event;
-import com.badlogic.gdx.scenes.scene2d.EventListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
-import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener.ChangeEvent;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
-import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
-import com.badlogic.gdx.scenes.scene2d.utils.UIUtils;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener.ChangeEvent;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.game.penrose.Main;
 import com.game.penrose.global.UITools;
+import com.game.penrose.views.BackgroundView.BackgroundImage;
 
 public class MainMenu extends ScreenAdapter {
 
     private Stage stage = new Stage(new ScreenViewport());
     private Table table = new Table();
     private VerticalGroup buttonPane = new VerticalGroup();
-    private Texture bg = new Texture("assets\\BG3.png");
+    //private Texture bg = new Texture("assets\\BG3.png");
+    private BackgroundImage bg = new BackgroundImage(Main.baseColor);
     private Main game;
 
     public MainMenu(Main game) {
@@ -52,7 +48,7 @@ public class MainMenu extends ScreenAdapter {
             }
         }));
 
-        table.background(new Image(bg).getDrawable());
+        //table.background(new Image(bg).getDrawable());
         table.setFillParent(true);
         table.add(buttonPane);
         stage.addActor(table);
@@ -63,6 +59,7 @@ public class MainMenu extends ScreenAdapter {
         super.render(delta);
 
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+        bg.draw(delta);
         stage.act(Gdx.graphics.getDeltaTime());
         stage.draw();
 
@@ -71,7 +68,7 @@ public class MainMenu extends ScreenAdapter {
     @Override
     public void resize(int width, int height) {
         super.resize(width, height);
-
+        bg.resize(width, height);
         stage.getViewport().update(width, height, true);
     }
 

@@ -13,6 +13,8 @@ import com.game.penrose.Main;
 import com.game.penrose.controllers.MSController;
 import com.game.penrose.mesh.TileSet;
 import com.game.penrose.mesh.TileSetView;
+import com.game.penrose.views.BackgroundView;
+import com.game.penrose.views.BackgroundView.BackgroundImage;
 
 public class ActiveGame extends ScreenAdapter {
     private Main game;
@@ -23,6 +25,7 @@ public class ActiveGame extends ScreenAdapter {
     private ScreenViewport viewport;
     private MSController minesweeper;
     private ScreenInputAdapter controls = new ScreenInputAdapter();
+    private BackgroundView.BackgroundImage bg;
 
     public ActiveGame(Main game, TileSet board) {
         this.game = game;
@@ -42,6 +45,7 @@ public class ActiveGame extends ScreenAdapter {
         minesweeper = new MSController(board);
 
         camera.translate(board.boundary.getCentroid(new Vector2()));
+        bg = new BackgroundImage(board.palette.getBaseColor());
 
     }
 
@@ -49,12 +53,13 @@ public class ActiveGame extends ScreenAdapter {
     public void render(float delta) {
         super.render(delta);
         processControls();
-        draw();
+        draw(delta);
 
     }
 
-    private void draw() {
+    private void draw(float delta) {
         ScreenUtils.clear(board.palette.getBaseColor());
+        bg.draw(delta);
 
         viewport.apply();
         batch.setProjectionMatrix(viewport.getCamera().combined);
@@ -71,7 +76,7 @@ public class ActiveGame extends ScreenAdapter {
     @Override
     public void resize(int width, int height) {
         super.resize(width, height);
-
+        bg.resize(width, height);
         viewport.update(width, height);
     }
 
@@ -81,6 +86,7 @@ public class ActiveGame extends ScreenAdapter {
 
         batch.dispose();
         tsv.dispose();
+        bg.dispose();
 
     }
 

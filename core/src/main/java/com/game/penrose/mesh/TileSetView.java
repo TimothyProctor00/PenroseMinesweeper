@@ -2,7 +2,6 @@ package com.game.penrose.mesh;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.GL30;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Pixmap.Format;
 import com.badlogic.gdx.graphics.Texture;
@@ -14,7 +13,6 @@ import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator.FreeTypeFont
 import com.badlogic.gdx.utils.Disposable;
 import com.game.penrose.color.ColorFunctions;
 import com.game.penrose.global.Constants;
-import com.game.penrose.global.Helper;
 import com.github.tommyettinger.colorful.oklab.ColorTools;
 
 import space.earlygrey.shapedrawer.JoinType;
@@ -26,6 +24,7 @@ public class TileSetView implements Disposable {
     private BitmapFont font;
     private Batch batch;
     private final int FONT_SCALE = 24;
+
 
     public TileSetView(Batch batch) {
         Pixmap pixmap = new Pixmap(1, 1, Format.RGBA8888);
@@ -68,10 +67,11 @@ public class TileSetView implements Disposable {
                 // sd.polygon(tile.getVertices(), 5, JoinType.SMOOTH);
 
                 if (tile.getNearbyMines() > 0 && tile.area() >= Constants.MIN_MINEABLE_SIZE) {
-                    var center = tile.getCenter();
-                    font.setColor(Color.WHITE);
-                    // font.getData().setScale(FONT_SCALE);
-                    font.draw(batch, "" + tile.getNearbyMines(), center.x, center.y);
+                    // var center = tile.getCenter();
+                    // font.setColor(Color.WHITE);
+                    // font.draw(batch, "" + tile.getNearbyMines(), center.x, center.y);
+                    tile.getLabel(font, Color.WHITE).draw(batch, 1);
+
                 }
 
             }
@@ -82,7 +82,7 @@ public class TileSetView implements Disposable {
             sd.polygon(tile.getVertices(), 3, JoinType.SMOOTH);
         }
 
-        sd.setColor(getBoundaryColor(tiles));
+        sd.setColor(borderColor);
         sd.polygon(tiles.boundary, 5);
 
         
@@ -95,27 +95,33 @@ public class TileSetView implements Disposable {
     }
 
     private Color getBorderColor(TileSet tiles){
+        Color baseColor = tiles.palette.getBaseColor().cpy();
+
+        float floatColor = ColorFunctions.getComplimendt(ColorTools.fromColor(baseColor));
+        return ColorTools.toColor(baseColor, floatColor);
+
         // Color baseColor = tiles.palette.getBaseColor();
-        // float bcFloat = ColorTools.fromColor(baseColor);
+        // var hsv = baseColor.toHsv(new float[3]);
+        // return baseColor.cpy().fromHsv(
+        //     ColorFunctions.normalize(hsv[0] + 0, 360),
+        //     ColorFunctions.normalize(hsv[1] + 0, 1),
+        //     ColorFunctions.normalize(hsv[2] + .1f, 1)
+        // );
+    }
 
-        // bcFloat = ColorTools.lighten(bcFloat,.15f);
+    private Color getBoundaryColor(TileSet tiles) {
+        // Color baseColor = tiles.palette.getBaseColor().cpy();
 
-        // return ColorTools.toOklabColor(new Color(), bcFloat);
+        // float floatColor = ColorFunctions.getComplimendt(ColorTools.fromColor(baseColor));
+        // return ColorTools.toColor(baseColor, floatColor);
 
         Color baseColor = tiles.palette.getBaseColor();
         var hsv = baseColor.toHsv(new float[3]);
         return baseColor.cpy().fromHsv(
             ColorFunctions.normalize(hsv[0] + 0, 360),
             ColorFunctions.normalize(hsv[1] + 0, 1),
-            ColorFunctions.normalize(hsv[2] + .1f, 1)
+            ColorFunctions.normalize(hsv[2] + .5f, 1)
         );
-    }
-
-    private Color getBoundaryColor(TileSet tiles) {
-        Color baseColor = tiles.palette.getBaseColor();
-        var hsv = baseColor.toHsv(new float[3]);
-        return baseColor.cpy().fromHsv(ColorFunctions.normalize(hsv[0] + 180, 360),hsv[1],hsv[2]);
-        //return Color.WHITE;
 
     }
 

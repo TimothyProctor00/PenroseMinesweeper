@@ -37,7 +37,7 @@ public abstract class TileSetTests {
         var poly = new Polygon(tiles.boundary.getVertices());
         var center = poly.getCentroid(new Vector2());
         poly.setOrigin(center.x, center.y);
-        poly.scale(.1f);
+        poly.scale(.05f);
         for (Tile tile : tiles) {
             if (Intersector.intersectPolygonEdges(new FloatArray(poly.getTransformedVertices()),
                     new FloatArray(tile.getTransformedVertices()))) {

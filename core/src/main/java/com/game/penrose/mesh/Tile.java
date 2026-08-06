@@ -6,7 +6,6 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.TreeSet;
 
 import org.w3c.dom.Document;
@@ -14,24 +13,24 @@ import org.w3c.dom.Element;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.utils.Align;
 import com.game.penrose.color.TilePalette;
 import com.game.penrose.global.Constants;
 import com.game.penrose.global.Helper;
+import com.game.penrose.global.UITools;
 
 public class Tile extends Polygon {
     private static final String TAG = Tile.class.getSimpleName();
     private Color color;
     private final int hash;
     private final boolean boundaryTile;
-    
-
     private boolean mined = false;
     private boolean active = true;
     private boolean flagged = false;
-    
-
     private HashSet<Tile> neighbors = new HashSet<>();
     private ArrayList<Tile> adjacent = new ArrayList<>();
     //private Vector2 position;
@@ -40,6 +39,7 @@ public class Tile extends Polygon {
     private int colorId = -1;
     private TilePalette palette = null;
     private int nearbyMines = -1;
+    private Label label = null;
 
     public Tile(float[] vertices, Color color, int id) {
         this(vertices,color,id,false);
@@ -528,6 +528,18 @@ public class Tile extends Polygon {
             Gdx.app.debug(TAG + " " + hash, "Found " + nearbyMines + " mines nearby");
         } 
         return nearbyMines;
+    }
+
+    public Label getLabel(BitmapFont font, Color color) {
+        if (label == null) {
+            label = new Label("" + getNearbyMines(), UITools.SKIN);
+            var center = getCenter();
+            label.setPosition(center.x, center.y, Align.center);
+            label.getStyle().font = font;
+            label.getStyle().fontColor = color;
+        }
+
+        return label;
     }
 
     
