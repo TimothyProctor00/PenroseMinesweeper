@@ -94,6 +94,7 @@ public class MSController {
     }
 
     public void flag(Tile tile) throws WinEvent {
+        if(tile == null) return;
         if (tile.isFlagged()) {
             flags--;
             tile.setFlagged(false);

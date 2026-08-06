@@ -11,6 +11,8 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.game.penrose.Main;
 import com.game.penrose.controllers.MSController;
+import com.game.penrose.controllers.MSController.FailEvent;
+import com.game.penrose.controllers.MSController.WinEvent;
 import com.game.penrose.mesh.TileSet;
 import com.game.penrose.mesh.TileSetView;
 import com.game.penrose.views.BackgroundView;
@@ -143,6 +145,25 @@ public class ActiveGame extends ScreenAdapter {
         @Override
         public boolean touchUp(int screenX, int screenY, int pointer, int button) {
             if (!clickInfo.dragged) {
+                var pos = viewport.unproject(new Vector2(screenX, screenY));
+
+                if (button == Input.Buttons.LEFT) {
+                    try {
+                        minesweeper.sweep(pos);
+                    } catch (FailEvent e) {
+                        Gdx.app.log("", "game loss");
+                        game.setScreen(new MainMenu(game));
+                    }
+                }
+
+                if (button == Input.Buttons.RIGHT) {
+                    try {
+                        minesweeper.flag(pos);
+                    } catch (WinEvent e) {
+                        Gdx.app.log("", "Victory");
+                        game.setScreen(new MainMenu(game));
+                    }
+                }
 
             }
             clickInfo = null;
@@ -153,7 +174,7 @@ public class ActiveGame extends ScreenAdapter {
         public boolean touchDragged(int screenX, int screenY, int pointer) {
             camera.translate(clickInfo.dragVector(screenX, screenY));
 
-            if (clickInfo.dragDistance(screenX, screenY) > 10)
+            if (clickInfo.dragDistance(screenX, screenY) > 1)
                 clickInfo.dragged = true;
             clickInfo.position = new int[] { screenX, screenY };
             return super.touchDragged(screenX, screenY, pointer);

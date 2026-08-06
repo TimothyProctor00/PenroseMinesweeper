@@ -58,6 +58,8 @@ public class TileSetView implements Disposable {
                 sd.filledPolygon(tile.getVertices());
                 // sd.setColor(Color.WHITE);
                 // sd.polygon(tile.getVertices(), 5, JoinType.SMOOTH);
+
+                
                 
 
             } else {
@@ -67,9 +69,7 @@ public class TileSetView implements Disposable {
                 // sd.polygon(tile.getVertices(), 5, JoinType.SMOOTH);
 
                 if (tile.getNearbyMines() > 0 && tile.area() >= Constants.MIN_MINEABLE_SIZE) {
-                    // var center = tile.getCenter();
-                    // font.setColor(Color.WHITE);
-                    // font.draw(batch, "" + tile.getNearbyMines(), center.x, center.y);
+                    
                     tile.getLabel(font, Color.WHITE).draw(batch, 1);
 
                 }
@@ -80,6 +80,16 @@ public class TileSetView implements Disposable {
         for (Tile tile : tiles) {
             sd.setColor(borderColor);
             sd.polygon(tile.getVertices(), 3, JoinType.SMOOTH);
+
+            if (tile.isFlagged()) {
+                var flagView = tile.getFlagView();
+                sd.setColor(borderColor);
+                sd.filledPolygon(flagView[0]);
+                
+                sd.setColor(tile.getColor());
+                sd.filledPolygon(flagView[1]);
+
+            }
         }
 
         sd.setColor(borderColor);

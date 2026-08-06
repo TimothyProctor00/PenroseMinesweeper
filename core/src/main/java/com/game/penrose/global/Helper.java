@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.math.Vector2;
+import com.game.penrose.color.ColorFunctions;
 import com.github.tommyettinger.colorful.hsluv.ColorTools;
 
 public abstract class Helper {
@@ -172,6 +173,11 @@ public abstract class Helper {
         );
 
         return ColorTools.toColor(new Color(), colorFloat);
+    }
+
+    public static Color getComplement(Color color) {
+        float floatColor = ColorFunctions.getComplimendt(ColorTools.fromColor(color));
+        return ColorTools.toColor(new Color(), floatColor);
     }
 
 }

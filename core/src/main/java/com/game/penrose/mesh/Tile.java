@@ -40,6 +40,7 @@ public class Tile extends Polygon {
     private TilePalette palette = null;
     private int nearbyMines = -1;
     private Label label = null;
+    private Polygon[] flagView = null;
 
     public Tile(float[] vertices, Color color, int id) {
         this(vertices,color,id,false);
@@ -540,6 +541,19 @@ public class Tile extends Polygon {
         }
 
         return label;
+    }
+
+    public Polygon[] getFlagView() {
+        if (flagView == null) {
+            Polygon poly = getPoly(), poly2 = getPoly();
+            poly.scale(-.25f);
+            poly2.scale(-.5f);
+
+            flagView = new Polygon[] {poly, poly2};
+        }
+
+
+        return flagView;
     }
 
     
