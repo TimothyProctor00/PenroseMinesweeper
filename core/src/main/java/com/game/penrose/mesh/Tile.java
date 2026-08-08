@@ -531,11 +531,13 @@ public class Tile extends Polygon {
         return nearbyMines;
     }
 
-    public Label getLabel(BitmapFont font, Color color) {
+    public Label getLabel(BitmapFont font, Color color, float scale) {
         if (label == null) {
             label = new Label("" + getNearbyMines(), UITools.SKIN);
             var center = getCenter();
-            label.setPosition(center.x, center.y, Align.center);
+            label.setFontScale(scale);
+            
+            label.setPosition(center.x + label.getWidth() * scale * .5f, center.y, Align.center);
             label.getStyle().font = font;
             label.getStyle().fontColor = color;
         }

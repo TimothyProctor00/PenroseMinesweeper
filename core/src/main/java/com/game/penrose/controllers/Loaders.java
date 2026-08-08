@@ -98,7 +98,7 @@ public class Loaders {
                     loadState.setProgress(2, "Creating tiles from grid");
                     TileGrid tiles = null;
                     
-                    tiles = pg.createTileSet(); // TODO make output tilegrid
+                    tiles = pg.createTileSet(); 
                     
                     
                     if(TileSetTests.selfIntersect(tiles) /*|| TileSetTests.holesExist(tiles, pg)*/) {

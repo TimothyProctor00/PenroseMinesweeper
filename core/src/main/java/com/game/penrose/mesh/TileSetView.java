@@ -22,29 +22,32 @@ public class TileSetView implements Disposable {
     // private TileSet tiles;
     private ShapeDrawer sd;
     private BitmapFont font;
-    private Batch batch;
-    private final int FONT_SCALE = 24;
+    private final Batch batch;
+    private final float FONT_RES_MULT = 2;
+    private final int FONT_SIZE = 24 * (int) FONT_RES_MULT;
+    private final float FONT_SCALE = 1 / FONT_RES_MULT;
+    private final Texture texture;
 
 
     public TileSetView(Batch batch) {
         Pixmap pixmap = new Pixmap(1, 1, Format.RGBA8888);
         pixmap.setColor(Color.WHITE);
         pixmap.drawPixel(0, 0);
-        var texture = new Texture(pixmap);
+        texture = new Texture(pixmap);
         pixmap.dispose();
         TextureRegion region = new TextureRegion(texture, 0, 0, 1, 1);
-
+        
         // this.tiles = tiles;
         sd = new ShapeDrawer(batch, region);
         this.batch = batch;
 
         FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("assets\\ui\\RaelaGrotesqueRegular-e9476.ttf"));
         FreeTypeFontParameter parameter = new FreeTypeFontParameter();
-        parameter.size = FONT_SCALE;
+        parameter.size = FONT_SIZE;
         
         font = generator.generateFont(parameter); 
         generator.dispose(); 
-
+        font.getData().scale(FONT_SCALE);
         
         
     }
@@ -70,7 +73,8 @@ public class TileSetView implements Disposable {
 
                 if (tile.getNearbyMines() > 0 && tile.area() >= Constants.MIN_MINEABLE_SIZE) {
                     
-                    tile.getLabel(font, Color.WHITE).draw(batch, 1);
+                    var label = tile.getLabel(font, Color.WHITE, FONT_SCALE);
+                    label.draw(batch, 1);
 
                 }
 
@@ -101,7 +105,7 @@ public class TileSetView implements Disposable {
     @Override
     public void dispose() {
         font.dispose();
-        // TODO dispose texture
+        texture.dispose();
     }
 
     private Color getBorderColor(TileSet tiles){

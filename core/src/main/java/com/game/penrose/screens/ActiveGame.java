@@ -104,14 +104,16 @@ public class ActiveGame extends ScreenAdapter {
         private ClickInfo clickInfo = null;
 
         private class ClickInfo {
-            public int[] position;
+            public float[] screenPos, gamePos;
             public final long clickTime = System.currentTimeMillis();
             public int button;
             public boolean dragged = false;
             private final float DRAG_SCALE = 1f;
 
             public ClickInfo(int x, int y, int button) {
-                this.position = new int[] { x, y };
+                this.screenPos = new float[] { x, y };
+                var v = viewport.unproject(new Vector2(x, y));
+                this.gamePos = new float[] { v.x, v.y};
                 this.button = button;
             }
 
@@ -120,17 +122,32 @@ public class ActiveGame extends ScreenAdapter {
             }
 
             public float dragDistance(int x, int y) {
-                var startPos = new Vector2(position[0], position[1]);
+                var startPos = new Vector2(screenPos[0], screenPos[1]);
                 var currentPos = new Vector2(x, y);
                 return startPos.dst(currentPos);
             }
 
-            public int[] amountDragged(int x, int y) {
-                return new int[] { x - position[0], y - position[1] };
+            public float[] amountDragged(int x, int y) {
+                return new float[] { x - screenPos[0], y - screenPos[1] };
             }
 
             public Vector2 dragVector(int x, int y) {
-                return new Vector2((x - position[0]) * -1 * DRAG_SCALE, (y - position[1]) * DRAG_SCALE);
+                var result = new Vector2((x - screenPos[0]) * DRAG_SCALE * -1, (y - screenPos[1]) * DRAG_SCALE);
+                return unprojectDragVector(result);
+                // var pos = viewport.unproject(new Vector2(x, y));
+                // return new Vector2((gamePos[0] - pos.x) * DRAG_SCALE, (gamePos[1] - pos.y) * DRAG_SCALE).scl(1);
+            }
+
+            public void setPosition(int x, int y) {
+                screenPos = new float[] { x, y };
+                var pos = viewport.unproject(new Vector2(x, y));
+                gamePos = new float[] {pos.x, pos.y};
+            }
+
+            public Vector2 unprojectDragVector(Vector2 vector) {
+                return vector.scl(viewport.getWorldWidth() / viewport.getScreenWidth()
+                    , viewport.getWorldHeight() / viewport.getScreenHeight()
+                );
             }
 
         }
@@ -173,10 +190,14 @@ public class ActiveGame extends ScreenAdapter {
         @Override
         public boolean touchDragged(int screenX, int screenY, int pointer) {
             camera.translate(clickInfo.dragVector(screenX, screenY));
+            
+            // var v = clickInfo.dragVector(screenX, screenY);
+            // var v2 = viewport.unproject(new Vector2(screenX, screenY));
+            // System.out.println("(" + screenX + ", " + screenY + ") " + v + v2);
 
             if (clickInfo.dragDistance(screenX, screenY) > 1)
                 clickInfo.dragged = true;
-            clickInfo.position = new int[] { screenX, screenY };
+            clickInfo.setPosition(screenX, screenY);
             return super.touchDragged(screenX, screenY, pointer);
         }
 
