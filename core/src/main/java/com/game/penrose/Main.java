@@ -25,6 +25,10 @@ public class Main extends Game {
         if (prev != null) prev.dispose();
     }
 
+    public static Color getBaseColorComp() {
+        return Helper.getComplement(baseColor.cpy());
+    }
+
     
 
     // public static void switchScreen(Screen screen) {

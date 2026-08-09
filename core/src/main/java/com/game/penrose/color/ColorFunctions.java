@@ -59,7 +59,7 @@ public class ColorFunctions {
         return normalize(channelValue + .5f, 1);
     }
 
-    public static float getComplimendt(float color) {
+    public static float getCompliment(float color) {
         float hue = ColorTools.oklabHue(color);
         float sat = ColorTools.oklabSaturation(color);
         float lightness = ColorTools.oklabLightness(color);

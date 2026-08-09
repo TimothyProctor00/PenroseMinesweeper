@@ -4,6 +4,8 @@ import com.badlogic.gdx.math.Vector2;
 import com.game.penrose.global.Constants;
 import com.game.penrose.mesh.Tile;
 import com.game.penrose.mesh.TileSet;
+import com.game.penrose.ui.ActiveGameHUD;
+import com.game.penrose.ui.ActiveGameHUD.HUDInfo;
 
 /**
  * encapsulates minesweeper gameplay mechanics
@@ -14,10 +16,15 @@ public class MSController {
     private boolean gameStarted = false;
     private long t1;
     private int mines = 0, flags = 0, correctFlags = 0;
+    private final HUDInfo hudInfo;
 
 
     private abstract class EndEvent extends Throwable{
-        private final long time = System.currentTimeMillis() - t1;
+        private final long time = hudInfo.timer.getTime();
+        
+        public EndEvent() {
+            hudInfo.timer.pause();
+        }
 
         public long getTime() {
             return time;
@@ -42,7 +49,7 @@ public class MSController {
         
     }
     
-    public MSController(TileSet board) {
+    public MSController(TileSet board, ActiveGameHUD.HUDInfo hudInfo) {
         if (Constants.GEN_MINES_BEFORE_CLICK) {
             mines = board.minesweeperPrep(Constants.DEFAULT_MINE_CHANCE, board.findNeighbors()); 
             startGame();
@@ -50,6 +57,7 @@ public class MSController {
             board.minesweeperPrep(0, board.findNeighbors());
         }
         
+        this.hudInfo = hudInfo;
         this.board = board;
     }
 
@@ -87,6 +95,9 @@ public class MSController {
     private void startGame() {
         t1 = System.currentTimeMillis();
         gameStarted = true;
+        hudInfo.gameStarted = true;
+        hudInfo.mines = mines;
+        hudInfo.timer.start();
     }
 
     public void flag(Vector2 pos) throws WinEvent {
@@ -112,6 +123,7 @@ public class MSController {
                 }
             }
         }
+        hudInfo.flags = flags;
     }
 
 }

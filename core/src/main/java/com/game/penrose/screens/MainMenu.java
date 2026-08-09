@@ -20,11 +20,12 @@ public class MainMenu extends ScreenAdapter {
     private Table table = new Table();
     private VerticalGroup buttonPane = new VerticalGroup();
     //private Texture bg = new Texture("assets\\BG3.png");
-    private BackgroundImage bg = new BackgroundImage(Main.baseColor);
+    private BackgroundImage bg= new BackgroundImage(Main.baseColor);
     private Main game;
 
     public MainMenu(Main game) {
         this.game = game;
+        //bg = new BackgroundImage(Main.baseColor);
     }
 
     @Override

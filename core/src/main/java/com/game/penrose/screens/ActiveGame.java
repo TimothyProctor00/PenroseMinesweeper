@@ -15,6 +15,7 @@ import com.game.penrose.controllers.MSController.FailEvent;
 import com.game.penrose.controllers.MSController.WinEvent;
 import com.game.penrose.mesh.TileSet;
 import com.game.penrose.mesh.TileSetView;
+import com.game.penrose.ui.ActiveGameHUD;
 import com.game.penrose.views.BackgroundView;
 import com.game.penrose.views.BackgroundView.BackgroundImage;
 
@@ -28,6 +29,7 @@ public class ActiveGame extends ScreenAdapter {
     private MSController minesweeper;
     private ScreenInputAdapter controls = new ScreenInputAdapter();
     private BackgroundView.BackgroundImage bg;
+    private ActiveGameHUD agh;
 
     public ActiveGame(Main game, TileSet board) {
         this.game = game;
@@ -44,10 +46,14 @@ public class ActiveGame extends ScreenAdapter {
         viewport = new ScreenViewport(camera);
 
         Gdx.input.setInputProcessor(controls);
-        minesweeper = new MSController(board);
+        agh = new ActiveGameHUD(batch, board.palette);
+        minesweeper = new MSController(board, agh.hudInfo);
 
         camera.translate(board.boundary.getCentroid(new Vector2()));
+        Main.baseColor = board.palette.getBaseColor();
         bg = new BackgroundImage(board.palette.getBaseColor());
+
+        
 
     }
 
@@ -55,6 +61,7 @@ public class ActiveGame extends ScreenAdapter {
     public void render(float delta) {
         super.render(delta);
         processControls();
+        agh.update();
         draw(delta);
 
     }
@@ -73,6 +80,7 @@ public class ActiveGame extends ScreenAdapter {
 
         tsv.draw(board);
         batch.end();
+        agh.draw(delta);
     }
 
     @Override
@@ -80,6 +88,7 @@ public class ActiveGame extends ScreenAdapter {
         super.resize(width, height);
         bg.resize(width, height);
         viewport.update(width, height);
+        agh.resize(width, height);
     }
 
     @Override
@@ -89,6 +98,7 @@ public class ActiveGame extends ScreenAdapter {
         batch.dispose();
         tsv.dispose();
         bg.dispose();
+        agh.dispose();
 
     }
 

@@ -49,7 +49,7 @@ public class TileSetView implements Disposable {
         generator.dispose(); 
         font.getData().scale(FONT_SCALE);
         
-        
+        System.out.println("tsv init");
     }
 
     public void draw(TileSet tiles) {
@@ -111,7 +111,7 @@ public class TileSetView implements Disposable {
     private Color getBorderColor(TileSet tiles){
         Color baseColor = tiles.palette.getBaseColor().cpy();
 
-        float floatColor = ColorFunctions.getComplimendt(ColorTools.fromColor(baseColor));
+        float floatColor = ColorFunctions.getCompliment(ColorTools.fromColor(baseColor));
         return ColorTools.toColor(baseColor, floatColor);
 
         // Color baseColor = tiles.palette.getBaseColor();

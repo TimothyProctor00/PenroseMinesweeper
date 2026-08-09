@@ -176,7 +176,7 @@ public abstract class Helper {
     }
 
     public static Color getComplement(Color color) {
-        float floatColor = ColorFunctions.getComplimendt(ColorTools.fromColor(color));
+        float floatColor = ColorFunctions.getCompliment(com.github.tommyettinger.colorful.oklab.ColorTools.fromColor(color));
         return ColorTools.toColor(new Color(), floatColor);
     }
 
