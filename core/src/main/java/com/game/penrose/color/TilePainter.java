@@ -106,4 +106,33 @@ public class TilePainter {
         }, 0);
     }
 
+    public static TilePalette getNonTilePalette(Color baseColor, ColorFunction colorFunction, int size) {
+        return new TilePalette() {
+            private final String TAG = TilePalette.class.getSimpleName();
+            private final Color[] colors = colorFunction.defineColors(size, baseColor);
+
+            @Override
+            public Color getColor(int colorID) {
+                if (colorID < 0) {
+                    Gdx.app.error(TAG,
+                            "Warning: tried to get tile color from tile palette but colorId was not initialized");
+                    return colors[0];
+                }
+
+                if (colorID >= colors.length) {
+                    //return colors[colorID % colors.length];
+                    return colors[(colorID / colors.length) % colors.length ];
+                }
+
+                return colors[colorID];
+            }
+
+            @Override
+            public Color getBaseColor() {
+                return baseColor;
+            }
+            
+        };
+    }
+
 }

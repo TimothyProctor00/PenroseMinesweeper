@@ -1,7 +1,10 @@
 package com.game.penrose;
 import com.badlogic.gdx.Game;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
+import com.game.penrose.color.TilePalette;
+import com.game.penrose.controllers.ColorRandomizationController;
 import com.game.penrose.global.Helper;
 import com.game.penrose.screens.MainMenu;
 
@@ -10,12 +13,15 @@ import com.game.penrose.screens.MainMenu;
  * platforms.
  */
 public class Main extends Game {
-    public static Color baseColor = Helper.randomColor();
+    private static Color baseColor = Helper.randomColor();
+    private static String TAG = Main.class.getSimpleName();
+    private static TilePalette palette = (new ColorRandomizationController(baseColor)).getRandomTilePalette(5);
 
     @Override
     public void create() {
         //batch = new SpriteBatch();
         this.setScreen(new MainMenu(this));
+        
     }
 
     @Override
@@ -27,6 +33,23 @@ public class Main extends Game {
 
     public static Color getBaseColorComp() {
         return Helper.getComplement(baseColor.cpy());
+    }
+
+    public static void setColor(Color color) {
+        baseColor = color;
+        Gdx.app.log(TAG, "set color to " + Main.baseColor.toString() + " complement: " + Main.getBaseColorComp());
+    }
+
+    public static Color getColor() {
+        return baseColor;
+    }
+
+    public static TilePalette getPalette() {
+        return palette;
+    }
+
+    public static void setPalette(TilePalette palette) {
+        Main.palette = palette;
     }
 
     

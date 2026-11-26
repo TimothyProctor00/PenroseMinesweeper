@@ -4,8 +4,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.game.penrose.color.ColorFunction;
 import com.game.penrose.color.ColorFunctions;
 import com.game.penrose.color.TilePainter;
-//import com.game.penrose.color.TilePalette;
-//import com.game.penrose.controllers.ColorRandomizationController.PaletteGenerator.ColorFunctionFactory;
+import com.game.penrose.color.TilePalette;
 import com.game.penrose.controllers.Raffle.RaffleItem;
 import com.game.penrose.global.Helper;
 import com.game.penrose.mesh.TileSet;
@@ -26,6 +25,10 @@ public class ColorRandomizationController{
 
     public void applyRandomPallette(TileSet board) {
         painterRaffle.peek().paintTiles(board);
+    }
+
+    public TilePalette getRandomTilePalette(int size) {
+        return TilePainter.getNonTilePalette(baseColor, colorRaffle.peek().getColorFunction(), size);
     }
 
     public static abstract class PaletteGenerator implements RaffleItem{

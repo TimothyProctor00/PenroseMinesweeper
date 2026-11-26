@@ -25,7 +25,7 @@ public class LoadingScreen extends ScreenAdapter{
     private Table table = new Table();
     private VerticalGroup vertPane = new VerticalGroup();
     private ProgressBar progressBar;
-    private BackgroundImage bg = new BackgroundImage(Main.baseColor);
+    private BackgroundImage bg = new BackgroundImage(Main.getColor());
 
     public LoadingScreen(Main game, LoadingTask<?> loadingTask) {
         this.game = game;

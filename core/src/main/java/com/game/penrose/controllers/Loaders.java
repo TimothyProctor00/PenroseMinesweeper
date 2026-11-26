@@ -116,7 +116,7 @@ public class Loaders {
                     }
                     
                     loadState.setProgress(4, "Generating color pallete");
-                    ColorRandomizationController crc = new ColorRandomizationController(Main.baseColor);
+                    ColorRandomizationController crc = new ColorRandomizationController(Main.getColor());
                     crc.applyRandomPallette(board);
 
                 } catch (Throwable ex) {
@@ -138,6 +138,7 @@ public class Loaders {
         public void nextScreen(Main game) {
             if(!loadState.finished) return;
             game.setScreen(new ActiveGame(game, board));
+            Main.setPalette(board.palette);
         }
 
 

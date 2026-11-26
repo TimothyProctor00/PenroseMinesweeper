@@ -27,6 +27,7 @@ public class TileSetView implements Disposable {
     private final int FONT_SIZE = 24 * (int) FONT_RES_MULT;
     private final float FONT_SCALE = 1 / FONT_RES_MULT;
     private final Texture texture;
+    private final String TAG = this.getClass().getSimpleName();
 
 
     public TileSetView(Batch batch) {
@@ -52,8 +53,14 @@ public class TileSetView implements Disposable {
         System.out.println("tsv init");
     }
 
+    private boolean first = true;
     public void draw(TileSet tiles) {
         Color borderColor = getBorderColor(tiles);
+        
+        if (first) {
+            Gdx.app.log(TAG, "border color: " + borderColor);
+            first = false;
+        }
 
         for (Tile tile : tiles) {
             if (tile.isActive()) {

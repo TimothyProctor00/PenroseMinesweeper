@@ -5,11 +5,18 @@ import java.util.NavigableSet;
 import java.util.Set;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Pixmap.Format;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.math.Vector2;
 import com.game.penrose.color.ColorFunctions;
 import com.github.tommyettinger.colorful.hsluv.ColorTools;
+
+import space.earlygrey.shapedrawer.ShapeDrawer;
 
 public abstract class Helper {
 
@@ -177,7 +184,20 @@ public abstract class Helper {
 
     public static Color getComplement(Color color) {
         float floatColor = ColorFunctions.getCompliment(com.github.tommyettinger.colorful.oklab.ColorTools.fromColor(color));
-        return ColorTools.toColor(new Color(), floatColor);
+        return com.github.tommyettinger.colorful.oklab.ColorTools.toColor(new Color(), floatColor);
+    }
+
+    public static ShapeDrawer getShapeDrawer(Batch batch) {
+        Pixmap pixmap = new Pixmap(1, 1, Format.RGBA8888);
+        pixmap.setColor(Color.WHITE);
+        pixmap.drawPixel(0, 0);
+        var texture = new Texture(pixmap);
+        pixmap.dispose();
+        TextureRegion region = new TextureRegion(texture, 0, 0, 1, 1);
+        //var batch = new PolygonSpriteBatch();
+        // texture.dispose();
+        
+        return new ShapeDrawer(batch, region);
     }
 
 }

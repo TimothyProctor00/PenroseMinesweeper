@@ -8,7 +8,6 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
-import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.game.penrose.Main;
 import com.game.penrose.controllers.Loaders;
 import com.game.penrose.global.Constants;
@@ -17,12 +16,13 @@ import com.game.penrose.global.UITools;
 import com.game.penrose.views.BackgroundView.BackgroundImage;
 
 public class DifficultySelect extends ScreenAdapter {
-    private Stage stage = new Stage(new ScreenViewport());
+    private Stage stage = new Stage(UITools.UI_VIEWPORT, UITools.UI_Batch);
     private Table table = new Table();
     private VerticalGroup buttonPane = new VerticalGroup();
     //private Texture bg = new Texture("assets\\BG3.png");
-    private BackgroundImage bg = new BackgroundImage(Main.baseColor);
+    private BackgroundImage bg = new BackgroundImage(Main.getColor());
     private Main game;
+    private String TAG = this.getClass().getSimpleName();
 
     public DifficultySelect(Main game) {
         this.game = game;
@@ -33,37 +33,38 @@ public class DifficultySelect extends ScreenAdapter {
         super.show();
         Gdx.input.setInputProcessor(stage);
 
-        buttonPane.addActor(UITools.defaultTextButton("Easy", new ChangeListener() {
+        buttonPane.addActor(UITools.defaultTextButton("Easy", 1, new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                Main.baseColor = Helper.randomColor();
+                Main.setColor(Helper.randomColor());
                 game.setScreen(new LoadingScreen(game, Loaders.loadGameDifficulty(Constants.Difficulty.easy)));
             }
         }));
 
-        buttonPane.addActor(UITools.defaultTextButton("Medium", new ChangeListener() {
+        buttonPane.addActor(UITools.defaultTextButton("Medium", 2, new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                Main.baseColor = Helper.randomColor();
+                Main.setColor(Helper.randomColor());
                 game.setScreen(new LoadingScreen(game, Loaders.loadGameDifficulty(Constants.Difficulty.medium)));
             }
         }));
 
-        buttonPane.addActor(UITools.defaultTextButton("Hard", new ChangeListener() {
+        buttonPane.addActor(UITools.defaultTextButton("Hard", 3, new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                Main.baseColor = Helper.randomColor();
+                Main.setColor(Helper.randomColor());
                 game.setScreen(new LoadingScreen(game, Loaders.loadGameDifficulty(Constants.Difficulty.hard)));
             }
         }));
 
-        buttonPane.addActor(UITools.defaultTextButton("Back", new ChangeListener() {
+        buttonPane.addActor(UITools.defaultTextButton("Back", 4, new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 game.setScreen(new MainMenu(game));
             }
         }));
 
+        buttonPane.pad(0, 10, 0, 10);
         //table.background(new Image(bg).getDrawable());
         table.setFillParent(true);
         table.add(buttonPane);

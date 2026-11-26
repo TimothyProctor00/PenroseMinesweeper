@@ -50,7 +50,7 @@ public class ActiveGame extends ScreenAdapter {
         minesweeper = new MSController(board, agh.hudInfo);
 
         camera.translate(board.boundary.getCentroid(new Vector2()));
-        Main.baseColor = board.palette.getBaseColor();
+        Main.setColor(board.palette.getBaseColor());
         bg = new BackgroundImage(board.palette.getBaseColor());
 
         

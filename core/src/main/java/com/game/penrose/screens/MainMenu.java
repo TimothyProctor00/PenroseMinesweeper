@@ -9,22 +9,22 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener.ChangeEvent;
-import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.game.penrose.Main;
 import com.game.penrose.global.UITools;
 import com.game.penrose.views.BackgroundView.BackgroundImage;
 
 public class MainMenu extends ScreenAdapter {
 
-    private Stage stage = new Stage(new ScreenViewport());
+    private Stage stage = new Stage(UITools.UI_VIEWPORT, UITools.UI_Batch);
     private Table table = new Table();
     private VerticalGroup buttonPane = new VerticalGroup();
     //private Texture bg = new Texture("assets\\BG3.png");
-    private BackgroundImage bg= new BackgroundImage(Main.baseColor);
+    private BackgroundImage bg= new BackgroundImage(Main.getColor());
     private Main game;
 
     public MainMenu(Main game) {
         this.game = game;
+        
         //bg = new BackgroundImage(Main.baseColor);
     }
 
@@ -33,7 +33,7 @@ public class MainMenu extends ScreenAdapter {
         super.show();
         Gdx.input.setInputProcessor(stage);
 
-        buttonPane.addActor(UITools.defaultTextButton("New Game", new ChangeListener() {
+        buttonPane.addActor(UITools.defaultTextButton("New Game", 1, new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 System.out.println("New Game");
@@ -41,13 +41,15 @@ public class MainMenu extends ScreenAdapter {
             }
         }));
 
-        buttonPane.addActor(UITools.defaultTextButton("Exit", new ChangeListener() {
+        buttonPane.addActor(UITools.defaultTextButton("Exit", 2, new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 System.out.println("Exit");
                 System.exit(200);
             }
         }));
+
+        buttonPane.pad(0, 10, 0, 10);
 
         //table.background(new Image(bg).getDrawable());
         table.setFillParent(true);
