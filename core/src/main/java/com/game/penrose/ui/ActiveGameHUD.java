@@ -62,7 +62,7 @@ public class ActiveGameHUD implements Disposable {
             if (started)
                 return;
             t1 = System.currentTimeMillis();
-            Gdx.app.log(TAG, "current time in millis: " + t1);
+            // Gdx.app.log(TAG, "current time in millis: " + t1);
             started = true;
         }
 
@@ -85,7 +85,7 @@ public class ActiveGameHUD implements Disposable {
             }
             if (!b) {
                 b = true;
-                Gdx.app.log(TAG, "current time in millis: " + result);
+                // Gdx.app.log(TAG, "current time in millis: " + result);
             }
 
             return result;

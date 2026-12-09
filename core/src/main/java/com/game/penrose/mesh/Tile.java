@@ -479,12 +479,29 @@ public class Tile extends Polygon {
         this.mined = mined;
     }
 
+    private float getLargestDistanceBetweenVerts() {
+        float distance = 0;
+        for (Vector2 vert1 : getVertVectors()) {
+            for (Vector2 vert2 : getVertVectors()) {
+                float d = vert1.dst2(vert2);
+                if (d > distance) {
+                    distance = d;
+                }
+            }
+        }
+        return distance;
+    }
+
     public void findNeighbors(TileGrid tileSet) {
-        if (!neighbors.isEmpty()) return;
+        // if (neighbors.size() > getVertexCount()) return;
         if (!adjacent.isEmpty()) adjacent.clear();
 
-        for (Tile t : tileSet.getSearchSpace(getCenter(), 1)) {
-            if (t == this) continue;
+        float d = getLargestDistanceBetweenVerts();
+        boolean largeTile = d > TileGrid.GRID_SIZE * 1;
+
+
+        for (Tile t : tileSet.getSearchSpace(getCenter(), largeTile ? (d > TileGrid.GRID_SIZE * 2) ? 3 : 2 : 1)) {
+            if (t == this || neighbors.contains(t)) continue;
             Vector2[] verts = t.getVertVectors();
             int sharedVertices = 0;
 
@@ -493,10 +510,14 @@ public class Tile extends Polygon {
                     if (vertVector.epsilonEquals(vert, 1f)) {
                         sharedVertices++;
                         neighbors.add(t);
-                        if (t.area() < Constants.MIN_MINEABLE_SIZE) {
+
+                        if (t.area() < Constants.MIN_MINEABLE_SIZE) { // tiles too small for mines act as extensions to other tiles
                             neighbors.addAll(t.getNeighbors());
+
+                        } else if (largeTile) { // solves potential bug with really big tiles
+                            t.addAsNeighbor(this);
                         }
-                        break;
+                        break; // ?
                     }
                 }
                 // if tile shares 2 points in common its adjacent.
@@ -507,6 +528,10 @@ public class Tile extends Polygon {
                 }
             }
         }
+    }
+
+    public void addAsNeighbor(Tile t) {
+        neighbors.add(t);
     }
 
     @SuppressWarnings("unchecked")

@@ -13,7 +13,7 @@ import com.badlogic.gdx.math.Vector2;
 
 public class TileGrid implements Collection<Tile> {
     private final HashMap<Sector, HashSet<Tile>> table = new HashMap<>();
-    private final float GRID_SIZE = 200;
+    public static final float GRID_SIZE = 200;
     private int size = 0;
     private final String TAG = TileGrid.class.getSimpleName();
 
