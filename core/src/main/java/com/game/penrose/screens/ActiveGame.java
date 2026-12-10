@@ -16,6 +16,8 @@ import com.game.penrose.controllers.MSController.WinEvent;
 import com.game.penrose.mesh.TileSet;
 import com.game.penrose.mesh.TileSetView;
 import com.game.penrose.ui.ActiveGameHUD;
+import com.game.penrose.ui.Menus;
+import com.game.penrose.ui.PopUpMenuManager;
 import com.game.penrose.views.BackgroundView;
 import com.game.penrose.views.BackgroundView.BackgroundImage;
 
@@ -30,6 +32,9 @@ public class ActiveGame extends ScreenAdapter {
     private ScreenInputAdapter controls = new ScreenInputAdapter();
     private BackgroundView.BackgroundImage bg;
     private ActiveGameHUD agh;
+
+    private PopUpMenuManager pmm = new PopUpMenuManager(controls);
+    private PopUpMenuManager.PopUpMenu pauseMenu = new Menus.PauseMenu();
 
     public ActiveGame(Main game, TileSet board) {
         this.game = game;
@@ -81,6 +86,8 @@ public class ActiveGame extends ScreenAdapter {
         tsv.draw(board);
         batch.end();
         agh.draw(delta);
+
+        pmm.draw(delta);
     }
 
     @Override
@@ -99,6 +106,7 @@ public class ActiveGame extends ScreenAdapter {
         tsv.dispose();
         bg.dispose();
         agh.dispose();
+        pmm.dispose();
 
     }
 
@@ -228,6 +236,11 @@ public class ActiveGame extends ScreenAdapter {
             if (keycode == Input.Keys.ESCAPE) {
                 System.out.println("button pressed");
                 game.setScreen(new MainMenu(game));
+            }
+
+            if (keycode == Input.Keys.P) {
+                System.out.println("button pressed");
+                pmm.setMenu(pauseMenu);
             }
 
             return super.keyDown(keycode);
