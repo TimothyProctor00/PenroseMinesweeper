@@ -44,6 +44,10 @@ public abstract class BackgroundView implements Disposable {
         batch.dispose();
     }
 
+    public void setColor(Color color) {
+        this.color = color;
+    }
+
     public void resize(int width, int height) {
 
         viewport.update(width, height, true);
@@ -58,14 +62,14 @@ public abstract class BackgroundView implements Disposable {
 
         public BackgroundImage(Color color) {
             super(color);
-            
+
             // var image = new Image(bg);
             // image.setColor(color);
 
             // table.background(image.getDrawable());
             // table.setFillParent(true);
             // stage.addActor(table);
-            
+
         }
 
         @Override
@@ -79,7 +83,7 @@ public abstract class BackgroundView implements Disposable {
 
         @Override
         public void dispose() {
-           bg.dispose();
+            bg.dispose();
         }
 
     }

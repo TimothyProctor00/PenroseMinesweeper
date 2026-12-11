@@ -22,6 +22,11 @@ public class MainMenu extends ScreenAdapter {
     private BackgroundImage bg= new BackgroundImage(Main.getColor());
     private Main game;
 
+    public MainMenu() {
+        this(Main.game);
+    }
+
+    @Deprecated
     public MainMenu(Main game) {
         this.game = game;
         

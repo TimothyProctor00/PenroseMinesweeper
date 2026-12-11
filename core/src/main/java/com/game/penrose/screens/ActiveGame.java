@@ -10,9 +10,11 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.game.penrose.Main;
+import com.game.penrose.controllers.ColorRandomizationController;
 import com.game.penrose.controllers.MSController;
 import com.game.penrose.controllers.MSController.FailEvent;
 import com.game.penrose.controllers.MSController.WinEvent;
+import com.game.penrose.global.Helper;
 import com.game.penrose.mesh.TileSet;
 import com.game.penrose.mesh.TileSetView;
 import com.game.penrose.ui.ActiveGameHUD;
@@ -33,8 +35,8 @@ public class ActiveGame extends ScreenAdapter {
     private BackgroundView.BackgroundImage bg;
     private ActiveGameHUD agh;
 
-    private PopUpMenuManager pmm = new PopUpMenuManager(controls);
-    private PopUpMenuManager.PopUpMenu pauseMenu = new Menus.PauseMenu();
+    private final PopUpMenuManager pmm = new PopUpMenuManager(controls);
+    private final PopUpMenuManager.PopUpMenu pauseMenu = new Menus.PauseMenu(this);
 
     public ActiveGame(Main game, TileSet board) {
         this.game = game;
@@ -110,11 +112,18 @@ public class ActiveGame extends ScreenAdapter {
 
     }
 
+    public void recolor() {
+        Main.setColor(Helper.randomColor());
+        var crc = new ColorRandomizationController(Main.getColor());
+        crc.applyRandomPallette(board);
+        bg.setColor(Main.getColor());
+    }
+
     public void processControls() {
 
         if (Gdx.input.isButtonJustPressed(Input.Keys.B)) {
             System.out.println("button pressed");
-            game.setScreen(new MainMenu(game));
+            game.setScreen(new MainMenu());
         }
     }
 
@@ -187,7 +196,7 @@ public class ActiveGame extends ScreenAdapter {
                         minesweeper.sweep(pos);
                     } catch (FailEvent e) {
                         Gdx.app.log("", "game loss");
-                        game.setScreen(new MainMenu(game));
+                        game.setScreen(new MainMenu());
                     }
                 }
 
@@ -196,7 +205,7 @@ public class ActiveGame extends ScreenAdapter {
                         minesweeper.flag(pos);
                     } catch (WinEvent e) {
                         Gdx.app.log("", "Victory");
-                        game.setScreen(new MainMenu(game));
+                        game.setScreen(new MainMenu());
                     }
                 }
 
@@ -233,13 +242,13 @@ public class ActiveGame extends ScreenAdapter {
 
         @Override
         public boolean keyDown(int keycode) {
-            if (keycode == Input.Keys.ESCAPE) {
-                System.out.println("button pressed");
-                game.setScreen(new MainMenu(game));
-            }
-
             if (keycode == Input.Keys.P) {
                 System.out.println("button pressed");
+                game.setScreen(new MainMenu());
+            }
+
+            if (keycode == Input.Keys.ESCAPE) {
+                System.out.println("escape button pressed");
                 pmm.setMenu(pauseMenu);
             }
 

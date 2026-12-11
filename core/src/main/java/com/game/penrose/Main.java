@@ -16,10 +16,12 @@ public class Main extends Game {
     private static Color baseColor = Helper.randomColor();
     private static String TAG = Main.class.getSimpleName();
     private static TilePalette palette = (new ColorRandomizationController(baseColor)).getRandomTilePalette(5);
+    public static Main game;
 
     @Override
     public void create() {
         //batch = new SpriteBatch();
+        game = this;
         this.setScreen(new MainMenu(this));
         
     }

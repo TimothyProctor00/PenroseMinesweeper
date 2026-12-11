@@ -2,7 +2,6 @@ package com.game.penrose.ui;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputProcessor;
-import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.Disposable;
 
 public class PopUpMenuManager implements Disposable{
@@ -16,13 +15,13 @@ public class PopUpMenuManager implements Disposable{
     public void setMenu(PopUpMenu menu) {
         // dispose();
         this.menu = menu;
-        Gdx.input.setInputProcessor(menu.getInput());
+        Gdx.input.setInputProcessor(menu);
     }
 
     public void draw(float delta) {
         if (menu == null) return;
-        menu.getStage().act(delta);
-        menu.getStage().draw();
+        menu.act(delta);
+        menu.draw();
 
         if (menu.exitCheck()) {
             Gdx.input.setInputProcessor(defaultInput);
@@ -30,9 +29,11 @@ public class PopUpMenuManager implements Disposable{
         }
     }
 
-    public interface PopUpMenu extends Disposable{
-        public Stage getStage();
-        public InputProcessor getInput();
+    public interface PopUpMenu extends Disposable, InputProcessor{
+        // public Stage getStage();
+        public void draw();
+        public void act(float delta);
+        // public InputProcessor getInput();
         public boolean exitCheck();
     }
 
