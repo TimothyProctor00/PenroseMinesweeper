@@ -1,5 +1,6 @@
 package com.game.penrose.controllers;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.math.Vector2;
 import com.game.penrose.global.Constants;
 import com.game.penrose.mesh.Tile;
@@ -17,6 +18,7 @@ public class MSController {
     // private long t1;
     private int mines = 0, flags = 0, correctFlags = 0;
     private final HUDInfo hudInfo;
+    private final String TAG = this.getClass().getSimpleName();
 
 
     private abstract class EndEvent extends Throwable{
@@ -68,7 +70,7 @@ public class MSController {
     @SuppressWarnings("unused")
     public void sweep(Tile tile) throws FailEvent {
         //var tile = board.findTileAtPoint(pos);
-        if (tile == null || tile.isFlagged()) return;
+        if (tile == null || tile.isFlagged() || tile.area() < Constants.MIN_MINEABLE_SIZE) return;
 
         if (!gameStarted && !Constants.GEN_MINES_BEFORE_CLICK) {
             var excludedList = tile.getNeighbors();
@@ -77,7 +79,10 @@ public class MSController {
             startGame();
         }
 
-        if (!tile.isActive()) return;
+        if (!tile.isActive()){ 
+            Gdx.app.debug(TAG, "area of tile: " + tile + " is " + tile.area());
+            return;
+        }
         if (tile.isMined()) throw new FailEvent(tile);
 
         tile.setActive(false);

@@ -187,6 +187,24 @@ public abstract class Helper {
         return com.github.tommyettinger.colorful.oklab.ColorTools.toColor(new Color(), floatColor);
     }
 
+    public static Color dim(Color color, float amount) {
+        float floatColor = com.github.tommyettinger.colorful.oklab.ColorTools.fromColor(color);
+        floatColor = com.github.tommyettinger.colorful.oklab.ColorTools.darken(floatColor, amount);
+        return com.github.tommyettinger.colorful.oklab.ColorTools.toColor(new Color(), floatColor);
+    }
+
+    public static Color brighten(Color color, float amount) {
+        float floatColor = com.github.tommyettinger.colorful.oklab.ColorTools.fromColor(color);
+        floatColor = com.github.tommyettinger.colorful.oklab.ColorTools.lighten(floatColor, amount);
+        return com.github.tommyettinger.colorful.oklab.ColorTools.toColor(new Color(), floatColor);
+    }
+
+    public static boolean isBright(Color color) {
+        float floatColor = com.github.tommyettinger.colorful.oklab.ColorTools.fromColor(color);
+        floatColor = com.github.tommyettinger.colorful.oklab.ColorTools.channelL(floatColor);
+        return floatColor >= .5;
+    }
+
     public static ShapeDrawer getShapeDrawer(Batch batch) {
         Pixmap pixmap = new Pixmap(1, 1, Format.RGBA8888);
         pixmap.setColor(Color.WHITE);

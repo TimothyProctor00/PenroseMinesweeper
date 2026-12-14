@@ -511,8 +511,8 @@ public class Tile extends Polygon {
                         sharedVertices++;
                         neighbors.add(t);
 
-                        if (t.area() < Constants.MIN_MINEABLE_SIZE) { // tiles too small for mines act as extensions to other tiles
-                            neighbors.addAll(t.getNeighbors());
+                        if (t.area() < Constants.MIN_MINEABLE_SIZE) { // tiles too small for mines act as extensions to other tiles - currently disabled
+                            // neighbors.addAll(t.getNeighbors());
 
                         } else if (largeTile) { // solves potential bug with really big tiles
                             t.addAsNeighbor(this);

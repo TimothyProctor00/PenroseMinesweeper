@@ -117,6 +117,7 @@ public class ActiveGame extends ScreenAdapter {
         var crc = new ColorRandomizationController(Main.getColor());
         crc.applyRandomPallette(board);
         bg.setColor(Main.getColor());
+        tsv.recolorBorders(board);
     }
 
     public void processControls() {

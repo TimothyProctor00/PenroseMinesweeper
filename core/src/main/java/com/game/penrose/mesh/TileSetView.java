@@ -13,6 +13,7 @@ import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator.FreeTypeFont
 import com.badlogic.gdx.utils.Disposable;
 import com.game.penrose.color.ColorFunctions;
 import com.game.penrose.global.Constants;
+import com.game.penrose.global.Helper;
 import com.github.tommyettinger.colorful.oklab.ColorTools;
 
 import space.earlygrey.shapedrawer.JoinType;
@@ -29,7 +30,6 @@ public class TileSetView implements Disposable {
     private final Texture texture;
     private final String TAG = this.getClass().getSimpleName();
 
-
     public TileSetView(Batch batch) {
         Pixmap pixmap = new Pixmap(1, 1, Format.RGBA8888);
         pixmap.setColor(Color.WHITE);
@@ -37,40 +37,51 @@ public class TileSetView implements Disposable {
         texture = new Texture(pixmap);
         pixmap.dispose();
         TextureRegion region = new TextureRegion(texture, 0, 0, 1, 1);
-        
+
         // this.tiles = tiles;
         sd = new ShapeDrawer(batch, region);
         this.batch = batch;
 
-        FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("assets\\ui\\RaelaGrotesqueRegular-e9476.ttf"));
+        FreeTypeFontGenerator generator = new FreeTypeFontGenerator(
+                Gdx.files.internal("assets\\ui\\RaelaGrotesqueRegular-e9476.ttf"));
         FreeTypeFontParameter parameter = new FreeTypeFontParameter();
         parameter.size = FONT_SIZE;
-        
-        font = generator.generateFont(parameter); 
-        generator.dispose(); 
+
+        font = generator.generateFont(parameter);
+        generator.dispose();
         font.getData().scale(FONT_SCALE);
-        
+
         System.out.println("tsv init");
     }
 
     private boolean first = true;
+    private Color smallTileColor, borderColor;
+
     public void draw(TileSet tiles) {
-        Color borderColor = getBorderColor(tiles);
-        
+
         if (first) {
             Gdx.app.log(TAG, "border color: " + borderColor);
+            borderColor = getBorderColor(tiles);
+            if (Helper.isBright(borderColor)) {
+                smallTileColor = Helper.dim(borderColor, .2f);
+            } else {
+                smallTileColor = Helper.brighten(borderColor, .2f);
+            }
             first = false;
         }
 
         for (Tile tile : tiles) {
             if (tile.isActive()) {
-                sd.setColor(tile.getColor());
+
+                if (tile.area() < Constants.MIN_MINEABLE_SIZE) {
+                    sd.setColor(smallTileColor);
+                } else {
+                    sd.setColor(tile.getColor());
+                }
+
                 sd.filledPolygon(tile.getVertices());
                 // sd.setColor(Color.WHITE);
                 // sd.polygon(tile.getVertices(), 5, JoinType.SMOOTH);
-
-                
-                
 
             } else {
                 sd.setColor(Color.GRAY);
@@ -79,7 +90,7 @@ public class TileSetView implements Disposable {
                 // sd.polygon(tile.getVertices(), 5, JoinType.SMOOTH);
 
                 if (tile.getNearbyMines() > 0 && tile.area() >= Constants.MIN_MINEABLE_SIZE) {
-                    
+
                     var label = tile.getLabel(font, Color.WHITE, FONT_SCALE);
                     label.draw(batch, 1);
 
@@ -89,6 +100,9 @@ public class TileSetView implements Disposable {
         }
 
         for (Tile tile : tiles) {
+            if (tile.area() < Constants.MIN_MINEABLE_SIZE)
+                continue;
+
             sd.setColor(borderColor);
             sd.polygon(tile.getVertices(), 3, JoinType.SMOOTH);
 
@@ -96,17 +110,33 @@ public class TileSetView implements Disposable {
                 var flagView = tile.getFlagView();
                 sd.setColor(borderColor);
                 sd.filledPolygon(flagView[0]);
-                
+
                 sd.setColor(tile.getColor());
                 sd.filledPolygon(flagView[1]);
 
             }
         }
 
+        for (Tile tile : tiles) {
+            if (tile.area() >= Constants.MIN_MINEABLE_SIZE)
+                continue;
+
+            sd.setColor(borderColor);
+            sd.polygon(tile.getVertices(), 3, JoinType.SMOOTH);
+        }
+
         sd.setColor(borderColor);
         sd.polygon(tiles.boundary, 5);
 
-        
+    }
+
+    public void recolorBorders(TileSet tiles) {
+        borderColor = getBorderColor(tiles);
+        if (Helper.isBright(borderColor)) {
+            smallTileColor = Helper.dim(borderColor, .2f);
+        } else {
+            smallTileColor = Helper.brighten(borderColor, .2f);
+        }
     }
 
     @Override
@@ -115,7 +145,7 @@ public class TileSetView implements Disposable {
         texture.dispose();
     }
 
-    private Color getBorderColor(TileSet tiles){
+    private Color getBorderColor(TileSet tiles) {
         Color baseColor = tiles.palette.getBaseColor().cpy();
 
         float floatColor = ColorFunctions.getCompliment(ColorTools.fromColor(baseColor));
@@ -124,25 +154,25 @@ public class TileSetView implements Disposable {
         // Color baseColor = tiles.palette.getBaseColor();
         // var hsv = baseColor.toHsv(new float[3]);
         // return baseColor.cpy().fromHsv(
-        //     ColorFunctions.normalize(hsv[0] + 0, 360),
-        //     ColorFunctions.normalize(hsv[1] + 0, 1),
-        //     ColorFunctions.normalize(hsv[2] + .1f, 1)
+        // ColorFunctions.normalize(hsv[0] + 0, 360),
+        // ColorFunctions.normalize(hsv[1] + 0, 1),
+        // ColorFunctions.normalize(hsv[2] + .1f, 1)
         // );
     }
 
     private Color getBoundaryColor(TileSet tiles) {
         // Color baseColor = tiles.palette.getBaseColor().cpy();
 
-        // float floatColor = ColorFunctions.getComplimendt(ColorTools.fromColor(baseColor));
+        // float floatColor =
+        // ColorFunctions.getComplimendt(ColorTools.fromColor(baseColor));
         // return ColorTools.toColor(baseColor, floatColor);
 
         Color baseColor = tiles.palette.getBaseColor();
         var hsv = baseColor.toHsv(new float[3]);
         return baseColor.cpy().fromHsv(
-            ColorFunctions.normalize(hsv[0] + 0, 360),
-            ColorFunctions.normalize(hsv[1] + 0, 1),
-            ColorFunctions.normalize(hsv[2] + .5f, 1)
-        );
+                ColorFunctions.normalize(hsv[0] + 0, 360),
+                ColorFunctions.normalize(hsv[1] + 0, 1),
+                ColorFunctions.normalize(hsv[2] + .5f, 1));
 
     }
 
