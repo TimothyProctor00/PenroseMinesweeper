@@ -14,7 +14,7 @@ import com.game.penrose.ui.ActiveGameHUD.HUDInfo;
 public class MSController {
     private TileSet board;
     private boolean gameStarted = false;
-    private long t1;
+    // private long t1;
     private int mines = 0, flags = 0, correctFlags = 0;
     private final HUDInfo hudInfo;
 
@@ -68,7 +68,7 @@ public class MSController {
     @SuppressWarnings("unused")
     public void sweep(Tile tile) throws FailEvent {
         //var tile = board.findTileAtPoint(pos);
-        if (tile == null) return;
+        if (tile == null || tile.isFlagged()) return;
 
         if (!gameStarted && !Constants.GEN_MINES_BEFORE_CLICK) {
             var excludedList = tile.getNeighbors();
@@ -93,7 +93,7 @@ public class MSController {
     }
 
     private void startGame() {
-        t1 = System.currentTimeMillis();
+        // t1 = System.currentTimeMillis();
         gameStarted = true;
         hudInfo.gameStarted = true;
         hudInfo.mines = mines;
@@ -105,7 +105,7 @@ public class MSController {
     }
 
     public void flag(Tile tile) throws WinEvent {
-        if(tile == null) return;
+        if(tile == null || !tile.isActive()) return;
         if (tile.isFlagged()) {
             flags--;
             tile.setFlagged(false);
@@ -118,7 +118,7 @@ public class MSController {
             tile.setFlagged(true);
             if (tile.isMined()) {
                 correctFlags++;
-                if (correctFlags == mines) {
+                if (correctFlags == mines && correctFlags == flags) {
                     throw new WinEvent();
                 }
             }
