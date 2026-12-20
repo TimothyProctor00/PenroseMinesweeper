@@ -62,7 +62,15 @@ public abstract class Menus {
                 }
             }));
 
-            buttonPane.addActor(UITools.defaultTextButton("Exit Game", 3, new ChangeListener() {
+            buttonPane.addActor(UITools.defaultTextButton("New Board", 3, new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent event, Actor actor) {
+                    // System.out.println("Change Color button pressed.");
+                    ag.newBoard();
+                }
+            }));
+
+            buttonPane.addActor(UITools.defaultTextButton("Exit Game", 4, new ChangeListener() {
                 @Override
                 public void changed(ChangeEvent event, Actor actor) {
                     // System.out.println("Exit button pressed.");

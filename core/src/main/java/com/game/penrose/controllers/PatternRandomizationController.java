@@ -5,7 +5,16 @@ import com.game.penrose.global.Helper;
 import com.game.penrose.pattern_generation.PatternGenerator;
 
 public class PatternRandomizationController {
-    private Raffle<LineGenerator> raffle = new Raffle<>();
+    private final Raffle<LineGenerator> raffle = new Raffle<>();
+
+    public PatternRandomizationController() {
+        raffle.add(new LineRow());
+        raffle.add(new LineGrid());
+    }
+
+    public LineGenerator getLineGenerator() {
+        return raffle.pull();
+    }
 
     public static interface LineGenerator extends RaffleItem {
         public abstract void addLines(PatternGenerator pg, int number);
@@ -76,14 +85,9 @@ public class PatternRandomizationController {
         }
     }
 
-    public PatternRandomizationController() {
-        raffle.add(new LineRow());
-        raffle.add(new LineGrid());
-    }
+    
 
-    public LineGenerator getLineGenerator() {
-        return raffle.pull();
-    }
+    
 
 
 

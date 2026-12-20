@@ -60,7 +60,7 @@ public class DifficultySelect extends ScreenAdapter {
         buttonPane.addActor(UITools.defaultTextButton("Back", 4, new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                game.setScreen(new MainMenu(game));
+                game.setScreen(new MainMenu());
             }
         }));
 

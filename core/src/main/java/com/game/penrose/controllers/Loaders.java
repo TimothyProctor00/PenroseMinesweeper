@@ -40,12 +40,14 @@ public class Loaders {
         private int[] constraints = new int[2];
         private PatternGenerator pg;
         private PatternRandomizationController prc;
+        private Difficulty difficulty;
         
 
         public LoadGameDifficulty(Difficulty difficulty) {
             super();
             totalTasks = 4;
             loadState = new LoadState(totalTasks);
+            this.difficulty = difficulty;
 
             switch (difficulty) {
                 case easy:
@@ -137,7 +139,7 @@ public class Loaders {
         @Override
         public void nextScreen(Main game) {
             if(!loadState.finished) return;
-            game.setScreen(new ActiveGame(game, board));
+            game.setScreen(new ActiveGame(game, board, difficulty));
             Main.setPalette(board.palette);
         }
 

@@ -88,13 +88,13 @@ public class PatternGenerator {
                 Gdx.app.debug(TAG, "added line: start: " + lineStartPoint + " end: " + lineEndPoint + " angle: "
                         + line.getAngle());
 
-                if (line.getAngle() != angle)
-                    try {
-                        throw new Exception("error angle mismatch lineAngle: " + line.getAngle() + " angle: " + angle);
-                    } catch (Exception ex) {
-                        System.getLogger(PatternGenerator.class.getName()).log(System.Logger.Level.ERROR, (String) null,
-                                ex);
-                    }
+                // if (line.getAngle() != angle)
+                //     try {
+                //         throw new Exception("error angle mismatch lineAngle: " + line.getAngle() + " angle: " + angle);
+                //     } catch (Exception ex) {
+                //         System.getLogger(PatternGenerator.class.getName()).log(System.Logger.Level.ERROR, (String) null,
+                //                 ex);
+                //     }
             }
         }
         Gdx.app.log(TAG, "created " + lineSet.size() + " lines");
@@ -110,6 +110,8 @@ public class PatternGenerator {
             addLineRow(angleInterval * i + twist, offset, 0, disorder, amount);
         }
     }
+
+    // public void addPollygon() {}
 
     private void cullDuplicateCollisions() {
         Gdx.app.log(TAG, "Looking for duplicate collisions.");
@@ -150,7 +152,7 @@ public class PatternGenerator {
         // cullDuplicateCollisions();
     }
 
-    public void colide() { // TODO create thread dispatcher class that manages and limits number of threads
+    public void colide() { 
         long t1 = System.currentTimeMillis();
 
         if (collisionSet.size() > 0) {

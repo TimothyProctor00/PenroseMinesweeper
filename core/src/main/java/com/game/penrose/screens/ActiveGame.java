@@ -11,9 +11,11 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.game.penrose.Main;
 import com.game.penrose.controllers.ColorRandomizationController;
+import com.game.penrose.controllers.Loaders;
 import com.game.penrose.controllers.MSController;
 import com.game.penrose.controllers.MSController.FailEvent;
 import com.game.penrose.controllers.MSController.WinEvent;
+import com.game.penrose.global.Constants;
 import com.game.penrose.global.Helper;
 import com.game.penrose.mesh.TileSet;
 import com.game.penrose.mesh.TileSetView;
@@ -26,6 +28,7 @@ import com.game.penrose.views.BackgroundView.BackgroundImage;
 public class ActiveGame extends ScreenAdapter {
     private Main game;
     private TileSet board;
+    private Constants.Difficulty difficulty;
     private PolygonSpriteBatch batch;
     private TileSetView tsv;
     private OrthographicCamera camera;
@@ -38,9 +41,12 @@ public class ActiveGame extends ScreenAdapter {
     private final PopUpMenuManager pmm = new PopUpMenuManager(controls);
     private final PopUpMenuManager.PopUpMenu pauseMenu = new Menus.PauseMenu(this);
 
-    public ActiveGame(Main game, TileSet board) {
+    private final String TAG = this.getClass().getTypeName();
+
+    public ActiveGame(Main game, TileSet board, Constants.Difficulty difficulty) {
         this.game = game;
         this.board = board;
+        this.difficulty = difficulty;
     }
 
     @Override
@@ -59,9 +65,6 @@ public class ActiveGame extends ScreenAdapter {
         camera.translate(board.boundary.getCentroid(new Vector2()));
         Main.setColor(board.palette.getBaseColor());
         bg = new BackgroundImage(board.palette.getBaseColor());
-
-        
-
     }
 
     @Override
@@ -120,10 +123,15 @@ public class ActiveGame extends ScreenAdapter {
         tsv.recolorBorders(board);
     }
 
+    public void newBoard() {
+        Gdx.app.log(TAG, "Generating new tileset.");
+        game.setScreen(new LoadingScreen(game, Loaders.loadGameDifficulty(difficulty)));
+    }
+
     public void processControls() {
 
         if (Gdx.input.isButtonJustPressed(Input.Keys.B)) {
-            System.out.println("button pressed");
+            // System.out.println("button pressed");
             game.setScreen(new MainMenu());
         }
     }
