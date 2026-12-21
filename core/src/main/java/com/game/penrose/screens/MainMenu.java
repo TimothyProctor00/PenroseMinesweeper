@@ -41,7 +41,7 @@ public class MainMenu extends ScreenAdapter {
         buttonPane.addActor(UITools.defaultTextButton("New Game", 1, new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                System.out.println("New Game");
+                // System.out.println("New Game");
                 game.setScreen(new DifficultySelect(game));
             }
         }));
@@ -49,7 +49,7 @@ public class MainMenu extends ScreenAdapter {
         buttonPane.addActor(UITools.defaultTextButton("Exit", 2, new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                System.out.println("Exit");
+                // System.out.println("Exit");
                 System.exit(200);
             }
         }));

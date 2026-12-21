@@ -24,7 +24,7 @@ public abstract class UITools {
     //public static final Skin SKIN = new Skin(new FileHandle("assets\\ui\\uiskin.json"));
     public static final Skin SKIN = new Skin(new FileHandle("assets\\ui\\tracer\\skin\\tracer-ui.json"));
     public static final Viewport UI_VIEWPORT = new ExtendViewport(1179 / 2 + 20, 2556 / 2 + 20);
-    public static Batch UI_Batch = new PolygonSpriteBatch();
+    public static final Batch UI_Batch = new PolygonSpriteBatch();
     private static final String TAG = UITools.class.getSimpleName();
 
     private static final FreeTypeFontGenerator generator = new FreeTypeFontGenerator(
@@ -56,10 +56,10 @@ public abstract class UITools {
         FreeTypeFontParameter parameter = new FreeTypeFontParameter();
         parameter.size = size;
         if (Helper.isBright(backgroundColor)) {
-            Gdx.app.log(TAG, "coloring font black");
+            Gdx.app.debug(TAG, "coloring font black");
             parameter.color = Color.BLACK;
         } else {
-            Gdx.app.log(TAG, "coloring font white");
+            Gdx.app.debug(TAG, "coloring font white");
             parameter.color = Color.WHITE;
         }
 

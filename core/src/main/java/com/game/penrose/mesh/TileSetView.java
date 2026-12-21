@@ -21,8 +21,8 @@ import space.earlygrey.shapedrawer.ShapeDrawer;
 
 public class TileSetView implements Disposable {
     // private TileSet tiles;
-    private ShapeDrawer sd;
-    private BitmapFont font;
+    private final ShapeDrawer sd;
+    private final BitmapFont font;
     private final Batch batch;
     private final float FONT_RES_MULT = 2;
     private final int FONT_SIZE = 24 * (int) FONT_RES_MULT;
@@ -51,7 +51,8 @@ public class TileSetView implements Disposable {
         generator.dispose();
         font.getData().scale(FONT_SCALE);
 
-        System.out.println("tsv init");
+        // System.out.println("tsv init");
+        Gdx.app.log(TAG,"initialized tileset view");
     }
 
     private boolean first = true;
@@ -60,8 +61,8 @@ public class TileSetView implements Disposable {
     public void draw(TileSet tiles) {
 
         if (first) {
-            Gdx.app.log(TAG, "border color: " + borderColor);
             borderColor = getBorderColor(tiles);
+            Gdx.app.log(TAG, "border color: " + borderColor);
             if (Helper.isBright(borderColor)) {
                 smallTileColor = Helper.dim(borderColor, .2f);
             } else {
@@ -160,20 +161,20 @@ public class TileSetView implements Disposable {
         // );
     }
 
-    private Color getBoundaryColor(TileSet tiles) {
-        // Color baseColor = tiles.palette.getBaseColor().cpy();
+    // private Color getBoundaryColor(TileSet tiles) {
+    //     // Color baseColor = tiles.palette.getBaseColor().cpy();
 
-        // float floatColor =
-        // ColorFunctions.getComplimendt(ColorTools.fromColor(baseColor));
-        // return ColorTools.toColor(baseColor, floatColor);
+    //     // float floatColor =
+    //     // ColorFunctions.getComplimendt(ColorTools.fromColor(baseColor));
+    //     // return ColorTools.toColor(baseColor, floatColor);
 
-        Color baseColor = tiles.palette.getBaseColor();
-        var hsv = baseColor.toHsv(new float[3]);
-        return baseColor.cpy().fromHsv(
-                ColorFunctions.normalize(hsv[0] + 0, 360),
-                ColorFunctions.normalize(hsv[1] + 0, 1),
-                ColorFunctions.normalize(hsv[2] + .5f, 1));
+    //     Color baseColor = tiles.palette.getBaseColor();
+    //     var hsv = baseColor.toHsv(new float[3]);
+    //     return baseColor.cpy().fromHsv(
+    //             ColorFunctions.normalize(hsv[0] + 0, 360),
+    //             ColorFunctions.normalize(hsv[1] + 0, 1),
+    //             ColorFunctions.normalize(hsv[2] + .5f, 1));
 
-    }
+    // }
 
 }
