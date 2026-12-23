@@ -4,7 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.utils.Disposable;
 
-public class PopUpMenuManager implements Disposable{
+public class PopUpMenuManager implements Disposable {
     private final InputProcessor defaultInput;
     private PopUpMenu menu = null;
 
@@ -39,9 +39,14 @@ public class PopUpMenuManager implements Disposable{
 
     @Override
     public void dispose() {
-        if (menu != null) {
-            menu.dispose();
-        }
+        menu = null;
+        // if (menu != null) {
+        //     menu.dispose();
+        // }
+    }
+
+    public PopUpMenu getMenu() {
+        return menu;
     }
     
     

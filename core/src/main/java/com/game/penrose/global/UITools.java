@@ -10,6 +10,7 @@ import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator.FreeTypeFontParameter;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Container;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
@@ -45,7 +46,7 @@ public abstract class UITools {
         //button.set
         
         var container = new Container<>(button);
-        var bg = new DrawableTile(Main.getPalette().getColor(colorId));
+        var bg = new DrawableTile(colorId);
         bg.setShapeDrawer(sd);
         container.setBackground(bg);
         //container.pad(0, 10, 0, 10);
@@ -74,7 +75,7 @@ public abstract class UITools {
     public static BitmapFont getFont(int size) {
         FreeTypeFontParameter parameter = new FreeTypeFontParameter();
         parameter.size = size;
-
+        
         BitmapFont font = generator.generateFont(parameter);
         
         //generator.dispose();
@@ -85,5 +86,34 @@ public abstract class UITools {
     public static <T extends Actor> Container<T> putInContainer(T widget, float width, float height) {
         Container<T> container = new Container<>(widget);
         return container.center().width(width).height(height);
+    }
+
+    public static <T extends Actor> Container<T> putInVisableContainer(T widget, float width, float height, int colorId) {
+        Container<T> container = new Container<>(widget);
+        var bg = new DrawableTile(colorId);
+        bg.setShapeDrawer(sd);
+        container.setBackground(bg);
+        return container.center().width(width).height(height);
+    }
+
+    public static Container<Label> defaultLabel(String text, int alignment, int fontSize, int backgroundColor) {
+        var label = new Label(text, SKIN);
+        var style = label.getStyle();
+
+        style.font = getFontContrast(fontSize, Main.getPalette().getColor(backgroundColor));
+
+        label.setStyle(style);
+        label.setAlignment(alignment);
+
+        // label.setSize(600, 75);
+
+        var container = new Container<>(label);
+        // var bg = new DrawableTile(Main.getPalette().getColor(1));
+        // bg.setShapeDrawer(sd);
+        // container.setBackground(bg);
+        //container.pad(0, 10, 0, 10);
+        return container.center().width(600).height(75);
+
+        // return label;
     }
 }

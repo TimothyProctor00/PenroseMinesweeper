@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.game.penrose.color.TilePalette;
 import com.game.penrose.controllers.ColorRandomizationController;
 import com.game.penrose.global.Helper;
+import com.game.penrose.mesh.TileSet;
 import com.game.penrose.screens.MainMenu;
 
 /**
@@ -52,6 +53,10 @@ public class Main extends Game {
 
     public static void setPalette(TilePalette palette) {
         Main.palette = palette;
+    }
+
+    public static void setPalette(TileSet tileSet) {
+        Main.palette = tileSet.palette;
     }
 
     

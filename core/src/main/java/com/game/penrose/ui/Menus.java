@@ -6,6 +6,7 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.badlogic.gdx.utils.Align;
 import com.game.penrose.Main;
 import com.game.penrose.global.UITools;
 import com.game.penrose.screens.ActiveGame;
@@ -89,6 +90,48 @@ public abstract class Menus {
                 exit = true;
             }
             return super.keyDown(keyCode);
+        }
+
+    }
+
+    public static class EndConditionPopup extends MenuAdapter {
+        private final ActiveGame ag;
+        private boolean win = false;
+
+        public EndConditionPopup(ActiveGame ag) {
+            this.ag = ag;
+        }
+
+        public void setCondition(boolean win) {
+            this.win = win;
+        }
+
+        @Override
+        protected Actor getPane() {
+            VerticalGroup buttonPane = new VerticalGroup();
+
+            buttonPane.addActor(UITools.defaultLabel(win ? "You Win" : "You Lose",Align.center,32,0));
+
+            buttonPane.addActor(UITools.defaultTextButton("New Board", 1, new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent event, Actor actor) {
+                    // System.out.println("Change Color button pressed.");
+                    ag.newBoard();
+                }
+            }));
+
+            buttonPane.addActor(UITools.defaultTextButton("Exit Game", 2, new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent event, Actor actor) {
+                    // System.out.println("Exit button pressed.");
+                    exit = true;
+                    Main.game.setScreen(new MainMenu());
+                }
+            }));
+
+            buttonPane.pad(0, 10, 0, 10);
+            
+            return UITools.putInVisableContainer(buttonPane, 620, 250, 0);
         }
 
     }

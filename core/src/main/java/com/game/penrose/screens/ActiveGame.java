@@ -21,6 +21,7 @@ import com.game.penrose.mesh.TileSet;
 import com.game.penrose.mesh.TileSetView;
 import com.game.penrose.ui.ActiveGameHUD;
 import com.game.penrose.ui.Menus;
+import com.game.penrose.ui.Menus.EndConditionPopup;
 import com.game.penrose.ui.PopUpMenuManager;
 import com.game.penrose.views.BackgroundView;
 import com.game.penrose.views.BackgroundView.BackgroundImage;
@@ -39,7 +40,8 @@ public class ActiveGame extends ScreenAdapter {
     private ActiveGameHUD agh;
 
     private final PopUpMenuManager pmm = new PopUpMenuManager(controls);
-    private final PopUpMenuManager.PopUpMenu pauseMenu = new Menus.PauseMenu(this);
+    private PopUpMenuManager.PopUpMenu pauseMenu = new Menus.PauseMenu(this);
+    private Menus.EndConditionPopup gameEndMenu = new EndConditionPopup(this);
 
     private final String TAG = this.getClass().getTypeName();
 
@@ -64,6 +66,7 @@ public class ActiveGame extends ScreenAdapter {
 
         camera.translate(board.boundary.getCentroid(new Vector2()));
         Main.setColor(board.palette.getBaseColor());
+        Main.setPalette(board);
         bg = new BackgroundImage(board.palette.getBaseColor());
     }
 
@@ -112,6 +115,8 @@ public class ActiveGame extends ScreenAdapter {
         bg.dispose();
         agh.dispose();
         pmm.dispose();
+        pauseMenu.dispose();
+        gameEndMenu.dispose();
 
     }
 
@@ -121,6 +126,20 @@ public class ActiveGame extends ScreenAdapter {
         crc.applyRandomPallette(board);
         bg.setColor(Main.getColor());
         tsv.recolorBorders(board);
+
+        Main.setPalette(board);
+
+        boolean paused = pmm.getMenu() == pauseMenu;
+        
+        pauseMenu.dispose();
+        gameEndMenu.dispose();
+
+        pauseMenu = new Menus.PauseMenu(this);
+        gameEndMenu = new EndConditionPopup(this);
+
+        if(paused) pmm.setMenu(pauseMenu);
+
+
     }
 
     public void newBoard() {
@@ -197,6 +216,7 @@ public class ActiveGame extends ScreenAdapter {
 
         @Override
         public boolean touchUp(int screenX, int screenY, int pointer, int button) {
+            if (clickInfo == null) return super.touchUp(screenX, screenY, pointer, button);
             if (!clickInfo.dragged) {
                 var pos = viewport.unproject(new Vector2(screenX, screenY));
 
@@ -204,8 +224,10 @@ public class ActiveGame extends ScreenAdapter {
                     try {
                         minesweeper.sweep(pos);
                     } catch (FailEvent e) {
-                        Gdx.app.log("", "game loss");
-                        game.setScreen(new MainMenu());
+                        Gdx.app.log(TAG, "game loss");
+                        gameEndMenu.setCondition(false);
+                        pmm.setMenu(gameEndMenu);
+                        //game.setScreen(new MainMenu());
                     }
                 }
 
@@ -213,8 +235,10 @@ public class ActiveGame extends ScreenAdapter {
                     try {
                         minesweeper.flag(pos);
                     } catch (WinEvent e) {
-                        Gdx.app.log("", "Victory");
-                        game.setScreen(new MainMenu());
+                        Gdx.app.log(TAG, "Victory");
+                        gameEndMenu.setCondition(true);
+                        pmm.setMenu(gameEndMenu);
+                        // game.setScreen(new MainMenu());
                     }
                 }
 
@@ -252,12 +276,12 @@ public class ActiveGame extends ScreenAdapter {
         @Override
         public boolean keyDown(int keycode) {
             if (keycode == Input.Keys.P) {
-                System.out.println("button pressed");
+                // System.out.println("button pressed");
                 game.setScreen(new MainMenu());
             }
 
             if (keycode == Input.Keys.ESCAPE) {
-                System.out.println("escape button pressed");
+                // System.out.println("escape button pressed");
                 pmm.setMenu(pauseMenu);
             }
 
