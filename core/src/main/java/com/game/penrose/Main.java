@@ -31,7 +31,10 @@ public class Main extends Game {
     public void setScreen(Screen screen) {
         var prev = this.screen;
         super.setScreen(screen);
-        if (prev != null) prev.dispose();
+        if (prev != null) {
+            prev.dispose();
+            System.gc();
+        }
     }
 
     public static Color getBaseColorComp() {

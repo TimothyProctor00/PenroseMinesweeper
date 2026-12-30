@@ -136,7 +136,8 @@ public class ActiveGame extends ScreenAdapter {
 
         pauseMenu = new Menus.PauseMenu(this);
         gameEndMenu = new EndConditionPopup(this);
-
+        
+        System.gc();
         if(paused) pmm.setMenu(pauseMenu);
 
 
